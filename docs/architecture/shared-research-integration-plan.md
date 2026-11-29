@@ -172,6 +172,48 @@ The linked owner sections distinguish inspected source and existing test source
 from proposed acceptance cases. No new public compatibility promise, supported
 deployment profile or executed product E2E follows from this documentation.
 
+## Platform managed documentation admission
+
+Use existing [Central incident #477](https://github.com/agent-teams-ai/.github/issues/477)
+as the execution record. This plan's `architecture/integration` owner carries
+Platform's consumer evidence and handoff there; the existing Central source and
+admission owners retain authority over the compatible mechanism or transition.
+A reviewed planning handoff can be complete while that shared-toolchain incident
+remains open; it does not qualify product contracts or block independent design.
+
+At inspected Platform main `7b3b271ed33c6c477470d4358797af64fd1e4a57`, the
+[managed state](https://github.com/agent-teams-ai/agent-teams-platform/blob/7b3b271ed33c6c477470d4358797af64fd1e4a57/architecture/foundation/docs-protocol-managed-state.json)
+binds repository `1319378484` to generation-2 `docs-2026-10-03-stable31` and the
+b304 caller. The [actual default-branch authorization](https://github.com/agent-teams-ai/agent-teams-platform/actions/runs/46206568625/job/141170533959)
+failed with `DOCS_GATE_POLICY_REJECTED` before consumer checks. Platform managed
+admission remains failed at this checkpoint; passing native documentation checks
+does not repair it.
+
+[Central PR #486](https://github.com/agent-teams-ai/.github/pull/486), inspected at
+`9fe56c877016fa797c1979173d89c21ff4895fad`, has a
+[finite subject set](https://github.com/agent-teams-ai/.github/blob/9fe56c877016fa797c1979173d89c21ff4895fad/scripts/docs-b304-policy-types.ts)
+of Runtime, Token, EF and Orchestrator. Its merge alone supplies no Platform
+transition or successful Platform admission. Re-read its actual scope before
+preparing follow-through; this plan neither extends that source nor selects a cohort.
+
+For the next Platform managed Docs adoption, use this route and completion criteria:
+
+- Record the Platform-specific route under #477: a reviewed compatible Central
+  mechanism or an explicitly authorized Platform transition. Re-read the live
+  policy, registry, caller/source and managed state. A migration must bind this
+  repository, exact source/preimage, an eligible qualified cohort and its
+  authorized transition/rollback edges, preserving existing rollout order.
+- Before declaring adoption or recovery complete, require actual Platform
+  default-branch authorization, structural, qualification and aggregate check
+  success on the selected head. Retain the original
+  run/attempt/jobs and policy, source, receipt and observed-cohort identities
+  through the existing admission records; another consumer's success is insufficient.
+- Exercise the selected mechanism's accepting mixed-generation case and rejection
+  of malformed or unauthorized coordinates, wrong repository binding and stale
+  source/receipt evidence. Preserve unaffected consumers and existing protections;
+  skipped gates, caller-only pin changes or rewritten immutable evidence cannot
+  satisfy completion. Keep #477's Platform outcome open until these results exist.
+
 ## Evidence and open decisions
 
 Read [deployment profiles](deployment-profiles.md),
