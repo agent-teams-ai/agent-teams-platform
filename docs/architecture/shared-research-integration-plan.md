@@ -140,6 +140,38 @@ while unrelated admitted work continues. Add only uncovered cases for the
 selected profile. These are documentation targets, not executed qualification,
 a new shared scheduler, or permission to rewrite accepted ADRs.
 
+## Long-lived client contracts follow-through (2026-11-28)
+
+The [decade-scale architecture study](https://github.com/agent-teams-ai/engineering-research/blob/main/docs/studies/decade-scale-architecture-follow-through-2026-11-28.md)
+records source-backed findings and counterevidence. Platform already has typed
+readiness, command replay, generation fencing, split installation authority and
+retirement epochs. The remaining work below makes the first relevant external
+contract explicit; it does not reopen those foundations.
+
+| First real seam | Existing owner and plan | Missing precision and first falsifier |
+| --- | --- | --- |
+| Expose Project preparation through a public adapter | [Project Management outcome contract](../domain/contexts/project-management/README.md#proposed-client-facing-outcome-contract) | Stable machine reasons, safe typed details and recovery mapping. Localize an error, supply an unknown detail, revoke an offered action and lose a dispatch ACK; client behavior must preserve the owner's safety semantics. |
+| Expose an editable placement/release setting | [Deployment Management effective-setting contract](../domain/contexts/deployment-management/README.md#proposed-effective-setting-contract) | Effective value, source/scope/revision, apply timing and reset behavior. Change a parent default between preview and apply and during an upgrade; the view must explain or reject the change. |
+| Promise a portable Project record | [Project Management portable-record boundary](../domain/contexts/project-management/README.md#proposed-portable-record-boundary) | Readable archive, logical import and execution continuation are separate promises. Read allowed records without the original service; reopening a retired target or unauthorized foreign-tenant mutation must be rejected, without dispatching historical effects. |
+
+Complete each selected contract in its existing owning feature/decision and
+adapter fixtures before that surface promises the behavior. The PostgreSQL
+scope-admission increment can proceed independently. Later placement settings
+and export are triggered by their own selected capabilities; these rows do not
+require implementing them now or completing all products before one useful slice.
+
+Project Management remains the owner of its result semantics and records;
+Deployment Management owns its plan settings. Access and Authority, Identity,
+Commercial Access, Orchestrator and Runtime keep their own decisions and exports.
+Client-facing explanation cannot become a second authority. The common
+[evolution-readiness guide](https://github.com/agent-teams-ai/.github/blob/main/docs/architecture/evolution-readiness.md)
+provides agent guidance; this plan routes to concrete owners rather than copying
+organization policy or adding a universal errors/configuration/export framework.
+
+The linked owner sections distinguish inspected source and existing test source
+from proposed acceptance cases. No new public compatibility promise, supported
+deployment profile or executed product E2E follows from this documentation.
+
 ## Evidence and open decisions
 
 Read [deployment profiles](deployment-profiles.md),

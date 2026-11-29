@@ -152,6 +152,56 @@ Prefer the first hypothesis, subject to review. Before affected code, agree on a
 
 Qualification should eventually exercise two placements, stale clients, a concentrated tenant, failed or ambiguous transfer, restore with newer external effects, and isolation of unrelated placements. Automatic rebalancing and multi-region deployment are later separately qualified profiles. Platform, Orchestrator and Runtime must agree on their interfaces before production implementation; none imports another owner's private data model.
 
+## Proposed effective-setting contract
+
+Apply this refinement when the first operator-editable placement or release
+setting is exposed through a Deployment Management plan. It does not create a
+settings service, materialize this context, or change Orchestrator-owned Work
+configuration, Identity policy or AR provider configuration.
+
+For each setting in that slice, define the supported scope and precedence,
+effective value or redacted summary, source/provenance revision, and when a
+change can take effect. Keep desired, customer-accepted and observed values
+distinct under [managed installation control](../../../architecture/managed-installation-control.md).
+Show an unavailable or stale observation honestly; a submitted value is not an
+applied value. Where explaining precedence would reveal protected policy,
+return an authorized explanation rather than raw configuration or secrets.
+
+Separate absent/inherited values, an explicit value equal to the current default,
+and an explicit clear/reset operation. Define whether reset adopts a current
+default or restores a pinned value, including after an upgrade. A default change
+must not silently rewrite an already accepted immutable plan. Name whether a
+field affects only a new plan/operation, supports a deliberate live transition,
+or requires replacement. A configuration snapshot never extends expired or
+revoked authority.
+
+Before apply, bind any preview to the exact source revisions and preconditions
+it resolved. If they change, reject or require a newly resolved preview rather
+than silently applying different effective behavior. Customer acceptance,
+writer fencing and last-mile authority still belong to their existing owners.
+For a setting that can sever the operator's access, identify the existing
+authorized recovery path and its limits; do not invent standing break-glass
+authority.
+
+First rejecting cases for that actual setting:
+
+- A parent policy/default changes between preview and apply: the submitted
+  revision is honored where valid, or the stale proposal is rejected explicitly.
+- An upgrade changes a default: inherited, explicit-default and explicit-clear
+  inputs retain their declared meanings and provenance; reset has the documented
+  result.
+- The customer has not accepted the desired plan, or observation is unavailable:
+  the view never claims that the desired value is active.
+- Authority expires or is revoked after preview: applying the setting cannot
+  enlarge authority through the earlier snapshot.
+
+[Google SRE Workbook, Configuration Design](https://sre.google/workbook/configuration-design/)
+treats configuration as a human interface whose clarity affects reliable
+operation. The effective-value and preview requirements above are a local
+application of that guidance. They define first-surface acceptance work, not an
+implemented setting, executed qualification or a new release gate. Exact fields,
+safe detail and reset semantics remain part of the existing first-slice decision.
+
 ## Open Decisions
 
 - Managed Shared SaaS stamp/placement lifecycle and authority owner.
