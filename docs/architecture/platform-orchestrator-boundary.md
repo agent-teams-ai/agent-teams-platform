@@ -72,6 +72,35 @@ AR technical permission and Work completion retain separate owners. The exact
 Platform authority and delegation mapping remains subject to the cross-repository
 review below.
 
+## Owner-selected strategic boundary (2026-11-30)
+
+The product owner confirms: **independent products, narrow contracts, and a
+replaceable Authority Provider**. Keep Platform and Orchestrator independently
+usable in their intended roles and independently released. Platform owns
+customer/commercial authority and managed delivery intent. Orchestrator owns
+collaboration and business execution coordination; AR owns technical execution.
+The standalone and Fully Local compositions do not require the commercial
+Platform or cloud Identity.
+
+Orchestrator consumes feature-owned authority decisions through narrow ports.
+Managed and standalone implementations are composed against the selected
+provider-neutral contracts. A replacement implementation must preserve the
+applicable contract; changing the authority that owns a scope is a distinct
+owner-approved binding and continuity decision, never a fallback on failure.
+A shared login, compatible API or installed adapter does not transfer grants.
+Do not introduce a shared business database, duplicated grant ledger, or
+mandatory Platform proxy for every Orchestrator operation.
+
+This selection confirms the strategic direction already recorded by
+ADR-0007 and ADR-0008; it does not resolve the proposed provider SPI,
+exact wire schemas, provider migration, freshness, retention or deployment
+qualification. Use the existing
+[boundary review](platform-orchestrator-review/README.md) to settle the first
+dependent contracts. The
+[dated contract research](https://github.com/agent-teams-ai/engineering-research/blob/45887cc6476955e8a1ca9990be4f4d214eaf3c5b/docs/studies/decade-scale-architecture-follow-through-2026-11-28.md#owner-selected-product-split-and-first-contract-design--2026-11-30)
+records alternatives and abstract counterexamples; it is not an adopted
+protocol or implementation.
+
 ## Integration and reuse
 
 Platform must consume Orchestrator-owned API and SDK contracts as they are

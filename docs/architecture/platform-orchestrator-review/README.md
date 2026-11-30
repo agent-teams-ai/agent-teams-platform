@@ -220,6 +220,42 @@ Use the smallest meaningful positive and rejecting cases with the affected
 implementation; preserve the study's distinction between model evidence and
 real producer/consumer qualification.
 
+### First contract decisions following owner selection
+
+The [owner-selected strategic boundary](../platform-orchestrator-boundary.md#owner-selected-strategic-boundary-2026-11-30)
+is settled. Preserve this direction while resolving the exact contracts.
+The [additional research](https://github.com/agent-teams-ai/engineering-research/blob/45887cc6476955e8a1ca9990be4f4d214eaf3c5b/docs/studies/decade-scale-architecture-follow-through-2026-11-28.md)
+records three new bounded counterexamples. Carry these open refinements to
+the existing owners; do not create a second authority or scope process.
+
+- AuthorityProvider: distinguish compatible replacement of an implementation
+  from a change of authority realm/incarnation. Bind evidence to the current
+  scope and authority binding; reject a delayed predecessor decision.
+  Qualify the first direct-read contract with managed and standalone adapters
+  separately. An outage must not select another authority, and an independent
+  grant ledger cannot be treated as a replica of the configured source.
+  Exact public SPI and migration are still open under OD-012/019.
+- Composite scope preparation: settle whether a distinct narrow preparation
+  capability is required before ordinary Platform admission opens. Otherwise
+  Platform may wait for Orchestrator readiness while Orchestrator waits for
+  Platform admission. Preserve denied ordinary Work/Run access until the
+  applicable gates open. Authorize the actual preparation intent and scope;
+  do not bypass current lifecycle/restriction checks or AR ownership.
+  Test legitimate preparation, unauthorized preparation, a revoked or retired
+  scope and a late receipt. Keep ADR-0008's one composite producer capability.
+- Command recovery: specify the stable scoped command identity separately
+  from current credentials, wait options and tracing. Renewed credentials
+  cannot make an accepted command new. A changed semantic fingerprint is
+  a conflict, and outcome lookup/disclosure requires current authorization.
+  Preserve the original identity after loss of response, including a
+  narrowly authorized owner recovery path. An absent result without
+  continuity is not proof that no effect occurred. Resolve the supported
+  replay and retention window with the existing receipt owners.
+
+The separate preparation authority and exact evidence coordinates are
+proposed. Do not accept a new schema, role or authority migration from this
+review, or extend first-slice admission to unrelated contexts.
+
 ## Status discipline
 
 - `CONFIRMED` means an existing accepted source already establishes the rule.
