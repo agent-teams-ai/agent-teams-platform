@@ -59,6 +59,111 @@ boundary. A source accepted in another repository confirms only the stated
 ownership or behavior. It never confirms a Platform aggregate, a cross-system
 wire schema, an implementation, or production qualification by implication.
 
+## Decision closure order (2026-11-30)
+
+The strategic split is already accepted by the sources above: Platform owns
+commercial/customer authority and managed deployment intent; Orchestrator owns
+collaboration and business execution coordination, including its own scope and
+Run admission; AR owns technical execution and effect custody. Standalone and
+Fully Local use their selected authority providers without requiring Platform.
+Neither a shared identity mechanism nor an installation revision grants access
+to a product resource or authorizes a runtime effect.
+
+The following is the review order for the remaining cross-product contracts.
+It is a navigation and decision-closure record, not a new ADR, readiness gate,
+parallel backlog, or approval to implement proposed schemas. Before assigning
+an affected slice, resolve its open choices at the linked semantic owners and
+record the selected contract, rejected alternatives, compatibility scope and
+positive/rejecting conformance cases. Exclude unsupported capabilities
+explicitly; unrelated slices need not wait.
+
+1. **Principal, organization, and authority binding (before protected
+   cross-product reads or writes).** Reconcile
+   [identity binding](02-resource-identity-binding-matrix.md),
+   [delegation](03-principal-delegation-model.md) and
+   [authority ports](04-capability-authorization-port-catalog.md) with
+   [Orchestrator OD-012](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/main/docs/open-decisions/OD-012-identity-authorization-tenant-isolation.md)
+   and [OD-019](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/main/docs/open-decisions/OD-019-public-resource-identity-and-scope.md).
+   Shared Identity authenticates; the configured product authority owns its
+   membership and grant facts. Specify stable realm/incarnation, actor,
+   subject, client, membership period, exact scope/action and grant evidence;
+   do not equate a Platform customer organization with an Orchestrator
+   Agent Organization, a product Tenant with a deployment, or an IdP account
+   with a grant. Resolve the exact principal mapping, provider SPI, decision
+   request/result, concealment and freshness/expiry parameters. A useful
+   initial comparison is one managed direct-grant read versus the equivalent
+   standalone read. Reject wrong scope, stale proof, ended membership and
+   managed-to-local fallback. Orchestrator #111 has a candidate for this first
+   IAM increment; refresh its adoption status rather than duplicating it.
+2. **Managed Project lifecycle (before the first real managed scope adapter).**
+   Preserve ADR-0004 and ADR-0008: Platform accepts ProductProject and owns
+   its gate; one composite capability at Orchestrator owns internal create,
+   bind and admit. Resolve the exact request, original-outcome query/replay,
+   terminal readiness and authoritative-negative receipts, canonicalization
+   and stable public error mapping in the
+   [state machine](06-project-provisioning-binding-state-machine.md) and
+   [contract ownership matrix](08-contract-conformance-ownership.md).
+   Specify whether and when cancellation or abandonment can finish the
+   customer operation, the readiness vector and the separate capacity view.
+   Exercise a lost response after remote commit, a delayed predecessor after
+   retirement, and a repeated intent with a conflicting fingerprint. A binding
+   receipt, process liveness or Platform READY projection cannot assert
+   current downstream admission or technical readiness.
+3. **Revocation and dispatch (before permitting external effects).**
+   The [freshness matrix](05-decision-freshness-failure-matrix.md),
+   [failure traces](concurrency-failure-traces.md) and
+   [Orchestrator OD-032](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/main/docs/open-decisions/OD-032-last-mile-side-effect-safety.md)
+   own the next decisions. Select per-capability source evidence, maximum
+   observation-to-use interval, expiry/skew, suspension propagation objective,
+   receiver check and cutoff/reconciliation outcome. Platform revokes its
+   grant, Orchestrator closes its Run/scope gate, and AR enforces technical
+   prevention/containment; these are separate confirmations. No zero-window
+   revocation or blind retry after unknown external acceptance. Verify both
+   commit orders, including revoke after the last local check but before send.
+4. **Independent restore, retention and transfer (before durable managed
+   records or portable/offline writes are frozen).** Resolve the retention
+   horizon for command receipts, reuse guards, tombstones, outbox and recovery
+   evidence with
+   [remaining failure-trace decisions](concurrency-failure-traces.md#remaining-open-decisions),
+   [Orchestrator OD-009](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/main/docs/open-decisions/OD-009-event-journal-retention-and-replay.md)
+   and [OD-029](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/main/docs/open-decisions/OD-029-data-retention-and-erasure-policy.md).
+   Specify the authority continuity proof and who may reopen admission when
+   stores restore to different times. Unprovable continuity stays closed or
+   enters explicit owner recovery; never assume a shared transaction or
+   infer permission from an old receipt. Test delayed original commands,
+   deleted data and old grants after restore. Readable archive, import,
+   synchronization and continuation are different promises; coordinate the
+   separately proposed [offline design](https://github.com/agent-teams-ai/.github/pull/475)
+   without selecting an engine here.
+5. **Commercial and deployment boundaries (before paid capability or managed
+   rollout exposure).** Resolve entitlement freshness, restriction mapping,
+   expiry and in-flight behavior through Commercial Access and
+   [Orchestrator OD-037](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/main/docs/open-decisions/OD-037-commercial-capability-entitlements.md).
+   Consumption Governance owns operational budgets, Usage Accounting owns its
+   usage facts, AR owns technical capacity and provider obligations; do not
+   infer a budget, grant or allocation from a commercial subscription.
+   Deployment Management and customer installation control retain their
+   separate intent, acceptance and writer authority per ADR-0005. Use the
+   [administration matrix](07-deployment-administration-capability-matrix.md).
+   Verify standalone without Platform, managed outage/expiry, and cancellation,
+   cleanup, recovery and permitted export despite commercial expiry.
+6. **Versioned producer contracts (before releasing either dependent adapter).**
+   Use the [conformance ownership matrix](08-contract-conformance-ownership.md).
+   Each producer owns its semantic language, version, compatible evolution
+   and independent fixture; consumers own their narrow ports and translation.
+   Choose explicit supported producer/consumer versions and recovery horizons.
+   Qualify old/new pairs, unsupported required capabilities, malformed selected
+   receipts and genuine lost acknowledgements. No shared domain package,
+   foreign database write, second ACL ledger or synchronized release
+   requirement without an accepted reason.
+
+The closing record is the existing owner decision and its linked conformance
+evidence, not this list checked off by an agent. Keep the exact choices open
+until their owners accept them; update only the affected matrix/trace when the
+meaning changes. For the first concrete increment, prefer the smallest real
+managed/standalone contract with a meaningful rejecting case over expanding
+all seven Platform contexts at once.
+
 ## Status discipline
 
 - `CONFIRMED` means an existing accepted source already establishes the rule.
