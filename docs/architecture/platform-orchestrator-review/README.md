@@ -202,6 +202,9 @@ The first owner contracts should explicitly settle the following refinements:
   restore paths cannot admit the old identity as new. Test a restored sender,
   compacted receipt, delayed original intent and an independently authorized
   fresh intent.
+  Use the [composed-delay and restore cases](https://github.com/agent-teams-ai/engineering-research/blob/6f7669f070011e4751550b343471fb11e99ab31d/docs/studies/decade-scale-architecture-follow-through-2026-11-28.md#compaction-across-delayed-delivery-and-restored-queues)
+  to evaluate the supported original-identity admission horizon; a finite
+  bound needs established continuity and cutoff evidence.
 - **Outage behavior:** use the existing
   [freshness matrix](05-decision-freshness-failure-matrix.md) to select
   bounded evidence and outage behavior per capability, including already
@@ -256,6 +259,9 @@ the existing owners; do not create a second authority or scope process.
   narrowly authorized owner recovery path. An absent result without
   continuity is not proof that no effect occurred. Resolve the supported
   replay and retention window with the existing receipt owners.
+  Include the [cross-version replay cases](https://github.com/agent-teams-ai/engineering-research/blob/6f7669f070011e4751550b343471fb11e99ab31d/docs/studies/decade-scale-architecture-follow-through-2026-11-28.md#replay-compatibility-across-contract-versions)
+  when comparing supported representations; semantic equivalence remains a
+  receiver-owned decision, separate from current disclosure authority.
 
 The separate preparation authority and exact evidence coordinates are
 proposed. Do not accept a new schema, role or authority migration from this
