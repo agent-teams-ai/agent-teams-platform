@@ -322,3 +322,27 @@ existing customer-side installation/custody split and defer external catalog unt
 Reconcile against current owner tests before any implementation. The
 central record explicitly keeps unverified deployment behavior open.
 Zero production changes; no adopted ADR, dependency or qualification.
+
+### Retained evidence and owner gap reconciliation
+
+The [third pinned review](https://github.com/agent-teams-ai/engineering-research/blob/d55ef151e3d0f12840764ee6e07041f24e43c7a2/docs/competitors/competitor-watchlist.md#agentfield-evidence-reconciliation-and-owner-gap-review-2026-11-30)
+retains the previous eight and eight further executed isolated cases,
+exact source/log Git blobs and the current owner evidence inventory.
+All 16 cases passed their observation or control assertions, not an
+upstream server or product E2E. No existing qualification is promoted.
+
+The new SQLite probe and the upstream connector route establish that zero
+can be written but the storage lookup may skip weighted selection; the
+projected registration upsert can replace zero with the default. Keep the
+operator-owned desired revision separate from runtime registration/health.
+Test the real new-Run admission/rollout and rollback boundary, not only
+weight acknowledgement. Existing managed installation ownership and
+Project Management tests already cover accepted command receipts,
+authorization freshness, atomic rollback and stale/cross-tenant controls
+within their scoped model. Do not recreate those mechanisms. The upstream
+VC tests intentionally ignore unavailable revocation lookup; retain the
+distinction between historical proof and current receiver authorization.
+No additional identity or rollout service is authorized.
+
+Use the existing owner slices and negative tests for remaining real-system
+qualification. No new dependency, production change or accepted decision.
