@@ -346,3 +346,18 @@ No additional identity or rollout service is authorized.
 
 Use the existing owner slices and negative tests for remaining real-system
 qualification. No new dependency, production change or accepted decision.
+
+### Signed receipt evidence refinement
+
+The [proof-boundary study](https://github.com/agent-teams-ai/engineering-research/blob/4a9a8ccdb8f306d79542ea50d47963a544983416/docs/competitors/competitor-watchlist.md#agentfield-signed-receipt-proof-boundary-verification-2026-11-30)
+retains eight further local signature assertions. The inspected AgentField
+execution-VC methods use Ed25519 but do not implement the named W3C proof
+suite's signing and serialization pipeline. The signature primitive covers
+the typed document, not all proof metadata or unknown raw claims. The
+generic verifier does apply separate purpose, time and revocation checks;
+this is not a claim that every credential or authorization is broken.
+Preserve owner receipts and current receiver authorization as the default.
+For a real portable audit consumer, compare an established signed envelope
+with a conformant W3C VC implementation, require independent test vectors,
+and distinguish historical integrity from current trust and revocation.
+No new signing protocol, IAM, dependency or release gate is authorized.
