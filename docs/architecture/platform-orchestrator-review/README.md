@@ -164,6 +164,61 @@ meaning changes. For the first concrete increment, prefer the smallest real
 managed/standalone contract with a meaningful rejecting case over expanding
 all seven Platform contexts at once.
 
+### Additional decision evidence (2026-11-30)
+
+The [critical boundary study](https://github.com/agent-teams-ai/engineering-research/blob/b75daa4b91f0561536eb49c536389285e2a2e244/docs/studies/decade-scale-architecture-follow-through-2026-11-28.md)
+compares the existing contract choices and reports small abstract
+counterexamples. It does not establish a product failure or qualify a provider.
+The first owner contracts should explicitly settle the following refinements:
+
+- **Protected reads (I1):** reuse the existing OD-012 direct-read candidate.
+  A current grant and projection check is not sufficient if the consumer
+  then returns a different, newer resource version. Bind the decision to
+  the selected resource snapshot or validated version, invocation and
+  deadline; recheck or refuse a changed result. The feature owns resource
+  resolution and disclosure. Neither this proposal nor cache bypass
+  establishes instantaneous global revocation. Test a check before revoke
+  followed by new content before disclosure, alongside wrong scope and
+  delayed projection cases.
+- **Composite preparation:** retain ADR-0008's one producer capability.
+  Before publishing its schema, distinguish acceptance, terminal readiness,
+  cancellation after a remote commit, authorized receipt disclosure and an
+  authoritative negative result. A Platform Project can remain visible,
+  denied and recoverable; READY is not technical execution permission.
+- **Restore and retention:** in the existing
+  [failure traces](concurrency-failure-traces.md), decide which continuity
+  proof survives the selected restore boundary. A missing record in a
+  rolled-back store is not proof of no effect. Close affected admission
+  until current owner authority and original-effect recovery are established;
+  retain an explicit unresolved outcome if proof is lost. A fresh incarnation
+  does not settle the predecessor's effect. Separate full receipt lifetime,
+  reuse guards, deletion fences and unresolved recovery obligations. Before
+  compaction, prove that the supported combined offline, queue, retry and
+  restore paths cannot admit the old identity as new. Test a restored sender,
+  compacted receipt, delayed original intent and an independently authorized
+  fresh intent.
+- **Outage behavior:** use the existing
+  [freshness matrix](05-decision-freshness-failure-matrix.md) to select
+  bounded evidence and outage behavior per capability, including already
+  admitted work, cutoff and recovery. A Platform outage does not authorize
+  switching to a different authority provider. Commercial expiry does not
+  disable owner-authorized cleanup or baseline/export; user-initiated
+  disclosure still needs current authority.
+- **Independent versions:** the
+  [contract matrix](08-contract-conformance-ownership.md) must cover the
+  supported producer/consumer pair, not just serialization or compilation.
+  In particular, an older receiver ignoring a newly required safety field
+  must refuse the protected operation. The merged common
+  [contract-first guidance](https://github.com/agent-teams-ai/.github/blob/6621fe57f25f4fbb44afb81733b6edaba2495832/docs/engineering-quality-standard.md#contract-first-module-and-plugin-authoring)
+  applies at independent package boundaries without changing private
+  contract visibility or adopting consumer pins.
+
+These are proposed refinements of the existing owner decisions, not accepted
+field names, a retention duration, a global recovery service or a new gate.
+Use the smallest meaningful positive and rejecting cases with the affected
+implementation; preserve the study's distinction between model evidence and
+real producer/consumer qualification.
+
 ## Status discipline
 
 - `CONFIRMED` means an existing accepted source already establishes the rule.
