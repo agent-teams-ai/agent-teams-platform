@@ -403,3 +403,20 @@ be evaluated independently of an asserted selector. Check revocation
 and stream access through existing receiver enforcement. Do not
 create another IAM or promote signed historical receipts to current
 authorization. No product qualification, dependency or new gate.
+
+### Released signed DID evidence refinement
+
+The [signed DID experiment](https://github.com/agent-teams-ai/engineering-research/blob/8311cc73702c94458e8a2483956d78dae7b03c2d/docs/competitors/competitor-watchlist.md#af-l08--actual-signed-did-request-and-memory-scope-boundaries)
+adds 14 passing HTTP assertions on the verified release. Verified
+DID precedence, body tampering rejection, timestamp checks and
+same-process signature replay rejection are positive controls.
+Two separately signed synthetic agent identities using one shared
+API key still share session-scoped access. This is not an
+independently credentialed tenant test or a signature bypass.
+
+Use the existing Identity and Authority Provider contracts to bind
+verified principal, current grant, resource and action. Signature
+verification alone is not authorization; no new IAM is proposed.
+Cross-process replay, resource-selector binding and DID revocation
+are open qualification questions. No new dependency, adopted
+architecture decision, product qualification or gate follows.
