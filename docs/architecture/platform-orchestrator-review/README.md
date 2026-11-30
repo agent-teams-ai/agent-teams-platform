@@ -207,8 +207,9 @@ The first owner contracts should explicitly settle the following refinements:
 - **Independent versions:** the
   [contract matrix](08-contract-conformance-ownership.md) must cover the
   supported producer/consumer pair, not just serialization or compilation.
-  In particular, an older receiver ignoring a newly required safety field
-  must refuse the protected operation. The merged common
+  If an older receiver ignores a newly required safety field, negotiation or
+  admission must prevent the protected operation before mutation; do not
+  assume the old receiver understands that field. The merged common
   [contract-first guidance](https://github.com/agent-teams-ai/.github/blob/6621fe57f25f4fbb44afb81733b6edaba2495832/docs/engineering-quality-standard.md#contract-first-module-and-plugin-authoring)
   applies at independent package boundaries without changing private
   contract visibility or adopting consumer pins.
