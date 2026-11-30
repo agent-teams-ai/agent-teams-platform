@@ -273,3 +273,31 @@ applicable; the local first profile does not require an extra flag server,
 identity federation, sync engine, global version schema or new shared
 scheduler. Select stronger guarantees only with a named consumer and
 deliberately rejecting evidence.
+
+## AgentField follow-through (2026-11-30)
+
+The [pinned AgentField audit](https://github.com/agent-teams-ai/engineering-research/blob/253e4308d916064d91f8651b07cfda46c43653c6/docs/competitors/competitor-watchlist.md#agentfield-targeted-source-audit-2026-11-30)
+retains exact upstream source, positive patterns AF-P01-P12, limitations
+AF-A01-A12, proposed counterexamples AF-E01-E10 and conditional alternatives
+with scores and sizing. Shared facts remain there; this section concerns
+Platform applicability only. No upstream tests or deployment were executed,
+and no accepted decision or profile qualification is changed.
+
+| Finding and priority | Existing owner | Proposed design evidence |
+| --- | --- | --- |
+| P0, AF-A06/A07/E05 | Platform Access and Authority, shared Identity, [authority matrix](platform-orchestrator-review/01-authority-ownership-matrix.md) | AgentField middleware supports default-deny but also unmatched-policy allow for compatibility; its DID replay cache is process-local. Retain fail-closed tenant/principal/resource/operation authority. Test wrong tenant, no matching policy, expired/revoked grant, unavailable decision source and duplicate signed request across replicas/restart. No role/tag-only permission. |
+| P1, AF-P08/A02/E09 | Deployment Management, [managed installation control](managed-installation-control.md), Orchestrator Run owner | Investigate canary of pinned profile/manifest versions on new Runs, stable cohort identity, health and rollback evidence. Keep desired, accepted, staged, active and observed installation versions separate from agent definition, worker boot and execution generation. Existing work cannot be silently moved to a new version. Overlap, partition, rollback and revocation must preserve a single writer and AR custody. |
+| P1, AF-P04/A05/E03 | Commercial Access and Consumption Governance consumer; AR technical allocator | A process-local concurrency counter or per-pool cap cannot promise a fleet-wide entitlement. Keep one authoritative product allowance with explicit reservations and bounded subdivisions; actual usage, cost and provider estimates are distinct facts. Platform is not a scheduler or runtime grant ledger. |
+| P2, AF-P10/E10 | Identity/operation owners and [principal/delegation model](platform-orchestrator-review/03-principal-delegation-model.md) | Explore optional verifiable execution receipts for enterprise audit only with a real consumer. Pin canonical digest, signer/key generation, audience, exact authority basis, operation/result reference, timestamp and revocation evidence. Verify rotation, replay, redaction, retention/deletion and cross-tenant denial. Signature is not proof of AI correctness, permission, or verified completion. No new DID stack or IAM migration. |
+| P2, AF-P09/P11/E09/E10 | Existing connector and product owners | External catalogs and shared memory are not authorization; discovery, installation and invocation have distinct permissions and source lifecycle. Defer custom ARD/marketplace and trust federation until a scoped external-agent consumer; never expose customer workspace or raw provider credentials to Platform. |
+| P1, AF-P12/A11 | Installation/deployment profile owners | Make first successful managed installation and Run easy, with truthful health/drain/rollback diagnostics. Require versioned signed artifacts and current readiness evidence; handler registrations and idle identities are not active coding-agent capacity. No hidden binary install or telemetry enablement. |
+
+AgentField should not replace Platform, shared Identity, the customer
+installation authority, Orchestrator, or AR. Reuse existing typed authority
+contracts, scoped receiver enforcement, Get Modular, Extension Foundation
+and accepted rollout/lifecycle mechanisms. For the conditional options and
+estimated implementation cost, use the central record and subtract existing
+owner work before sizing an actual slice. A separate signature service,
+marketplace, flag server or fleet scheduler is not authorized. First test
+uncovered failure cases in existing owner qualification, without production
+credentials or customer environments. Zero production lines in this change.
