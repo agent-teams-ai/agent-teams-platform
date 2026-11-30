@@ -301,3 +301,24 @@ owner work before sizing an actual slice. A separate signature service,
 marketplace, flag server or fleet scheduler is not authorized. First test
 uncovered failure cases in existing owner qualification, without production
 credentials or customer environments. Zero production lines in this change.
+
+### Deeper verification and owner follow-through
+
+The [second pinned source review](https://github.com/agent-teams-ai/engineering-research/blob/3b8f8648a78e68292bf5cff64ace0373f69083f4/docs/competitors/competitor-watchlist.md#agentfield-deeper-verification-2026-11-30)
+contains AF-R01-R08, thirty immutable source references, eight executed
+isolated algorithm probes, counterevidence, alternatives and remaining
+real-system E2E experiments. The extracted Go probe is not an upstream
+server run or product qualification.
+
+AF-R02 confirms an isolated routing selector treats non-positive weights as default 100 and has no
+Run-affinity input. Separate disabled eligibility, cohort/desired revision and immutable selected Run
+basis; test overlap and rollback. AF-R03/R05 distinguish request authenticity, durable idempotency,
+historical signature validity and fresh revocation: generic upstream VC lookup failure is not proof of
+non-revocation. Compare RFC 9421 only if signed HTTP is needed, typed signed receipts versus W3C VC only
+for a named portable consumer, and do not add another IAM. AF-R06/R07/R08 require per-worker enrollment,
+receiver-enforced binding, verified tenant/principal and fail-closed missing authority; preserve the
+existing customer-side installation/custody split and defer external catalog until a real consumer.
+
+Reconcile against current owner tests before any implementation. The
+central record explicitly keeps unverified deployment behavior open.
+Zero production changes; no adopted ADR, dependency or qualification.
