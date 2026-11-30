@@ -361,3 +361,26 @@ For a real portable audit consumer, compare an established signed envelope
 with a conformant W3C VC implementation, require independent test vectors,
 and distinguish historical integrity from current trust and revocation.
 No new signing protocol, IAM, dependency or release gate is authorized.
+
+### Released-server evidence refinement
+
+The [released-server verification](https://github.com/agent-teams-ai/engineering-research/blob/ea134a9cf6916080edecde8a0f388d740c058edf/docs/competitors/competitor-watchlist.md#agentfield-released-server-verification-2026-11-30)
+retains the hash-verified AgentField v0.1.147 binary identity, three
+successful local HTTP experiment scripts and five real-server scenario
+groups, separately from the 53 isolated cases. The earlier inability
+to acquire the binary is resolved. The control plane and SQLite were
+real; worker and receiver were synthetic loopback fixtures.
+
+The actual released-server routing test wrote v1 weight zero and v2
+weight 100; four calls still reached v1 and none reached v2.
+Re-registering v1 restored its weight to 100. The earlier SQL and
+selector findings now have live HTTP evidence for this local profile.
+Keep operator-owned desired revision and disabled eligibility distinct
+from registration and health. The named-owner relay rejection is also
+a useful positive control, not proof of tenant isolation or installation
+authority. No new provider, rollout or identity service is proposed.
+
+Multi-controller PostgreSQL, real provider continuation and shared-tenant
+qualification remain separate owner-local obligations. This document
+promotes only the competitor evidence class for the tested scenarios;
+no qualification of our product, new decision or release gate follows.
