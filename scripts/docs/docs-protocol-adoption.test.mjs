@@ -54,8 +54,18 @@ function assertManagedCohort(integration, managed, manifest) {
   assert.deepEqual(managed.runtime, cohort.runtime);
   for (const key of ["recordDigest", "qualificationEventDigest"]) {
     assert.match(cohort[key], /^sha256:(?!0{64}$)[0-9a-f]{64}$/u);
-    assert.equal(managed.cohortAuthority[key], cohort[key]);
   }
+  const { channel, recordDigest, qualificationEventDigest, eligibleAfter, upgradeFrom, rollbackTo } =
+    cohort;
+  assert.deepEqual(managed.cohortAuthority, {
+    channel,
+    recordDigest,
+    qualificationEventDigest,
+    eligibleAfter,
+    upgradeFrom,
+    rollbackTo,
+    ...(integration.schemaVersion === 4 ? { candidateDigest: cohort.candidateDigest } : {}),
+  });
   for (const [name, coordinate] of [
     ["@agent-teams/docs-protocol", "docsProtocol"],
     ["@agent-teams/engineering-foundation", "engineeringFoundation"],
@@ -99,6 +109,98 @@ test("qualification authority is active in the selected managed integration", as
   assert.equal(authoring.schemaVersion, 3);
   assert.equal(qualification.schemaVersion, 2);
   assert.deepEqual(Object.keys(qualification).toSorted(), ["scenarios", "schemaVersion"]);
+});
+
+// This fixture exercises local assertions only. It is not a managed selection,
+// a generated state receipt, a controller run, or a qualified consumer.
+function prospectiveManagedCohortFixture() {
+  const repository = {
+    provider: "github",
+    id: "1319378484",
+    nameWithOwner: "agent-teams-ai/agent-teams-platform",
+  };
+  const authority = {
+    channel: "stable",
+    recordDigest: "sha256:" + "1".repeat(64),
+    qualificationEventDigest: "sha256:" + "2".repeat(64),
+    candidateDigest: "sha256:" + "3".repeat(64),
+    eligibleAfter: "2026-11-29T21:06:14Z",
+    upgradeFrom: ["docs-2026-10-03-stable31"],
+    rollbackTo: ["docs-2026-10-03-stable31"],
+  };
+  const packages = {
+    docsProtocol: { version: "0.7.0" },
+    docsProtocolAgentTeams: { version: "0.9.0" },
+    engineeringFoundation: { version: "4.2.1" },
+    documentAuthoring: { version: "0.3.9" },
+    repositoryMutation: { version: "0.5.2" },
+  };
+  const schemas = {
+    consumerIntegration: 4, managedState: 3, docsProtocol: 1, qualificationReceipt: 1,
+  };
+  const runtime = {
+    selectedLane: "node-26-managed-qualified",
+    node: ">=26.12.1 <27",
+    pnpm: ">=11.17.0 <12",
+  };
+  const workflow = { revision: "a".repeat(40) };
+  const cohortId = "docs-2026-11-30-platform-v1";
+  return {
+    integration: {
+      schemaVersion: 4,
+      repository,
+      cohort: { schemaVersion: 3, cohortId, ...authority, packages, schemas, runtime, workflow },
+    },
+    managed: structuredClone({
+      schemaVersion: 3,
+      repository,
+      cohortId,
+      cohortAuthority: authority,
+      packages,
+      schemas,
+      runtime,
+      workflow,
+    }),
+    manifest: {
+      devDependencies: {
+        "@agent-teams/docs-protocol": "0.7.0",
+        "@agent-teams/docs-protocol-agent-teams": "0.9.0",
+        "@agent-teams/engineering-foundation": "4.2.1",
+      },
+    },
+  };
+}
+
+test("local adoption assertions accept coherent prospective generation-3 images", () => {
+  const { integration, managed, manifest } = prospectiveManagedCohortFixture();
+  assertManagedCohort(integration, managed, manifest);
+});
+
+test("local adoption assertions reject inconsistent prospective images", async (t) => {
+  for (const [name, mutate] of [
+    ["unknown integration", (x) => { x.integration.schemaVersion = 9; }],
+    ["mixed cohort generation", (x) => { x.integration.cohort.schemaVersion = 2; }],
+    ["wrong managed generation", (x) => { x.managed.schemaVersion = 2; }],
+    ["foreign repository", (x) => { x.managed.repository.id = "1"; }],
+    ["foreign cohort", (x) => { x.integration.cohort.cohortId = "foreign"; }],
+    ["changed direct package", (x) => { x.integration.cohort.packages.docsProtocol.version = "0.6.2"; }],
+    ["manifest mismatch", (x) => { x.manifest.devDependencies["@agent-teams/docs-protocol"] = "0.6.2"; }],
+    ["record mismatch", (x) => { x.managed.cohortAuthority.recordDigest = "sha256:" + "4".repeat(64); }],
+    ["qualification mismatch", (x) => { x.managed.cohortAuthority.qualificationEventDigest = "sha256:" + "4".repeat(64); }],
+    ["candidate mismatch", (x) => { x.managed.cohortAuthority.candidateDigest = "sha256:" + "4".repeat(64); }],
+    ["runtime mismatch", (x) => { x.managed.runtime.selectedLane = "node-24-production-default"; }],
+    ["workflow mismatch", (x) => { x.managed.workflow.revision = "b".repeat(40); }],
+    ["schema mismatch", (x) => { x.managed.schemas.qualificationReceipt = 2; }],
+    ["rollback mismatch", (x) => { x.managed.cohortAuthority.rollbackTo = ["foreign"]; }],
+  ]) {
+    await t.test(name, () => {
+      const fixture = prospectiveManagedCohortFixture();
+      mutate(fixture);
+      assert.throws(() => assertManagedCohort(fixture.integration, fixture.managed, fixture.manifest), {
+        name: "AssertionError",
+      });
+    });
+  }
 });
 
 async function disposableRepository(run) {
