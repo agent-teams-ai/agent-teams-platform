@@ -14,14 +14,69 @@ const protocolPackage = fileURLToPath(
 );
 const protocolCli = join(dirname(protocolPackage), "dist/cli.js");
 const protocolProfile = "architecture/foundation/docs-protocol.yaml";
+
+// Local consistency only: the trusted Central gate owns cohort selection and admission.
+function assertManagedCohort(integration, managed, manifest) {
+  const { cohort } = integration;
+  assert.deepEqual(integration.repository, {
+    provider: "github",
+    id: "1319378484",
+    nameWithOwner: "agent-teams-ai/agent-teams-platform",
+  });
+  assert.deepEqual(managed.repository, integration.repository);
+  assert.equal(managed.cohortId, cohort.cohortId);
+  assert.equal(cohort.channel, "stable");
+  if (integration.schemaVersion === 3) {
+    assert.equal(cohort.schemaVersion, 2);
+    assert.equal(managed.schemaVersion, 2);
+    assert.match(cohort.cohortId, /^docs-\d{4}-\d{2}-\d{2}-stable\d+$/u);
+    assert.equal(cohort.packages.docsProtocol.version, "0.6.2");
+  } else if (integration.schemaVersion === 4) {
+    assert.equal(cohort.schemaVersion, 3);
+    assert.equal(managed.schemaVersion, 3);
+    assert.equal(cohort.cohortId, "docs-2026-11-30-platform-v1");
+    assert.equal(cohort.packages.docsProtocol.version, "0.7.0");
+    assert.equal(cohort.packages.docsProtocolAgentTeams.version, "0.9.0");
+    assert.equal(cohort.packages.engineeringFoundation.version, "4.2.1");
+    assert.equal(cohort.schemas.qualificationReceipt, 1);
+    assert.equal(cohort.runtime.selectedLane, "node-26-managed-qualified");
+    assert.match(cohort.candidateDigest, /^sha256:(?!0{64}$)[0-9a-f]{64}$/u);
+    assert.equal(managed.cohortAuthority.candidateDigest, cohort.candidateDigest);
+    assert.deepEqual(managed.workflow, cohort.workflow);
+  } else {
+    assert.fail("Unknown managed integration generation.");
+  }
+  assert.equal(cohort.schemas.consumerIntegration, integration.schemaVersion);
+  assert.equal(cohort.schemas.managedState, managed.schemaVersion);
+  assert.equal(cohort.schemas.docsProtocol, 1);
+  assert.deepEqual(managed.schemas, cohort.schemas);
+  assert.deepEqual(managed.packages, cohort.packages);
+  assert.deepEqual(managed.runtime, cohort.runtime);
+  for (const key of ["recordDigest", "qualificationEventDigest"]) {
+    assert.match(cohort[key], /^sha256:(?!0{64}$)[0-9a-f]{64}$/u);
+    assert.equal(managed.cohortAuthority[key], cohort[key]);
+  }
+  for (const [name, coordinate] of [
+    ["@agent-teams/docs-protocol", "docsProtocol"],
+    ["@agent-teams/engineering-foundation", "engineeringFoundation"],
+    ["@agent-teams/docs-protocol-agent-teams", "docsProtocolAgentTeams"],
+  ]) {
+    assert.equal(manifest.devDependencies[name], cohort.packages[coordinate].version);
+  }
+}
+
 test("qualification authority is active in the selected managed integration", async () => {
-  const [qualification, integration, protocol, authoring, manifest] = await Promise.all([
+  const [qualification, integration, managed, protocol, authoring, manifest] = await Promise.all([
     readFile(
       join(repositoryRoot, "architecture/foundation/docs-protocol-qualification.json"),
       "utf8",
     ).then(JSON.parse),
     readFile(
       join(repositoryRoot, "architecture/foundation/docs-consumer-integration.json"),
+      "utf8",
+    ).then(JSON.parse),
+    readFile(
+      join(repositoryRoot, "architecture/foundation/docs-protocol-managed-state.json"),
       "utf8",
     ).then(JSON.parse),
     readFile(join(repositoryRoot, "architecture/foundation/docs-protocol.yaml"), "utf8").then(
@@ -32,17 +87,7 @@ test("qualification authority is active in the selected managed integration", as
     ),
     readFile(join(repositoryRoot, "package.json"), "utf8").then(JSON.parse),
   ]);
-  assert.equal(integration.schemaVersion, 3);
-  assert.match(integration.cohort.cohortId, /^docs-\d{4}-\d{2}-\d{2}-stable\d+$/u);
-  assert.equal(integration.cohort.packages.docsProtocol.version, "0.6.2");
-  assert.equal(
-    manifest.devDependencies["@agent-teams/engineering-foundation"],
-    integration.cohort.packages.engineeringFoundation.version,
-  );
-  assert.equal(
-    manifest.devDependencies["@agent-teams/docs-protocol-agent-teams"],
-    integration.cohort.packages.docsProtocolAgentTeams.version,
-  );
+  assertManagedCohort(integration, managed, manifest);
   assert.deepEqual(integration.qualification, {
     contractPath: "architecture/foundation/docs-protocol-qualification.json",
     gateCommand: "pnpm docs:protocol:check",
