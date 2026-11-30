@@ -176,10 +176,15 @@ The first owner contracts should explicitly settle the following refinements:
   then returns a different, newer resource version. Bind the decision to
   the selected resource snapshot or validated version, invocation and
   deadline; recheck or refuse a changed result. The feature owns resource
-  resolution and disclosure. Neither this proposal nor cache bypass
+  resolution and disclosure. A revision comparison must be valid within the
+  owner's proven history: after restore, reused binding or resource revision
+  numbers can refer to different facts. Reject an old proof when continuity
+  cannot be established; a fresh compatible replica of the same logical
+  authority is a positive control. Neither this proposal nor cache bypass
   establishes instantaneous global revocation. Test a check before revoke
   followed by new content before disclosure, alongside wrong scope and
-  delayed projection cases.
+  delayed projection cases. Include the separately restored histories and
+  reused revisions from the [bounded continuity model](https://github.com/agent-teams-ai/engineering-research/blob/a88423f9b5a4d0e7d4d6869e4ffecd6b122cb921/docs/studies/decade-scale-architecture-follow-through-2026-11-28.md#restore-continuity-equal-revisions-are-not-equal-histories).
 - **Composite preparation:** retain ADR-0008's one producer capability.
   Before publishing its schema, distinguish acceptance, terminal readiness,
   cancellation after a remote commit, authorized receipt disclosure and an
