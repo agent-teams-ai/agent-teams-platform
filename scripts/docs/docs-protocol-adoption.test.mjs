@@ -38,8 +38,17 @@ function assertManagedCohort(integration, managed, manifest) {
     assert.equal(cohort.packages.docsProtocol.version, "0.7.0");
     assert.equal(cohort.packages.docsProtocolAgentTeams.version, "0.9.0");
     assert.equal(cohort.packages.engineeringFoundation.version, "4.2.1");
+    assert.equal(cohort.packages.documentAuthoring.version, "0.3.9");
+    assert.equal(cohort.packages.repositoryMutation.version, "0.5.2");
     assert.equal(cohort.schemas.qualificationReceipt, 1);
     assert.equal(cohort.runtime.selectedLane, "node-26-managed-qualified");
+    assert.equal(cohort.runtime.node, ">=26.12.1 <27");
+    assert.equal(cohort.runtime.pnpm, ">=11.17.0 <12");
+    assert.deepEqual(cohort.runtime.qualificationRuntime, {
+      nodeVersion: "26.12.1", pnpmVersion: "11.20.0", platform: "linux", architecture: "x64",
+    });
+    assert.equal(manifest.packageManager, "pnpm@11.20.0");
+    assert.equal(manifest.engines.pnpm, "11.20.0");
     assert.match(cohort.candidateDigest, /^sha256:(?!0{64}$)[0-9a-f]{64}$/u);
     assert.equal(managed.cohortAuthority.candidateDigest, cohort.candidateDigest);
     assert.deepEqual(managed.workflow, cohort.workflow);
@@ -142,6 +151,9 @@ function prospectiveManagedCohortFixture() {
     selectedLane: "node-26-managed-qualified",
     node: ">=26.12.1 <27",
     pnpm: ">=11.17.0 <12",
+    qualificationRuntime: {
+      nodeVersion: "26.12.1", pnpmVersion: "11.20.0", platform: "linux", architecture: "x64",
+    },
   };
   const workflow = { revision: "a".repeat(40) };
   const cohortId = "docs-2026-11-30-platform-v1";
@@ -162,6 +174,8 @@ function prospectiveManagedCohortFixture() {
       workflow,
     }),
     manifest: {
+      packageManager: "pnpm@11.20.0",
+      engines: { pnpm: "11.20.0" },
       devDependencies: {
         "@agent-teams/docs-protocol": "0.7.0",
         "@agent-teams/docs-protocol-agent-teams": "0.9.0",
@@ -192,6 +206,12 @@ test("local adoption assertions reject inconsistent prospective images", async (
     ["workflow mismatch", (x) => { x.managed.workflow.revision = "b".repeat(40); }],
     ["schema mismatch", (x) => { x.managed.schemas.qualificationReceipt = 2; }],
     ["rollback mismatch", (x) => { x.managed.cohortAuthority.rollbackTo = ["foreign"]; }],
+    ["matching stale authoring", (x) => { x.integration.cohort.packages.documentAuthoring.version = x.managed.packages.documentAuthoring.version = "0.3.2"; }],
+    ["matching stale mutation", (x) => { x.integration.cohort.packages.repositoryMutation.version = x.managed.packages.repositoryMutation.version = "0.2.2"; }],
+    ["matching stale Node range", (x) => { x.integration.cohort.runtime.node = x.managed.runtime.node = ">=26.11.1 <27"; }],
+    ["matching stale runtime", (x) => { x.integration.cohort.runtime.qualificationRuntime.nodeVersion = x.managed.runtime.qualificationRuntime.nodeVersion = "26.11.1"; }],
+    ["stale package manager", (x) => { x.manifest.packageManager = "pnpm@11.18.0"; }],
+    ["stale pnpm engine", (x) => { x.manifest.engines.pnpm = ">=11.18.0 <12"; }],
   ]) {
     await t.test(name, () => {
       const fixture = prospectiveManagedCohortFixture();
