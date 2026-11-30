@@ -420,3 +420,19 @@ verification alone is not authorization; no new IAM is proposed.
 Cross-process replay, resource-selector binding and DID revocation
 are open qualification questions. No new dependency, adopted
 architecture decision, product qualification or gate follows.
+
+### Released worker replacement evidence refinement
+
+The [released worker replacement experiment](https://github.com/agent-teams-ai/engineering-research/blob/35c858927d075a4a3c3db371a13f98d2e5d36c59/docs/competitors/competitor-watchlist.md#af-l09--live-worker-replacement-and-terminal-state-divergence)
+demonstrates that accepting a replacement registration does not
+prove the old instance has stopped executing. Its delayed response
+produced inconsistent terminal execution and workflow records
+in the tested competitor profile. The observation strengthens
+the existing separation between installation/desired revision,
+active registration and owner-verified execution custody.
+
+Keep rollout authorization and receiver-side generation binding
+separate from worker health and registration. Preserve existing
+Runtime custody and Orchestrator Run ownership rather than
+making Platform an execution-state owner. No new fleet service,
+dependency, accepted decision or product qualification follows.
