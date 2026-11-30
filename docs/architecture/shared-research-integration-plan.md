@@ -384,3 +384,22 @@ Multi-controller PostgreSQL, real provider continuation and shared-tenant
 qualification remain separate owner-local obligations. This document
 promotes only the competitor evidence class for the tested scenarios;
 no qualification of our product, new decision or release gate follows.
+
+### Released Memory authority evidence refinement
+
+The [Memory authority experiment](https://github.com/agent-teams-ai/engineering-research/blob/0db211120c59078fdcca68de82ec971925084192/docs/competitors/competitor-watchlist.md#af-l07--actual-memory-scope-and-caller-identity-boundaries)
+adds 32 HTTP assertions on the verified v0.1.147 release, across
+two local authorization profiles using a shared synthetic API key.
+Registered actor ownership rejection and wildcard history filtering
+are positive controls; explicit session/workflow reads and history
+retain shared selector semantics. Unsigned identity assertions are
+accepted even with DID request authentication enabled. These are
+shared-key trust boundaries, not proof of compromise of independently
+credentialed tenants or verified DID identities.
+
+Preserve the existing Identity and Authority Provider contracts:
+a verified principal and current tenant/resource/action grant must
+be evaluated independently of an asserted selector. Check revocation
+and stream access through existing receiver enforcement. Do not
+create another IAM or promote signed historical receipts to current
+authorization. No product qualification, dependency or new gate.
