@@ -165,6 +165,26 @@ successor ADRs and migration. Shared frontend modules consume the relevant
 owner APIs; exact renderer, shell, SDK and module boundaries remain research.
 No new package, process, migration or profile qualification is admitted here.
 
+### Frontend composition and administration ownership
+
+Use [Agent Teams Frontend](https://github.com/agent-teams-ai/agent-teams-frontend)
+as the open product UI owner, with optional reusable administration features
+from [Management](https://github.com/agent-teams-ai/agent-teams-management)
+and independent neutral components from [UI Foundation](https://github.com/agent-teams-ai/ui-foundation).
+Platform owns SaaS-only commercial and managed-service contributions and
+their composition, not a second product frontend or common admin feature
+implementation. Open packages must not import private Platform code.
+Self-hosted distribution packages the common Web frontend and selected
+compatible backend artifacts under its proposed assembly owner.
+
+The [Management authority proposal](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/architecture/authority-and-product-boundary.md)
+refines the candidate shared principal/membership/grant boundary with Identity
+authentication and owner-local authorization. It does not transfer an
+accepted Platform context or change ADR-0007/0008. Commercial entitlement,
+managed placement and product access remain distinct. Exact transfers,
+contracts, renderer and deployment composition require their existing
+owner decisions and qualification.
+
 ## Open mappings and future cooperation
 
 An identity-provider organization, group, or project is an external
