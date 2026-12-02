@@ -28,6 +28,18 @@ complexity, and expected reliability scores out of 10, plus a scoped estimate
 of manually written production TypeScript lines. State assumptions and
 exclusions; scores and line ranges are engineering judgments, not measurements.
 
+- **Mandatory Management reuse boundary (owner direction, 2026-12-02):** Before
+  designing, implementing or reviewing any new or changed capability, read the
+  [Management and shared administration direction](https://github.com/agent-teams-ai/.github/blob/main/docs/architecture/ecosystem-vision.md#management-and-shared-administration).
+  Identify its owner and inspect the common open modules, contracts, SDKs and UI
+  before writing Platform code. Do not duplicate common SaaS/self-hosted
+  administration, membership, access logic, frontend, modules or client logic
+  inside Platform, even as a temporary implementation. Compose the qualified
+  shared implementation and keep commercial behavior and presentation here.
+  Resolve unresolved overlapping ownership and contracts through their owning
+  successor decisions before implementing that slice. Preserve accepted
+  boundaries, current admitted slices and independent delivery; this rule does
+  not itself move ownership, authorize a migration or select a frontend stack.
 - Keep Platform, Orchestrator, and Agent Runtime identities and domain models
   separate. Cross-system references are opaque and mapped by ACLs.
 - Do not create empty bounded-context, feature, adapter, or application packages.
