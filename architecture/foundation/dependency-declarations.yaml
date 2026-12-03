@@ -20,6 +20,7 @@ policies:
     - xstate
     - yaml
   exactRegistryDevelopmentOnlyPackages:
+    - stack-toolchain
     - "@agent-teams/docs-protocol"
     - "@agent-teams/docs-protocol-agent-teams"
     - "@agent-teams/engineering-foundation"

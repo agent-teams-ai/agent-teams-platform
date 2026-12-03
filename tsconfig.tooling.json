@@ -1,0 +1,14 @@
+{
+  "extends": "stack-toolchain/presets/typescript/node.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": [
+    "scripts/docs/managed-cohort-contract.ts",
+    "scripts/docs/managed-cohort-contract.test.ts",
+    "scripts/architecture/quality-topology.ts",
+    "scripts/architecture/quality-topology.test.ts"
+  ]
+}

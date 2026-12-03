@@ -25,7 +25,7 @@
     "docs:info": "agent-teams-docs info --consumer . --profile architecture/foundation/docs-protocol.yaml",
     "docs:new": "agent-teams-docs new --consumer . --profile architecture/foundation/docs-protocol.yaml",
     "docs:protocol:check": "pnpm docs:check && pnpm docs:semantic && pnpm docs:validators && pnpm docs:qualification",
-    "docs:qualification": "node --test scripts/docs/docs-protocol-adoption.test.mjs",
+    "docs:qualification": "node --test scripts/docs/docs-protocol-adoption.test.mjs scripts/docs/managed-cohort-contract.test.ts",
     "docs:recover": "agent-teams-docs recover --consumer . --profile architecture/foundation/docs-protocol.yaml",
     "docs:semantic": "markdownlint-cli2 README.md AGENTS.md 'docs/**/*.md'",
     "docs:validate:platform-architecture": "node scripts/architecture/validate-deployment-profiles.mjs --references-only && node scripts/architecture/validate-platform-orchestrator-review.mjs",
@@ -49,14 +49,15 @@
     "spec:production-conformance": "pnpm --filter @agent-teams/platform-executable-specifications spec:production-conformance",
     "spec:property": "pnpm --filter @agent-teams/platform-executable-specifications spec:property",
     "spec:clean-checkout": "node tooling/executable-specifications/scripts/verify-clean-spec-gates.mjs",
-    "typecheck": "tsc --project tsconfig.json --noEmit --pretty false && tsc --project scripts/architecture/tsconfig.json --noEmit --pretty false",
+    "typecheck": "tsc --project tsconfig.json --noEmit --pretty false && tsc --project scripts/architecture/tsconfig.json --noEmit --pretty false && pnpm typecheck:tooling",
     "architecture:features:check": "node scripts/architecture/check-feature-modules.mjs",
     "quality:scope": "agent-teams-foundation quality check --consumer . --scope-only",
     "lint:typed": "agent-teams-foundation quality check --consumer .",
     "quality:scope:check": "agent-teams-foundation quality check --consumer . --scope-only",
     "architecture:test:required": "node scripts/architecture/check-required-node-tests.mjs && agent-teams-node-test --contract architecture/foundation/required-node-tests.json -- scripts/architecture/source-dependencies-v3.test.mjs scripts/architecture/foundation-upgrade.test.mjs scripts/architecture/required-node-tests.test.mjs",
     "compatibility:check": "node scripts/compatibility/validate-node-compatibility.mjs && node --test scripts/compatibility/*.test.mjs",
-    "check:node26": "node scripts/compatibility/assert-node26-toolchain.mjs && pnpm compatibility:check && pnpm --filter @agent-teams/platform-project-management run clean && pnpm --filter @agent-teams/platform-project-management run build && pnpm --filter @agent-teams/platform-project-management test && pnpm spec:property"
+    "check:node26": "node scripts/compatibility/assert-node26-toolchain.mjs && pnpm compatibility:check && pnpm --filter @agent-teams/platform-project-management run clean && pnpm --filter @agent-teams/platform-project-management run build && pnpm --filter @agent-teams/platform-project-management test && pnpm spec:property",
+    "typecheck:tooling": "tsc --project tsconfig.tooling.json --noEmit --pretty false"
   },
   "devDependencies": {
     "@agent-teams/docs-protocol": "0.6.2",
@@ -77,6 +78,7 @@
     "xstate": "catalog:",
     "yaml": "catalog:",
     "@agent-teams/docs-protocol-agent-teams": "0.3.2",
-    "oxlint-tsgolint": "catalog:"
+    "oxlint-tsgolint": "catalog:",
+    "stack-toolchain": "0.4.0"
   }
 }

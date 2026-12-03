@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 import { parse as parseYaml } from "yaml";
+import { assertManagedCohort } from "./managed-cohort-contract.ts";
 
 const repositoryRoot = fileURLToPath(new URL("../..", import.meta.url));
 const protocolPackage = fileURLToPath(
@@ -15,7 +16,7 @@ const protocolPackage = fileURLToPath(
 const protocolCli = join(dirname(protocolPackage), "dist/cli.js");
 const protocolProfile = "architecture/foundation/docs-protocol.yaml";
 test("qualification authority is active in the selected managed integration", async () => {
-  const [qualification, integration, protocol, authoring, manifest] = await Promise.all([
+  const [qualification, integration, protocol, authoring, manifest, managed] = await Promise.all([
     readFile(
       join(repositoryRoot, "architecture/foundation/docs-protocol-qualification.json"),
       "utf8",
@@ -31,18 +32,12 @@ test("qualification authority is active in the selected managed integration", as
       parseYaml,
     ),
     readFile(join(repositoryRoot, "package.json"), "utf8").then(JSON.parse),
+    readFile(
+      join(repositoryRoot, "architecture/foundation/docs-protocol-managed-state.json"),
+      "utf8",
+    ).then(JSON.parse),
   ]);
-  assert.equal(integration.schemaVersion, 3);
-  assert.match(integration.cohort.cohortId, /^docs-\d{4}-\d{2}-\d{2}-stable\d+$/u);
-  assert.equal(integration.cohort.packages.docsProtocol.version, "0.6.2");
-  assert.equal(
-    manifest.devDependencies["@agent-teams/engineering-foundation"],
-    integration.cohort.packages.engineeringFoundation.version,
-  );
-  assert.equal(
-    manifest.devDependencies["@agent-teams/docs-protocol-agent-teams"],
-    integration.cohort.packages.docsProtocolAgentTeams.version,
-  );
+  assertManagedCohort(integration, managed, manifest);
   assert.deepEqual(integration.qualification, {
     contractPath: "architecture/foundation/docs-protocol-qualification.json",
     gateCommand: "pnpm docs:protocol:check",
@@ -108,7 +103,7 @@ test("keeps protocol and Platform semantics in every repository gate", async () 
   );
   assert.equal(
     manifest.scripts["docs:qualification"],
-    "node --test scripts/docs/docs-protocol-adoption.test.mjs",
+    "node --test scripts/docs/docs-protocol-adoption.test.mjs scripts/docs/managed-cohort-contract.test.ts",
   );
   assert.match(
     manifest.scripts["docs:validate:platform-architecture"],
