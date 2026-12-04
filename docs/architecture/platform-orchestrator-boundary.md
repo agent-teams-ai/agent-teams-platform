@@ -189,16 +189,18 @@ owner decisions and qualification.
 
 ### Commercial authority refinement — 2026-12-04
 
-The 2026-11-30 strategic boundary is refined by the owner-selected
+The 2026-11-30 strategic boundary is refined by the owner-selected proposal
 [ADR-0011 — GetTok Commerce as the Canonical Commercial Authority](https://github.com/agent-teams-ai/agent-teams-platform/blob/docs/propose-shared-billing-flexprice-adoption/docs/decisions/0011-gettok-commerce-commercial-authority.md).
-GetTok Commerce owns canonical commercial records. Platform Commercial Access
-consumes versioned evidence and owns product-specific capability decisions and
-CommercialRestriction outcomes; it does not own a second Subscription or
-EntitlementGrant store. Orchestrator retains operational usage and budgets.
+The proposed target is GetTok Commerce as canonical commercial authority;
+Platform Commercial Access would consume versioned evidence and own
+product-specific capability decisions and CommercialRestriction outcomes.
+Until ADR-0011 is promoted into the immutable ADR baseline, ADR-0007 remains the
+accepted ownership baseline. Orchestrator retains operational usage and budgets.
 Standalone and Fully Local compositions remain independent of GetTok Commerce.
 
-This PR branch depends on PR #76 for the accepted ADR and updated Context Map.
-Do not merge this branch before that decision is available on main.
+This PR branch depends on PR #76 for the proposed follow-up ADR and updated
+Context Map. Do not merge this branch before the ownership decision is formally
+promoted to main.
 
 ## Open mappings and future cooperation
 
