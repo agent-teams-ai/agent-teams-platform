@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, lstat, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,14 +14,36 @@ const protocolPackage = fileURLToPath(
 );
 const protocolCli = join(dirname(protocolPackage), "dist/cli.js");
 const protocolProfile = "architecture/foundation/docs-protocol.yaml";
-test("qualification authority is active in the selected managed integration", async () => {
-  const [qualification, integration, protocol, authoring, manifest] = await Promise.all([
+test("ordinary Docs caller retains the inputless required gate and retires active managed paths", async () => {
+  const caller = await readFile(join(repositoryRoot, ".github/workflows/docs-protocol.yml"), "utf8");
+  const revision = caller.match(/docs-protocol-authoring\.yml@([a-f0-9]{40})\n$/u)?.[1];
+  assert.ok(
+    revision && revision !== "0".repeat(40),
+    "The caller must pin an immutable ordinary source.",
+  );
+  assert.equal(
+    caller,
+    `name: Documentation Protocol\n\non:\n  pull_request:\n  merge_group:\n  push:\n\npermissions:\n  contents: read\n  id-token: write\n\njobs:\n  docs-protocol:\n    uses: agent-teams-ai/.github/.github/workflows/docs-protocol-authoring.yml@${revision}\n`,
+  );
+  for (const path of ["docs-consumer-integration.json", "docs-protocol-managed-state.json"]) {
+    await assert.rejects(lstat(join(repositoryRoot, "architecture/foundation", path)), {
+      code: "ENOENT",
+    });
+  }
+});
+
+test("historical stable31 integration retains its qualification contract and profile", async () => {
+  const [qualification, integration, managedState, protocol, authoring] = await Promise.all([
     readFile(
       join(repositoryRoot, "architecture/foundation/docs-protocol-qualification.json"),
       "utf8",
     ).then(JSON.parse),
     readFile(
-      join(repositoryRoot, "architecture/foundation/docs-consumer-integration.json"),
+      join(repositoryRoot, "scripts/docs/fixtures/managed-stable31/docs-consumer-integration.json"),
+      "utf8",
+    ).then(JSON.parse),
+    readFile(
+      join(repositoryRoot, "scripts/docs/fixtures/managed-stable31/docs-protocol-managed-state.json"),
       "utf8",
     ).then(JSON.parse),
     readFile(join(repositoryRoot, "architecture/foundation/docs-protocol.yaml"), "utf8").then(
@@ -30,18 +52,20 @@ test("qualification authority is active in the selected managed integration", as
     readFile(join(repositoryRoot, "architecture/foundation/document-authoring.yaml"), "utf8").then(
       parseYaml,
     ),
-    readFile(join(repositoryRoot, "package.json"), "utf8").then(JSON.parse),
   ]);
   assert.equal(integration.schemaVersion, 3);
+  assert.equal(managedState.schemaVersion, 2);
+  assert.equal(managedState.cohortId, integration.cohort.cohortId);
+  assert.deepEqual(managedState.repository, integration.repository);
   assert.match(integration.cohort.cohortId, /^docs-\d{4}-\d{2}-\d{2}-stable\d+$/u);
   assert.equal(integration.cohort.packages.docsProtocol.version, "0.6.2");
   assert.equal(
-    manifest.devDependencies["@agent-teams/engineering-foundation"],
     integration.cohort.packages.engineeringFoundation.version,
+    "1.7.2",
   );
   assert.equal(
-    manifest.devDependencies["@agent-teams/docs-protocol-agent-teams"],
     integration.cohort.packages.docsProtocolAgentTeams.version,
+    "0.3.2",
   );
   assert.deepEqual(integration.qualification, {
     contractPath: "architecture/foundation/docs-protocol-qualification.json",
@@ -94,6 +118,8 @@ test("keeps protocol and Platform semantics in every repository gate", async () 
     readFile(join(repositoryRoot, "package.json"), "utf8").then(JSON.parse),
     readFile(join(repositoryRoot, protocolProfile), "utf8").then(parseYaml),
   ]);
+  assert.equal(manifest.devDependencies["@agent-teams/engineering-foundation"], "1.7.2");
+  assert.equal(manifest.devDependencies["@agent-teams/docs-protocol-agent-teams"], "0.3.2");
   assert.equal(
     manifest.scripts["docs:protocol:check"],
     "pnpm docs:check && pnpm docs:semantic && pnpm docs:validators && pnpm docs:qualification",
