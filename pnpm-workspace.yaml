@@ -26,6 +26,13 @@ catalog:
   xstate: 5.32.5
   yaml: 2.9.0
 
+overrides:
+  "@microsoft/api-extractor@7.58.12>minimatch": "11.0.10"
+  "micromark-extension-math@3.1.0>katex": "0.18.4"
+  "markdownlint-cli2@0.23.2>markdown-it": "14.3.3"
+  "markdownlint-cli2@0.23.2>smol-toml": "1.9.1"
+  "markdownlint-cli2@0.23.2>js-yaml": "5.4.3"
+
 minimumReleaseAge: 0
 minimumReleaseAgeExclude:
   - "@agent-teams/repository-mutation@0.2.2"
