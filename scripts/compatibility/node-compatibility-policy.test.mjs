@@ -285,7 +285,7 @@ for (const [nodeEngine, lower, lastInMajor, upper] of [
   });
 }
 
-test("strict install readiness preserves central Cohort and Node 24 managed runtime authority", async () => {
+test("strict install readiness preserves the retained managed Cohort runtime boundary", async () => {
   const state = await readCompatibilityState();
   const report = await createCompatibilityReport(state);
   assert.equal(report.managedDocsRuntime.authority, "CENTRAL_DOCS_COHORT");

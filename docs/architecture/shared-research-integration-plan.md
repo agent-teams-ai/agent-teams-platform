@@ -174,6 +174,11 @@ deployment profile or executed product E2E follows from this documentation.
 
 ## Platform managed documentation admission
 
+The managed admission observations and follow-through below retain their dated scope.
+Current [ordinary documentation checks](engineering-foundation-adoption.md#ordinary-documentation-checks)
+follow the existing owner guide and do not require this managed migration.
+Any future opt-in managed installation still needs its own explicit authority.
+
 Use existing [Central incident #477](https://github.com/agent-teams-ai/.github/issues/477)
 as the execution record. This plan's `architecture/integration` owner carries
 Platform's consumer evidence and handoff there; the existing Central source and
@@ -273,3 +278,203 @@ applicable; the local first profile does not require an extra flag server,
 identity federation, sync engine, global version schema or new shared
 scheduler. Select stronger guarantees only with a named consumer and
 deliberately rejecting evidence.
+
+## AgentField follow-through (2026-11-30)
+
+The [pinned AgentField audit](https://github.com/agent-teams-ai/engineering-research/blob/253e4308d916064d91f8651b07cfda46c43653c6/docs/competitors/competitor-watchlist.md#agentfield-targeted-source-audit-2026-11-30)
+retains exact upstream source, positive patterns AF-P01-P12, limitations
+AF-A01-A12, proposed counterexamples AF-E01-E10 and conditional alternatives
+with scores and sizing. Shared facts remain there; this section concerns
+Platform applicability only. No upstream tests or deployment were executed,
+and no accepted decision or profile qualification is changed.
+
+| Finding and priority | Existing owner | Proposed design evidence |
+| --- | --- | --- |
+| P0, AF-A06/A07/E05 | Platform Access and Authority, shared Identity, [authority matrix](platform-orchestrator-review/01-authority-ownership-matrix.md) | AgentField middleware supports default-deny but also unmatched-policy allow for compatibility; its DID replay cache is process-local. Retain fail-closed tenant/principal/resource/operation authority. Test wrong tenant, no matching policy, expired/revoked grant, unavailable decision source and duplicate signed request across replicas/restart. No role/tag-only permission. |
+| P1, AF-P08/A02/E09 | Deployment Management, [managed installation control](managed-installation-control.md), Orchestrator Run owner | Investigate canary of pinned profile/manifest versions on new Runs, stable cohort identity, health and rollback evidence. Keep desired, accepted, staged, active and observed installation versions separate from agent definition, worker boot and execution generation. Existing work cannot be silently moved to a new version. Overlap, partition, rollback and revocation must preserve a single writer and AR custody. |
+| P1, AF-P04/A05/E03 | Commercial Access and Consumption Governance consumer; AR technical allocator | A process-local concurrency counter or per-pool cap cannot promise a fleet-wide entitlement. Keep one authoritative product allowance with explicit reservations and bounded subdivisions; actual usage, cost and provider estimates are distinct facts. Platform is not a scheduler or runtime grant ledger. |
+| P2, AF-P10/E10 | Identity/operation owners and [principal/delegation model](platform-orchestrator-review/03-principal-delegation-model.md) | Explore optional verifiable execution receipts for enterprise audit only with a real consumer. Pin canonical digest, signer/key generation, audience, exact authority basis, operation/result reference, timestamp and revocation evidence. Verify rotation, replay, redaction, retention/deletion and cross-tenant denial. Signature is not proof of AI correctness, permission, or verified completion. No new DID stack or IAM migration. |
+| P2, AF-P09/P11/E09/E10 | Existing connector and product owners | External catalogs and shared memory are not authorization; discovery, installation and invocation have distinct permissions and source lifecycle. Defer custom ARD/marketplace and trust federation until a scoped external-agent consumer; never expose customer workspace or raw provider credentials to Platform. |
+| P1, AF-P12/A11 | Installation/deployment profile owners | Make first successful managed installation and Run easy, with truthful health/drain/rollback diagnostics. Require versioned signed artifacts and current readiness evidence; handler registrations and idle identities are not active coding-agent capacity. No hidden binary install or telemetry enablement. |
+
+AgentField should not replace Platform, shared Identity, the customer
+installation authority, Orchestrator, or AR. Reuse existing typed authority
+contracts, scoped receiver enforcement, Get Modular, Extension Foundation
+and accepted rollout/lifecycle mechanisms. For the conditional options and
+estimated implementation cost, use the central record and subtract existing
+owner work before sizing an actual slice. A separate signature service,
+marketplace, flag server or fleet scheduler is not authorized. First test
+uncovered failure cases in existing owner qualification, without production
+credentials or customer environments. Zero production lines in this change.
+
+### Deeper verification and owner follow-through
+
+The [second pinned source review](https://github.com/agent-teams-ai/engineering-research/blob/3b8f8648a78e68292bf5cff64ace0373f69083f4/docs/competitors/competitor-watchlist.md#agentfield-deeper-verification-2026-11-30)
+contains AF-R01-R08, thirty immutable source references, eight executed
+isolated algorithm probes, counterevidence, alternatives and remaining
+real-system E2E experiments. The extracted Go probe is not an upstream
+server run or product qualification.
+
+AF-R02 confirms an isolated routing selector treats non-positive weights as default 100 and has no
+Run-affinity input. Separate disabled eligibility, cohort/desired revision and immutable selected Run
+basis; test overlap and rollback. AF-R03/R05 distinguish request authenticity, durable idempotency,
+historical signature validity and fresh revocation: generic upstream VC lookup failure is not proof of
+non-revocation. Compare RFC 9421 only if signed HTTP is needed, typed signed receipts versus W3C VC only
+for a named portable consumer, and do not add another IAM. AF-R06/R07/R08 require per-worker enrollment,
+receiver-enforced binding, verified tenant/principal and fail-closed missing authority; preserve the
+existing customer-side installation/custody split and defer external catalog until a real consumer.
+
+Reconcile against current owner tests before any implementation. The
+central record explicitly keeps unverified deployment behavior open.
+Zero production changes; no adopted ADR, dependency or qualification.
+
+### Retained evidence and owner gap reconciliation
+
+The [third pinned review](https://github.com/agent-teams-ai/engineering-research/blob/d55ef151e3d0f12840764ee6e07041f24e43c7a2/docs/competitors/competitor-watchlist.md#agentfield-evidence-reconciliation-and-owner-gap-review-2026-11-30)
+retains the previous eight and eight further executed isolated cases,
+exact source/log Git blobs and the current owner evidence inventory.
+All 16 cases passed their observation or control assertions, not an
+upstream server or product E2E. No existing qualification is promoted.
+
+The new SQLite probe and the upstream connector route establish that zero
+can be written but the storage lookup may skip weighted selection; the
+projected registration upsert can replace zero with the default. Keep the
+operator-owned desired revision separate from runtime registration/health.
+Test the real new-Run admission/rollout and rollback boundary, not only
+weight acknowledgement. Existing managed installation ownership and
+Project Management tests already cover accepted command receipts,
+authorization freshness, atomic rollback and stale/cross-tenant controls
+within their scoped model. Do not recreate those mechanisms. The upstream
+VC tests intentionally ignore unavailable revocation lookup; retain the
+distinction between historical proof and current receiver authorization.
+No additional identity or rollout service is authorized.
+
+Use the existing owner slices and negative tests for remaining real-system
+qualification. No new dependency, production change or accepted decision.
+
+### Signed receipt evidence refinement
+
+The [proof-boundary study](https://github.com/agent-teams-ai/engineering-research/blob/4a9a8ccdb8f306d79542ea50d47963a544983416/docs/competitors/competitor-watchlist.md#agentfield-signed-receipt-proof-boundary-verification-2026-11-30)
+retains eight further local signature assertions. The inspected AgentField
+execution-VC methods use Ed25519 but do not implement the named W3C proof
+suite's signing and serialization pipeline. The signature primitive covers
+the typed document, not all proof metadata or unknown raw claims. The
+generic verifier does apply separate purpose, time and revocation checks;
+this is not a claim that every credential or authorization is broken.
+Preserve owner receipts and current receiver authorization as the default.
+For a real portable audit consumer, compare an established signed envelope
+with a conformant W3C VC implementation, require independent test vectors,
+and distinguish historical integrity from current trust and revocation.
+No new signing protocol, IAM, dependency or release gate is authorized.
+
+### Released-server evidence refinement
+
+The [released-server verification](https://github.com/agent-teams-ai/engineering-research/blob/ea134a9cf6916080edecde8a0f388d740c058edf/docs/competitors/competitor-watchlist.md#agentfield-released-server-verification-2026-11-30)
+retains the hash-verified AgentField v0.1.147 binary identity, three
+successful local HTTP experiment scripts and five real-server scenario
+groups, separately from the 53 isolated cases. The earlier inability
+to acquire the binary is resolved. The control plane and SQLite were
+real; worker and receiver were synthetic loopback fixtures.
+
+The actual released-server routing test wrote v1 weight zero and v2
+weight 100; four calls still reached v1 and none reached v2.
+Re-registering v1 restored its weight to 100. The earlier SQL and
+selector findings now have live HTTP evidence for this local profile.
+Keep operator-owned desired revision and disabled eligibility distinct
+from registration and health. The named-owner relay rejection is also
+a useful positive control, not proof of tenant isolation or installation
+authority. No new provider, rollout or identity service is proposed.
+
+The initial released-server profile did not cover multi-controller
+PostgreSQL, real provider continuation or shared-tenant qualification.
+Later sections refine the PostgreSQL evidence. This document
+promotes only the competitor evidence class for the tested scenarios;
+no qualification of our product, new decision or release gate follows.
+
+### Released Memory authority evidence refinement
+
+The [Memory authority experiment](https://github.com/agent-teams-ai/engineering-research/blob/0db211120c59078fdcca68de82ec971925084192/docs/competitors/competitor-watchlist.md#af-l07--actual-memory-scope-and-caller-identity-boundaries)
+adds 32 HTTP assertions on the verified v0.1.147 release, across
+two local authorization profiles using a shared synthetic API key.
+Registered actor ownership rejection and wildcard history filtering
+are positive controls; explicit session/workflow reads and history
+retain shared selector semantics. Unsigned identity assertions are
+accepted even with DID request authentication enabled. These are
+shared-key trust boundaries, not proof of compromise of independently
+credentialed tenants or verified DID identities.
+
+Preserve the existing Identity and Authority Provider contracts:
+a verified principal and current tenant/resource/action grant must
+be evaluated independently of an asserted selector. Check revocation
+and stream access through existing receiver enforcement. Do not
+create another IAM or promote signed historical receipts to current
+authorization. No product qualification, dependency or new gate.
+
+### Released signed DID evidence refinement
+
+The [signed DID experiment](https://github.com/agent-teams-ai/engineering-research/blob/8311cc73702c94458e8a2483956d78dae7b03c2d/docs/competitors/competitor-watchlist.md#af-l08--actual-signed-did-request-and-memory-scope-boundaries)
+adds 14 passing HTTP assertions on the verified release. Verified
+DID precedence, body tampering rejection, timestamp checks and
+same-process signature replay rejection are positive controls.
+Two separately signed synthetic agent identities using one shared
+API key still share session-scoped access. This is not an
+independently credentialed tenant test or a signature bypass.
+
+Use the existing Identity and Authority Provider contracts to bind
+verified principal, current grant, resource and action. Signature
+verification alone is not authorization; no new IAM is proposed.
+Cross-process replay, resource-selector binding and DID revocation
+are open qualification questions. No new dependency, adopted
+architecture decision, product qualification or gate follows.
+
+### Released worker replacement evidence refinement
+
+The [released worker replacement experiment](https://github.com/agent-teams-ai/engineering-research/blob/35c858927d075a4a3c3db371a13f98d2e5d36c59/docs/competitors/competitor-watchlist.md#af-l09--live-worker-replacement-and-terminal-state-divergence)
+demonstrates that accepting a replacement registration does not
+prove the old instance has stopped executing. Its delayed response
+produced inconsistent terminal execution and workflow records
+in the tested competitor profile. The observation strengthens
+the existing separation between installation/desired revision,
+active registration and owner-verified execution custody.
+
+Keep rollout authorization and receiver-side generation binding
+separate from worker health and registration. Preserve existing
+Runtime custody and Orchestrator Run ownership rather than
+making Platform an execution-state owner. No new fleet service,
+dependency, accepted decision or product qualification follows.
+
+### Released automatic recovery and shared capacity evidence
+
+The [automatic handoff experiment](https://github.com/agent-teams-ai/engineering-research/blob/c7e3bdb8b8abb480a8dd419688abac789b166a3c/docs/competitors/competitor-watchlist.md#af-l12--automatic-handoff-before-old-worker-completion)
+observed a new Run succeeding before the old worker settled.
+The old execution then reported success while its workflow stayed
+failed. Early completion before the grace deadline correctly
+prevented automatic restart.
+
+The [shared PostgreSQL admission experiment](https://github.com/agent-teams-ai/engineering-research/blob/c7e3bdb8b8abb480a8dd419688abac789b166a3c/docs/competitors/competitor-watchlist.md#af-l13--shared-postgresql-and-per-controller-admission)
+confirmed two real controllers each accepting one held invocation
+of the same agent, despite each local limit being one. Both
+rejected further local admissions and restored capacity after
+completion. The knob is process-local, not a fleet-wide budget.
+
+The [concurrent automatic handoff experiment](https://github.com/agent-teams-ai/engineering-research/blob/c7e3bdb8b8abb480a8dd419688abac789b166a3c/docs/competitors/competitor-watchlist.md#af-l14--concurrent-automatic-handoff-on-shared-postgresql)
+used an intentional SQL timing barrier in a disposable database.
+Both controllers dispatched successors before the source forward
+pointer was committed. Both successors succeeded with distinct
+Run IDs and the same source and attempt number; only one source
+pointer remained visible. This reproduces the documented upstream
+limitation, not an uninstrumented race frequency or actual duplicate
+external provider effect.
+
+Keep deployment registration and health separate from execution
+custody, and distinguish installation-local throttles from an
+authoritative shared capacity reservation. A replacement registration
+or healthy replica cannot establish that a previous operation stopped.
+Preserve existing Platform installation/rollout, Orchestrator Run
+and Runtime custody ownership; do not introduce a second scheduler
+or make Platform an execution-state authority.
+The two-controller tests ran on one hosted Linux runner with real
+PostgreSQL 16.16 and a hash-verified v0.1.147 binary. Network
+partitions, independent tenants and native provider continuation
+remain separate qualifications. No production change, dependency,
+new architecture decision or release gate is introduced.

@@ -103,6 +103,13 @@ gates. Typed production checks reject unadmitted assertion chains through unknow
 The deployment profile validator is blocking and scans future `domain/` and
 `application/` source for forbidden profile coupling.
 
+Ordinary Docs CI uses the qualified `docs-protocol-authoring.yml` source through
+`.github/workflows/docs-protocol.yml`; local Platform semantic checks remain
+mandatory. The stable31 records in `scripts/docs/fixtures/managed-stable31/`
+are historical fixtures, not current installation or recovery authority.
+See [ordinary documentation checks](docs/architecture/engineering-foundation-adoption.md#ordinary-documentation-checks)
+for the current route and retained managed boundary.
+
 <!-- agent-teams:quality-standard:start -->
 Before planning, implementing, or reviewing changes, read and follow the
 [organization Engineering Quality Standard](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md).
