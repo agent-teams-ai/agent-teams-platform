@@ -136,10 +136,11 @@ explicitly; unrelated slices need not wait.
    separately proposed [offline design](https://github.com/agent-teams-ai/.github/pull/475)
    without selecting an engine here.
 5. **Commercial and deployment boundaries (before paid capability or managed
-   rollout exposure).** GetTok Commerce owns canonical commercial agreements,
-   subscriptions and entitlement lifecycle under
-   [Platform ADR-0011](https://github.com/agent-teams-ai/agent-teams-platform/blob/docs/propose-shared-billing-flexprice-adoption/docs/decisions/0011-gettok-commerce-commercial-authority.md).
-   Platform Commercial Access consumes versioned evidence and owns product
+   rollout exposure).** Owner-selected proposal ADR-0011 proposes GetTok Commerce
+   as canonical commercial authority for agreements, subscriptions and
+   entitlement lifecycle. Until it is promoted into the immutable ADR baseline,
+   ADR-0007 remains the accepted ownership baseline. Under the proposed target,
+   Platform Commercial Access would consume versioned evidence and own product
    capability decisions and CommercialRestriction outcomes. Qualify evidence
    freshness, restriction mapping, expiry and in-flight behavior through that
    boundary and [Orchestrator OD-037](https://github.com/agent-teams-ai/agent-teams-orchestrator/blob/main/docs/open-decisions/OD-037-commercial-capability-entitlements.md).
