@@ -76,9 +76,11 @@ review below.
 
 The product owner confirms: **independent products, narrow contracts, and a
 replaceable Authority Provider**. Keep Platform and Orchestrator independently
-usable in their intended roles and independently released. Platform owns
-customer/commercial authority and managed delivery intent. Orchestrator owns
-collaboration and business execution coordination; AR owns technical execution.
+usable in their intended roles and independently released. Platform owns customer/product policy, product capability decisions, and managed
+delivery intent. GetTok Commerce owns canonical commercial agreements,
+subscriptions, entitlements, credits, balances, and settlement under ADR-0011.
+Orchestrator owns collaboration and business execution coordination; AR owns
+technical execution.
 The standalone and Fully Local compositions do not require the commercial
 Platform or cloud Identity.
 
@@ -185,6 +187,19 @@ managed placement and product access remain distinct. Exact transfers,
 contracts, renderer and deployment composition require their existing
 owner decisions and qualification.
 
+### Commercial authority refinement — 2026-12-04
+
+The 2026-11-30 strategic boundary is refined by the owner-selected
+[ADR-0011 — GetTok Commerce as the Canonical Commercial Authority](https://github.com/agent-teams-ai/agent-teams-platform/blob/docs/propose-shared-billing-flexprice-adoption/docs/decisions/0011-gettok-commerce-commercial-authority.md).
+GetTok Commerce owns canonical commercial records. Platform Commercial Access
+consumes versioned evidence and owns product-specific capability decisions and
+CommercialRestriction outcomes; it does not own a second Subscription or
+EntitlementGrant store. Orchestrator retains operational usage and budgets.
+Standalone and Fully Local compositions remain independent of GetTok Commerce.
+
+This PR branch depends on PR #76 for the accepted ADR and updated Context Map.
+Do not merge this branch before that decision is available on main.
+
 ## Open mappings and future cooperation
 
 An identity-provider organization, group, or project is an external
@@ -245,8 +260,9 @@ composition, browser/native credential custody, protected query disclosure, and
 the minimum feature-owned dangerous-effect approval boundary. Existing ownership
 remains intact: durable identity, membership, and grant facts belong to the
 configured product authority; the Orchestrator ACL must not become a second
-grant ledger. Commercial authority remains a separate capability, without
-becoming a dependency of standalone Orchestrator.
+grant ledger. GetTok Commerce owns canonical commercial records; Platform
+applies product policy through a narrow evidence contract. Commercial access
+does not become a dependency of standalone Orchestrator.
 
 Keycloak plus OpenFGA remains provisional. SpiceDB is a bounded consistency
 comparator, not an accepted provider change. Personal single-owner local access,
