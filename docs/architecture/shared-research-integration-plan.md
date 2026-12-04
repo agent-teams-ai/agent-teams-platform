@@ -174,6 +174,11 @@ deployment profile or executed product E2E follows from this documentation.
 
 ## Platform managed documentation admission
 
+The managed admission observations and follow-through below retain their dated scope.
+Current [ordinary documentation checks](engineering-foundation-adoption.md#ordinary-documentation-checks)
+follow the existing owner guide and do not require this managed migration.
+Any future opt-in managed installation still needs its own explicit authority.
+
 Use existing [Central incident #477](https://github.com/agent-teams-ai/.github/issues/477)
 as the execution record. This plan's `architecture/integration` owner carries
 Platform's consumer evidence and handoff there; the existing Central source and
