@@ -478,3 +478,9 @@ PostgreSQL 16.16 and a hash-verified v0.1.147 binary. Network
 partitions, independent tenants and native provider continuation
 remain separate qualifications. No production change, dependency,
 new architecture decision or release gate is introduced.
+
+## Paradev implementation reference (2026-12-02; advisory)
+
+[Central source-pinned research dossier](https://github.com/agent-teams-ai/engineering-research/blob/bac02d07ee3bce3a0b4b2efd318ce0510c9597e7/docs/competitors/competitor-watchlist.md#paradev-targeted-source-audit-2026-12-02) (PD-04–06/09/11/15/16). Hosted/remote workspace placement, automation, mobile access, commercial product integration and authorization examples. Compare independent Platform/Orchestrator/Management boundaries, existing authority provider and installation convergence; managed cloud dependencies are not qualification of standalone or BYOC.
+
+Reference only: inspected source and documented claims, no executed competitor benchmark or adoption. First reconcile current owner evidence; preserve accepted decisions, existing gates, and smallest real consumer scope. Review counterexamples and independent evidence before changing any contract. No new implementation is authorized by this link.
