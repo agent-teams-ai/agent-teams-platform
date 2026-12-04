@@ -262,9 +262,11 @@ composition, browser/native credential custody, protected query disclosure, and
 the minimum feature-owned dangerous-effect approval boundary. Existing ownership
 remains intact: durable identity, membership, and grant facts belong to the
 configured product authority; the Orchestrator ACL must not become a second
-grant ledger. GetTok Commerce owns canonical commercial records; Platform
-applies product policy through a narrow evidence contract. Commercial access
-does not become a dependency of standalone Orchestrator.
+grant ledger. Under proposed ADR-0011, GetTok Commerce would own canonical
+commercial records; Platform would apply product policy through a narrow
+evidence contract. Until formal baseline promotion, ADR-0007 remains the
+accepted ownership baseline. Commercial access does not become a dependency of
+standalone Orchestrator.
 
 Keycloak plus OpenFGA remains provisional. SpiceDB is a bounded consistency
 comparator, not an accepted provider change. Personal single-owner local access,
