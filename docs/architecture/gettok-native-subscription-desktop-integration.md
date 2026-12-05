@@ -44,6 +44,7 @@ different gateway are different evidence. None qualifies this new integration.
 | Existing mechanism | Verified source observation | Consequence for this slice |
 | --- | --- | --- |
 | Desktop gateway feature | Per-teammate endpoint, credential ownership, launch mapping and usage import exist; the lead retains its existing connection | Reuse this feature and explicitly integrate the lead's existing route |
+| Member gateway selector | Implemented selector/probe is currently hidden in `MemberDraftRow`; project-copy gateway binding remains a documented gap | Admit the native connection selector and logical-team resolution; existing code is not already exposed customer UX |
 | Claude, Codex and OpenCode mappings | Runtime-specific environment/configuration mapping exists | Add GetTok account connection, not another execution framework |
 | Credential storage | `ApiKeyService` supports encrypted storage and a secure-backend policy | Reuse its main-process custody; do not implement cryptography |
 | PR Monitor sign-in | Main-owned authorization, cancellation, refresh and an isolated credential store exist for GitHub | Reuse qualified mechanisms where their contract fits; GitHub protocol code is not a GetTok SDK |
@@ -161,6 +162,59 @@ and [order screen](https://github.com/get-tok/get-tok/blob/3cf5b613627c5e5ee793d
 Do not collapse successful login, completed key setup, positive displayed
 allowance and successful inference into one boolean. A ready card is not an
 offline spending authorization or a guarantee that a later request will pass.
+
+### Several native subscriptions and one recurring choice
+
+GetTok supports several plans/grants for an account. Repeated purchase of the
+same native plan normally queues the next pending pack after the earlier expiry;
+its subscription screen groups that chain by plan. Those monthly rows are not
+independent simultaneously spendable subscriptions. The
+[native subscription service](https://github.com/get-tok/get-tok/blob/3cf5b613627c5e5ee793dd2871d2bd559d656252/backend/internal/billing/subscription_service.go)
+owns these existing semantics.
+
+For the first recurring profile, select one logical subscription/recurring chain.
+Do not expose a choice for each successor month or offer multiple concurrent
+Paddle subscriptions as a launch prerequisite. If the account already has
+different eligible chains, explain the plan/scope and retain the explicit
+selection. A pending future pack is not current spend authority. Exhaustion does
+not combine quotas or choose another plan/wallet. Controlled server succession
+preserves the original choice without another user prompt.
+
+### A separate connection for each teammate
+
+Support a mixed team using the current per-member runtime architecture: one
+participant can use GetTok while another uses its existing supported account or
+gateway connection. Keep three meanings distinct: execution runtime, connection
+and model. GetTok is a connection/funding choice, not a new runtime implementation.
+One account login prepares invisible credentials only for recipients assigned
+to GetTok. Do not overwrite other participants' saved provider configuration.
+
+The current source deliberately hides gateway settings in
+[MemberDraftRow](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/renderer/components/team/members/MemberDraftRow.tsx).
+The [per-project parity record](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/docs/team-management/per-project-parity-matrix.md)
+also requires logical-team bindings to resolve for project copies. Returning the
+old manual-key selector unchanged would not deliver the native GetTok flow.
+
+Implement this bounded correction inside E1:
+
+1. Reuse the existing member settings/selection components and expose a native
+   GetTok connection choice with the account/model state, without key input.
+2. Use the existing logical-team/project-copy resolver for binding lookup and
+   launch. Preserve immutable credential/source ownership; a copy name is not
+   permission to rebind an existing fingerprint to another historical owner.
+3. Save the chosen connection/model for the intended member and capture the
+   source at launch. A later settings change affects the next launch; it does
+   not rewrite a running request's payer or historical Usage attribution.
+4. Prepare only the recipients on GetTok. Preserve separate-process requirements
+   and rejected helper/in-process combinations; qualify lead independently.
+5. Test one logical team in two project copies and a simultaneous mixed launch.
+   On exhaustion or provider failure, show the affected connection's state;
+   never fall back silently to another charged account or the lead's credential.
+
+This is a concrete missing UI/binding seam, not a new team-management rewrite.
+Confirm that the existing resolver can carry the binding and source contract
+before keeping the E1 estimate. A wider required change is a named re-estimation
+trigger; the fact that a selector exists is not evidence that this part is free.
 
 ## Proposed native authorization contract
 
@@ -466,7 +520,73 @@ Neither a compatible HTTP API nor a new GetTok selector establishes support for
 them. Keep unrelated provider selections, account storage and launch paths
 unchanged except where an explicitly reviewed shared interface requires it.
 
+### GetTok model catalog and initial DeepInfra routing
+
+Reuse the existing gateway model probe for `GET /v1/models`, authenticated by
+the managed connection. The response is GetTok's configured/requestable catalog,
+not a promise to list every model offered by its upstream vendors. It includes
+local model aliases, mappings, group and protocol constraints. Keep client model
+ID, display name and pricing identity distinct. An empty catalog is an explicit
+configuration/availability state, not permission to invent model names.
+
+DeepInfra is the first selected upstream inside GetTok. Its key remains at the
+server. Desktop shows GetTok and its available models; a future upstream can be
+added through GetTok routing/catalog configuration without changing the payer
+or creating a second subscription system. The inspected source does not itself
+qualify a live DeepInfra route.
+
+For each first-release combination, prove the intersection of the subscriber's
+allowed model, runtime/API protocol and actual upstream capability. Include a
+normal response, streaming completion, tool call/result, cancellation, usage
+reporting and native pricing. Claude's message route, Codex's required route and
+OpenCode's selected adapter must each be qualified; OpenAI compatibility or a
+model-list entry alone does not prove all CLI combinations work.
+
+Refresh catalog/model availability through the existing gateway feature and
+retain a clear unavailable state for a saved model that was removed or denied.
+Do not silently choose a differently priced model. GetTok remains the request
+authorization owner even if the Desktop catalog was previously valid.
+
+Source: [GetTok model catalog contract](https://github.com/get-tok/get-tok/blob/3cf5b613627c5e5ee793dd2871d2bd559d656252/docs/interfaces/model_catalog_and_marketplace.md)
+and the existing [Desktop model selector/probe](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/features/gateway-provider/renderer/ui/MemberGatewaySelector.tsx).
+
 ## Subscription status and historical usage
+
+### Existing reports and the scope of Desktop Usage
+
+The native [GetTok Usage screen](https://github.com/get-tok/get-tok/blob/3cf5b613627c5e5ee793dd2871d2bd559d656252/frontend/src/views/user/UsageView.vue)
+already has date selection, daily/hourly graphs, model/group/endpoint breakdowns,
+key/model filters and request details such as tokens, cost, duration and TPS.
+Its existing report/export paths need not be rebuilt in Desktop. GetTok's native
+team-member reporting does not by itself identify Desktop agent/project owners.
+
+The existing [GatewayUsageImporter](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/features/token-usage/main/infrastructure/GatewayUsageImporter.ts)
+already feeds the Desktop token-usage feature during its normal refresh. Its
+[snapshot projection](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/features/token-usage/core/domain/snapshotProjection.ts)
+supports gateway source/day/model aggregates with the following limits:
+
+| Information | Existing mechanism | First-launch requirement |
+| --- | --- | --- |
+| Current subscription allowance | GetTok authoritative status, potentially including usage by other clients | Show account/chain scope and observation time |
+| Daily history and totals | GetTok daily/model records; Desktop gateway daily importer and trends | Register the managed source and qualify dates, units and late repair |
+| Model, team and teammate breakdowns | Desktop gateway source ownership and corresponding projections | Preserve attribution and sum each observed gateway fact once |
+| Direct/native-provider activity in a mixed team | Existing CLI/runtime usage discovery | Keep those sources and label their meaning; GetTok does not collect requests that bypass it |
+| Exact gateway cost per task, session, project or command | Current gateway daily aggregates do not feed those exact projections | Deferred unless an actual finer-grained correlation contract is separately requested |
+| Detailed GetTok hourly/request/error reports | Existing GetTok portal and its scoped API | Link to the existing portal; no requirement to copy all its screens |
+
+Automatic credential setup must register the confirmed key's source with the
+existing gateway usage store, preserving ownership through restart and rotation.
+Launch records must carry that source so CLI-log estimates for the same
+gateway-paid run are not imported again. Merely logging in or receiving a key
+does not connect the two analytics systems by itself.
+
+After this integration, normal Usage refresh imports the declared gateway
+statistics without another scheduler or a new analytics service. The account's
+remaining allowance and Desktop-attributed history may cover different clients
+and therefore need not have identical totals. A displayed gateway cost or quota
+consumption is not automatically an additional card charge under the fixed-price
+subscription. Keep upstream cost, customer-rated usage and collected payments
+separate in both data and labels.
 
 ### Status contract and rendering
 
@@ -571,9 +691,9 @@ inside existing owners, not a new package graph or generated scaffold.
 | Desktop account/controller | `src/features/gateway-provider/main/application/`, `contracts/index.ts` | Proposed `GetTokAccountService.ts`; account state, fenced operations and sanitized views |
 | Desktop HTTP and custody | `main/adapters/output/`, `main/infrastructure/`, existing `ApiKeyService.ts` | Proposed `GetTokAccountClient.ts` and `GetTokCredentialStore.ts`; native protocol and existing storage reuse |
 | Desktop IPC/UI | `main/adapters/input/registerGatewayProviderIpc.ts`, `preload/index.ts`, `renderer/ui/` | Narrow account actions and GetTok connection/status panel |
-| Recipient binding | `GatewayProviderService.ts`, `JsonGatewayProviderStore.ts`, roster draft recovery | App-owned key setup/reconciliation without changing immutable ownership |
+| Recipient binding and visible choice | `MemberDraftRow.tsx`, existing member selector, `GatewayProviderService.ts`, `JsonGatewayProviderStore.ts`, logical-team/project-copy resolver | Native mixed connection choice, app-owned key setup and correct copy lookup without changing immutable ownership |
 | Runtime integration | `TeamProvisioningMemberGatewayRuntime.ts`, `GatewayRuntimeMappings.ts`, existing lead provider connection | Select the prepared native key at existing launch seams |
-| Usage import | `HttpGatewayClient.ts`, `GatewayUsageImporter.ts` | Explicit empty/error, timezone, funding labels and late-correction compatibility |
+| Usage import | `HttpGatewayClient.ts`, `GatewayUsageImporter.ts`, existing source store and snapshot projection | Automatic source registration, explicit empty/error, timezone, funding labels, no duplicate CLI cost and late-correction compatibility |
 | GetTok authorization | `backend/internal/identity/`, its `httpapi`/`postgres` adapters, `internal/app/` assembly | Bounded native-client profile and durable approval/refresh lifecycle |
 | GetTok keys | `internal/apikey/httpapi/key_handler.go`, native key service and repository | Authorized app-owned binding, idempotent setup, reconciliation and revocation |
 | GetTok status | `internal/usage/httpapi/public_handler.go`, native subscription readers | Authoritative subscription view and narrowly scoped analytics compatibility |

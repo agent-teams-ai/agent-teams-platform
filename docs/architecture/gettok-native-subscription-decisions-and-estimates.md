@@ -27,6 +27,10 @@ A merged plan does not qualify the described behavior or authorize real charges.
 | Existing GetTok portal handles purchase and subscription management | Owner-selected scope | Adapt the existing portal where the selected Paddle lifecycle needs it |
 | Paddle monthly recurring collection for native GetTok | Owner-selected outcome | Qualify payment operations and paid-period application; no Flexprice relay; implementation route is Q10 |
 | Existing Desktop gateway-provider integration is reused | Owner-selected reuse direction | Extend its supported paths; do not build another provider runtime |
+| Different teammate connections in one team | Requested in the 2026-12-06 follow-up | Admit the currently hidden native connection choice, preserve other routes and qualify project-copy binding |
+| DeepInfra initially behind GetTok | Owner-specified initial upstream | Display the GetTok catalog and qualify each initial model/protocol path; do not promise all vendor models |
+| Existing GetTok reports and Desktop Usage | Requested reuse | Connect managed sources to existing projections; exact task/project cost remains outside daily-aggregate guarantees |
+| Paddle account configuration can be deferred | Owner-selected sequencing on 2026-12-06 | Finish independent source/local work; external setup gates only its dependent real-provider and paid-activation claims |
 | Partners and broader Commerce expansion | Future work | Preserve useful references; implement no partner framework in this slice |
 | No separate Agent Teams commercial backend, ledger or frontend rewrite | Current scope boundary | Compose existing GetTok/Desktop; proposed SDK reuse explicitly adds a small private payment runtime, assessed in Q10 |
 | Subscription-only usage creates no automatic extra customer charge | Owner-selected Q4-A on 2026-12-05 | No uncovered-excess card charge or wallet debit, including a positive wallet; include the Q4-A increment |
@@ -119,7 +123,7 @@ non-overlapping accounting rows for the complete core scope.
 
 | Component and owned result | P LOC | T LOC | Engineer-days | C / N / U / E |
 | --- | ---: | ---: | ---: | --- |
-| E1. Desktop connection, automatic-key UX, status and portal navigation through the existing gateway feature | 800–1,500 | 350–650 | 5–9 | 5 / 8 / 9 / 6 |
+| E1. Desktop native connection/recipient choice, automatic keys, model/status/Usage integration and portal navigation | 800–1,500 | 350–650 | 5–9 | 5 / 8 / 9 / 5 |
 | E2. GetTok native application authorization, managed-key setup, authorized account/status reads and recovery | 800–1,500 | 400–750 | 5–9 | 7 / 9 / 8 / 5 |
 | E3-A. Recommended SDK host, Go client/atomic evidence consumer and existing portal/payment wiring | 1,250–2,300 | 700–1,300 | 9–15 | 6 / 8 / 9 / 4 |
 | E4. Paid monthly cycle, native grant application, exact period attribution, renewal key behavior and late completion | 900–1,800 | 500–900 | 6–11 | 8 / 9 / 9 / 4 |
@@ -162,6 +166,22 @@ The range assumes that the intended lead can use an existing supported connectio
 mechanism. The teammate implementation does not prove that assumption. A missing
 lead/provider adapter is a named re-estimation trigger, not a silently excluded
 part of the requested journey or permission to rewrite the runtime.
+
+The 2026-12-06 source review found that the member gateway selector is hidden
+and logical-team/project-copy binding still needs reconciliation. These are
+explicit E1 work, not already usable UI. Check the existing team resolver and
+source registration before treating 800–1,500 P as confirmed; a wider required
+change revises E1 rather than silently adding a team-management rewrite. This
+lowers E1 estimate confidence to 5/10 without inventing an unsupported new range.
+
+Daily/model/team/member usage import already has native mechanisms, and the
+Foundation Service client/contract work belongs to E3-A. Neither gets a second
+standalone LOC allowance simply because it is now described more clearly.
+Exact task/project gateway cost, a new analytics system, arbitrary upstream
+protocol translation and a general multi-language SDK remain excluded. The
+overall range assumes that the selected DeepInfra routes fit existing GetTok
+protocol mechanisms; a demonstrated adapter/conversion gap is a re-estimation
+trigger before adding that unsupported route.
 
 T assumes reuse of PostgreSQL, native payment and Desktop scenario harnesses.
 It is a behavior-coverage budget, not a target test count. Earlier estimates for
@@ -452,6 +472,16 @@ future fixes, not a promise that an extra process always saves handwritten LOC.
 Scores measure an engineering judgment for the specified alternatives; none
 claims today's production behavior is qualified.
 
+The 2026-12-06 refinement makes Q10-A's ergonomic boundary concrete: a small
+typed Go facade over one private HTTP/JSON contract, and one SDK callback
+delivery channel with the already described durable ACK. Use Foundation's
+Service authoring/qualification profile; Foundation remains development-only.
+The existing Node SDK remains the payment implementation. This is counted E3
+contract/client work, not a new payment SDK rewrite or an automatic adoption of
+Buf/Connect. Replica support is a source-backed correctness mechanism; measured
+throughput and DB failover remain deployment qualification, as detailed in the
+payment document.
+
 ## 6. Focused verification budget
 
 The slice needs representative integration/E2E evidence, not new unit tests for
@@ -460,8 +490,8 @@ every DTO, forwarding method, getter or UI element. Keep existing mandatory gate
 | Boundary | Smallest useful evidence | Budget owner |
 | --- | --- | --- |
 | Login and automatic key | Native auth/challenge, wrong-account rejection, lost-response recovery, logout/reconnect and revocation | E1/E2 |
-| Desktop gateway | Existing credential/model route, supported real teammate and lead paths, cancellation and portal return | E1 |
-| Status/import | Response variants, empty versus failed statistics, UTC/finality, stale state and unlimited allowance | E1 and native seam |
+| Desktop gateway | Visible native selector, mixed connections, logical-team/project-copy binding, model route, lead, cancellation and portal return | E1 |
+| Status/import | Managed source registration, no duplicate CLI import, response variants, empty versus failed statistics, UTC/finality, stale state and unlimited allowance | E1 and native seam |
 | Initial collection | Exact sandbox amount/currency/price, confirmed completion, durable order/grant and replay | E3 |
 | SDK-to-Go custody | Authenticated supported evidence, native receipt plus effect/held obligation, lost ACK and host restart | E3-A, not a duplicate provider test suite |
 | Monthly renewal | February/day-31, cycle deduplication, failed renewal, key succession and no early activation | E4 |
@@ -575,6 +605,32 @@ not acceptance. Do not freeze a public contract or claim a paid profile complete
 while applicable inputs remain unknown. Unresolved production credentials need
 not stop unrelated documentation, code review or disposable local verification.
 
+### 9.1 Plan detail and autonomous implementation readiness
+
+Assessment after the 2026-12-06 source reviews; these are ordinal engineering
+judgments about the plan, not percentages of implemented behavior or guarantees:
+
+| Dimension | Score /10 | Basis and remaining boundary |
+| --- | ---: | --- |
+| Detail of the bounded plan | 9 | Named owners/files, phases, identities, user flows, failure cases, evidence, external setup and migration; exact route/schema names are deliberately finalized in their implementation owners |
+| Readiness to start autonomous source/local integration work | 8 | An agent can proceed through independent lanes using existing code and fixtures; the hidden selector/copy binding and SDK public-evidence gaps are explicit first checks |
+| Confidence that the architecture fits the requested first product | 8 | Native GetTok owns accounting, SDK owns provider operations and existing Desktop owns execution/Usage; chosen DeepInfra model/protocol combinations still need real qualification |
+| Ability to finish paid production integration without any external input or owner choice | 6 | Actual account/secret/catalog/domain settings, published financial terms and exposure bounds remain necessary; they can follow code delivery but cannot be invented |
+| Confidence in additional LOC/effort ranges | 4 | Host/consumer and paid-period work are not yet joined; current E1 UI/copy and model-route gaps need bounded implementation checks |
+
+The combined new GetTok/SDK/Desktop payment journey remains **DESIGNED**, not
+IMPLEMENTED or QUALIFIED. Existing GetTok, SDK and gateway mechanisms keep their
+own evidence. Do not convert plan quality into a claim that 80–90% of the new
+integration is already working or that live setup is unnecessary.
+
+An autonomous implementation handoff should start at N0, confirm the existing
+source pins and scoped engineering defaults, then execute the independent
+authorization/Desktop, payment-consumer and paid-period lanes. Keep needed
+owner-level commercial choices in this register; ordinary implementation work
+does not wait for unrelated future partners, a general SDK or a live Paddle
+account. Report source/local completion and the precise remaining external
+qualification separately.
+
 ## 10. Review record
 
 This records actual plan-review passes, not runtime E2E rounds. Authoring review
@@ -605,6 +661,9 @@ they do not retroactively turn earlier conditional decisions into acceptance.
 | 15 | Source reviewers plus root: follow-up UX, portal and SDK inventory | Made keys invisible, recorded selected Q4-A, verified existing subscription UI and real TypeScript SDK; replaced the default Go rewrite with an explicitly proposed private host and counted consumer boundary | Source findings incorporated; no runtime qualification |
 | 16 | Independent estimate reviewer and SDK contract reviewer, plus root | Replaced E3 rather than adding SDK work; checked exact line-period/money, flags, commit-before-ACK, single Paddle writer, manual refund initiation and public tax-evidence limitation | Estimates and contract boundaries reviewed; implementation remains untested |
 | 17 | Independent scope reviewer plus root: joined restore and user promises | Found producer ACK surviving an older GetTok restore; added both restore directions, separate watermarks, qualified public recovery and preserved receipt/cycle identities | Material recovery clarification corrected; no executed restore claim |
+| 18 | Independent Desktop source reviewer plus root, 2026-12-06 | Found the hidden member selector and logical-team/project-copy gap; recorded native mixed connections, launch-source ownership, model qualification and existing Usage projection limits | Incorporated and independently cross-reviewed; E1 remains provisional |
+| 19 | Independent GetTok source reviewer plus root, 2026-12-06 | Distinguished plans, queued packs and recurring chains; verified existing reports and key-level analytics; prevented pooled quotas, duplicate usage and a blanket DeepInfra compatibility claim | Source-backed clarifications cross-reviewed; no runtime claim |
+| 20 | Independent Foundation/SDK reviewer plus root, 2026-12-06 | Verified Service authoring, typed Go boundary, stable-namespace replicas and per-process limits; added deferred Paddle setup and separate browser-artifact qualification | Reviewed without adding a runtime framework or treating external setup as a coding blocker |
 
 The independent reviewer implemented none of these options, executed no provider
 mutation and submitted no GitHub approval. Documentation checks do not change

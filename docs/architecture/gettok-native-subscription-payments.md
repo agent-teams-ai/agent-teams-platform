@@ -169,6 +169,84 @@ Primary sources: [SDK contract](https://github.com/agent-teams-ai/payments-sdk/b
 [exact value types](https://github.com/agent-teams-ai/payments-sdk/blob/83d8a68fb6b65d4f745368021a374b38e9c311e0/packages/payments-core/src/features/payment-evidence/domain/value-types.ts)
 and [qualification boundaries](https://github.com/agent-teams-ai/payments-sdk/blob/83d8a68fb6b65d4f745368021a374b38e9c311e0/docs/qualification.md).
 
+### 2.2 Convenient Go client and Foundation Service profile
+
+Keep the first transport small: authenticated private HTTP/JSON commands from
+GetTok to the SDK host, and one SDK consumer callback that delivers versioned
+evidence to a private Go endpoint. The maintained SDK HTTP example is a starting
+seam, not the final route contract. Do not run a Node subprocess for each request
+or let payment RPC become part of inference/token streaming.
+
+The API owner publishes one language-neutral contract for the needed purchase,
+operation-status, cancel and authorized management actions, plus the evidence
+delivery/ACK boundary. GetTok consumes a small typed Go facade: application use
+cases call those operations without assembling HTTP payloads at every call site.
+Keep server-derived buyer/order/offer identity, stable request keys, bounded
+timeouts and typed pending/unknown/unsupported results. A transport retry must
+not create another payment intent or a second owner of mutation retries.
+
+Use Engineering Foundation's **Service profile** for this actual service-client
+boundary. Its existing guide covers owned contracts, selected native generators,
+idiomatic facades, generation-drift checks and real TypeScript/Go calls. It does
+not supply a payment RPC runtime, authenticate the product or translate the
+TypeScript SDK into Go. Foundation stays a development dependency and must not
+appear in the payment host's production dependency closure.
+
+Select the existing owner-compatible REST contract/generation tooling and exact
+pins during N0. Do not introduce a parallel Buf/Connect IDL merely to use the
+Foundation guide. If an already accepted owning contract requires another
+transport, reconcile that one contract before implementation; do not maintain
+two payment APIs. Keep generated-only output separate from the authored facade
+and use the SDK's native `sdk:generate` where applicable, `sdk:check` and
+`sdk:pack` equivalents rather than adding a new task runner or generator.
+
+The focused transport qualification must call the real disposable TS host from
+the actual Go client and exercise success, authentication/scope rejection,
+typed pending/unknown results, absent/unsupported fields, exact string money,
+supported revision ranges and commit-before-ACK recovery. Compile-only checks
+and Foundation's example Identity service do not qualify this payment contract.
+SDK-public evidence and the selected wire format must preserve digest/identity
+meaning; an ad hoc Go JSON serialization is not a new canonical evidence rule.
+
+Sources: [Foundation Universal SDK guide](https://github.com/agent-teams-ai/engineering-foundation/blob/f901cfdf82031e351935da040e023197ceb8b862/docs/reference/universal-sdk.md)
+and the [reviewed organization SDK standard](https://github.com/agent-teams-ai/.github/blob/835d6226f9e6437826e36dfbc067cadf0325d170/docs/universal-sdk-standard.md).
+This refines the already counted E3 host/client work; it does not add a public
+multi-language SDK product or a Foundation upgrade to this documentation PR.
+
+### 2.3 Scaling the payment host independently of inference
+
+| Work | Runtime path | Scaling owner |
+| --- | --- | --- |
+| Model requests and streaming | Desktop/runtime to GetTok to the selected upstream, initially DeepInfra | Existing GetTok inference, admission and settlement owners |
+| Purchase, renewal, cancellation and financial recovery | GetTok/portal to payment host to Paddle; webhooks and evidence return through durable processing | SDK host and its native GetTok consumer |
+| Remaining allowance and ordinary usage display | Desktop to authorized committed GetTok state/projections | Native GetTok status/analytics; no Paddle RPC per refresh |
+
+Start with one long-lived host process and its existing SDK workers, backed by
+the admitted PostgreSQL profile. The SDK's
+[PostgreSQL adapter](https://github.com/agent-teams-ai/payments-sdk/blob/83d8a68fb6b65d4f745368021a374b38e9c311e0/packages/payments-postgres/README.md)
+supports replicas competing in one stable namespace with durable obligations,
+bounded claims/repair and consumer-specific ACK. SQL transactions are not held
+across provider or consumer network calls. These mechanisms support horizontal
+application-worker scaling; they are not a measured throughput/HA result.
+
+The SDK's default `maxConcurrentMutations = 32` is per runtime/process, not a
+cluster-wide payment rate limiter. Before adding replicas, record their maximum
+count including rollout overlap, the combined provider-call budget, connection
+pool capacity, queue age/latency and Paddle limits. Never use a fresh namespace
+to make another replica appear independent of existing payment history.
+
+The currently qualified durable database profile uses one primary without
+automatic lossy failover. Application replicas do not establish zero-loss DB
+failover. Keep the documented restore fences and both producer/consumer recovery
+watermarks. First qualify two competing disposable workers/instances with
+duplicate events and a crash between native commit and SDK ACK, then measure
+backlog/latency for the actual deployment before making a capacity claim.
+
+No particular agent count or transactions-per-second figure follows from this
+source review. Large inference traffic does not pass through the payment host;
+capacity changes should follow observed payment backlog and latency, not create
+a new scaling platform in anticipation of hypothetical load.
+
 ## 3. First supported commercial profile
 
 The recommended first qualification uses one fixed recurring plan, quantity one,
@@ -198,6 +276,14 @@ Before checkout, snapshot the server-selected payer, native offer revision,
 allowance units/limits, recurring price/product references, currency/tax policy,
 quantity, funding policy and cancellation/refund terms. A later catalog edit
 must not change what an existing payment purchased.
+
+The first catalog does not require selling multiple simultaneous recurring plans
+to the same payer. Apply the selected duplicate-purchase/coexistence rule before
+opening checkout: an active or unresolved recurring purchase is not permission
+to start another independent monthly charge. Existing different native plans
+remain representable, and successive paid-cycle grants remain one logical
+subscription choice. An unsupported upgrade/second recurring purchase has an
+explicit refusal or management route, never silent quota pooling.
 
 ## 4. Minimum durable model and database boundaries
 
@@ -569,6 +655,54 @@ No generic subscription framework or source-wide refactor is a prerequisite.
 If a named native seam cannot support the required invariant within the estimate,
 record the exact coupling, smallest correction and revised row before claiming
 the original budget still fits.
+
+### 10.1 Deferred owner-side Paddle configuration
+
+Owner direction on 2026-12-06: record the external setup precisely, but do not
+wait for it before completing independent implementation and local checks.
+The owner or an authorized operator supplies real account/catalog/secret
+references later. This documentation task performs none of these account actions.
+
+| Setup item | Concrete action and retained input | Needed for | Work that continues without it |
+| --- | --- | --- | --- |
+| Separate sandbox account | Create/access sandbox; record account/environment identity and secret references, never keys in the plan | Real Paddle sandbox requests | Native auth/UI, typed client, SDK fixture transport, PostgreSQL consumer and recovery scenarios |
+| Sandbox catalog | Create the chosen product and monthly recurring price, quantity one/no trial; map exact product/price/offer revision and declared currency/tax policy | Real checkout and renewal evidence | Catalog adapter, validation and immutable offer fixtures |
+| Checkout page and default payment link | Prepare the existing GetTok checkout page, initialize Paddle.js with a client-side token where required, set the environment's default payment link | Paddle transaction checkout URL and payment-method update flow | Page/redirect/return-state implementation with controlled fixtures |
+| API credentials and notifications | Store API/webhook secret references; register the SDK host's reachable HTTPS webhook destination and exact supported transaction/subscription/adjustment event set | Signature/delivery and real lifecycle qualification | Real durable inbox and consumer tests with synthetic signed fixtures |
+| Recurring and customer management policy | Record applicable collection retries, failed-payment treatment, cancellation and authorized management scope | Acceptance of the selected renewal/management behavior | Typed status handling, held-work handling and policy fixtures |
+| Live account, verification and approved domain | Complete Paddle's live account verification/domain requirements; record actual approval rather than infer it from sandbox | Real customer checkout | All source work and sandbox qualification |
+| Independent live configuration | Recreate live catalog, credentials, notification destination, checkout link and mappings; sandbox IDs/settings are not live configuration | Limited paid activation | Prepared inactive deployment, migration and rollback artifacts |
+| Final live evidence | After explicit launch authorization, qualify the selected live scope and record results | Claiming that paid production onboarding works | All independently authorized engineering and review |
+
+Sandbox/live accounts have separate data and credentials. The default payment
+link must target the actual compatible checkout page; a browser success return
+still cannot grant allowance. Live domain/account approval does not block local
+development or sandbox work. Sandbox setup remains necessary to claim real
+Paddle sandbox behavior, and live setup remains necessary to accept real payments.
+
+Qualify the chosen browser checkout artifact separately from the server SDK.
+The inspected [SDK browser-admission record](https://github.com/agent-teams-ai/payments-sdk/blob/83d8a68fb6b65d4f745368021a374b38e9c311e0/docs/qualification.md#browser-wrapper-admission)
+records strict declaration incompatibility for its pinned Paddle.js wrapper
+candidate; the server SDK does not qualify that browser wrapper. Select a
+compatible supported artifact and test the actual checkout page/loader without
+weakening strict declarations. This bounds the checkout UI work, not unrelated
+native-client, consumer or database implementation.
+
+If setup is deferred, keep checkout activation independently disabled and show
+a truthful unavailable/pending configuration state. Continue sign-in, existing
+native subscriptions, mixed-team usage, model selection, source import and all
+disposable contract/database tests. Keep source readiness, fixture qualification,
+real-provider qualification and production activation as separate results.
+Never substitute mock success for the last two or classify the whole coding
+task as blocked because external configuration is not yet supplied.
+
+Official references inspected on 2026-12-06:
+[sandbox separation](https://developer.paddle.com/sdks/sandbox/),
+[default payment link](https://developer.paddle.com/build/transactions/default-payment-link/)
+and [go-live checklist](https://developer.paddle.com/build/go-live-checklist/).
+At configuration time, verify the current dashboard/API instructions and retain
+the exact selected values in the launch manifest, not in copied secret-bearing
+screenshots or documentation.
 
 ## 11. Qualification, estimates and provider references
 

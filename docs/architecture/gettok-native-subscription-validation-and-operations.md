@@ -68,6 +68,9 @@ Required disposable fixtures:
   inbox state that spans restart and restore.
 - Under Q10-A, the exact SDK build/private host and Go consumer, with independent
   stored producer delivery and native receipts, plus lost-ACK and host-outage cases.
+- A mixed team, one logical team with two project copies, multiple native plan
+  chains including queued successor packs, and an explicit first DeepInfra
+  model/protocol profile behind GetTok. No unverified vendor-wide model promise.
 
 For each financial case inspect durable order, external transaction, period,
 grant, customer coverage, wallet delta and actual provider cost. Expected values
@@ -122,7 +125,7 @@ checkout screen, HTTP success or a webhook fixture alone cannot prove it.
 | P07 | Checkout-create response is lost | Unknown outcome is retained; no blind second payable checkout |
 | P08 | Provider succeeds but local finalization commit fails | Recover the existing operation and grant once |
 | P09 | Payment row exists but entitlement finalization is incomplete | Resume unfinished stages; payment-row existence is not completion |
-| P10 | Two workers process the same event or renewal | Database identity constraints and transaction boundaries prevent two grants |
+| P10 | Two workers/SDK host instances in one stable namespace process the same event or renewal | Database identities and receipt/ACK boundaries prevent two grants; a crash after consumer commit does not authorize another collection |
 | P11 | An expired worker returns after another attempt | Attempt fencing prevents stale state changes |
 | P12 | Price, product, payer, currency, amount or tax evidence differs | Hold for reconciliation; do not silently reinterpret the order |
 | P13 | Unsupported amount scale or range | Reject or hold before lossy numeric conversion |
@@ -141,6 +144,9 @@ checkout screen, HTTP success or a webhook fixture alone cannot prove it.
 | P26 | SDK host restarts or is unavailable while native GetTok is running | Existing paid usage follows native availability; new payment work stays recoverable and pending, with no direct-Go Paddle fallback |
 | P27 | Provider management link is requested for one visible subscription | Account-wide customer authority is established or the broad link is denied in favor of a narrower supported action |
 | P28 | GetTok backup predates a consumer commit already ACKed by the SDK, or SDK backup predates GetTok | Reconcile both watermarks through qualified retained evidence/public recovery; ACK alone cannot prove a restored grant exists, and replay cannot duplicate a surviving grant |
+| P29 | Actual Go client calls the disposable TypeScript host | One owned wire contract preserves exact money, supported revisions, absence, scope and typed failure/unknown states; Foundation and source aliases are not production runtime dependencies |
+| P30 | More host instances or overlapping rollout workers are admitted | Recorded total provider-call and database budgets cover the actual count; a per-process mutation limit is not represented as a fleet limit |
+| P31 | Paddle account setup is deferred | Independent auth/UI/native-grant/contract/database work remains runnable; real checkout is inactive and fixture success is not reported as real-provider qualification |
 
 The first profile must define which adjustments it supports automatically. An
 unexpected price change, partial refund or dispute is not dropped merely because
@@ -172,6 +178,7 @@ possible partial refund is outside the baseline unless explicitly selected.
 | Q18 | Accepted completion is retried after configuration or code changes | Retained schema, payer and period identity recover the same financial result once |
 | Q19 | Unused allowance remains at renewal under the recommended no-rollover profile | It stays historical in its original period; it does not enlarge the new allowance or absorb unrelated new work |
 | Q20 | Relevant server/database clocks disagree around the paid boundary | The declared time authority and tolerance govern admission/handoff; excessive uncertainty does not activate or backdate a grant |
+| Q21 | Account has different native plans and several queued packs of one plan | Select the intended logical chain; pending packs and successor months are not extra current choices/allowances, and renewal does not prompt another selection |
 
 ### 5.1 Bounded operator exposure is a requirement, not a label
 
@@ -215,6 +222,11 @@ claim that focused tests establish an unimplemented hard cap.
 | D13 | Lead and teammates execute and then cancel | Correct keys, payer, history and cleanup apply to every intended participant |
 | D14 | Native setup partially completes or remote revocation is pending | Show recoverable status; do not claim account-wide logout from local deletion alone |
 | D15 | Renewal completes while Desktop is running or closed | On its next successful bounded refresh, show the effective committed period/allowance without reconnecting; show pending fulfillment during a delay rather than inventing a reset |
+| D16 | One teammate uses GetTok, another its existing connection and lead its selected route | Correct isolated credentials/model/funding for each; only GetTok-routed work consumes its subscription |
+| D17 | Connection changes, or GetTok exhausts/fails during a mixed run | Existing run/source remains attributable; settings affect the next launch and no automatic paid-provider fallback occurs |
+| D18 | A logical team launches in two project copies | Restored native selector resolves the intended binding through the existing team resolver without changing immutable source/credential ownership |
+| D19 | GetTok catalog exposes the first DeepInfra model set | Actual runtime/protocol, streaming, tool call, cancellation, usage and pricing pass for the declared combinations; unknown/unavailable models are not invented or silently replaced |
+| D20 | Existing Usage refresh sees native CLI work and managed GetTok sources | Sources register automatically; daily/model/team/member projections update once, without adding the same gateway run's CLI estimate again or claiming exact task/project cost |
 
 The combined launch journey uses the relevant A, P, Q and D cases together:
 sign in, select an eligible native plan in the existing portal, complete payment,
@@ -334,6 +346,22 @@ controllable. No general feature-flag service is required.
    the selected small cohort under the manifest and published terms.
 7. Expand only after per-account reconciliation and operational observations
    meet the recorded thresholds.
+
+### 9.3 External setup may follow source delivery
+
+The [Paddle configuration track](gettok-native-subscription-payments.md#101-deferred-owner-side-paddle-configuration)
+names the account, catalog, checkout, notification and live-approval inputs that
+the owner may supply later. Their absence is not a reason to suspend independent
+implementation, reviews, existing-subscription UX or disposable database/contract
+tests. A source-complete delivery may report those external checks as not run
+with exact missing inputs and a ready procedure.
+
+It must not report real sandbox or production payment readiness from simulated
+events. Keep checkout activation separately disabled until its real environment
+is configured and qualified. Likewise, a synthetic DeepInfra response can test
+the integration boundary but cannot qualify the actual upstream model route.
+When external inputs arrive, run only the dependent remaining scenarios and
+checks invalidated by changed inputs; do not restart unrelated work.
 
 This documentation PR does not authorize those production actions. Turning off
 new checkout or new inference admission must not silently abandon an already

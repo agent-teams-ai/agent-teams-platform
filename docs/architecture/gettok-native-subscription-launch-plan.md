@@ -30,6 +30,12 @@ proposals. Source inspection also found the implemented Payments SDK; its reuse
 through a small private TypeScript host is now the engineering recommendation,
 with the additional runtime boundary explicitly assessed in Q10.
 
+The 2026-12-06 follow-up clarifies mixed teammate connections, DeepInfra as the
+first upstream behind GetTok, reuse of existing usage analytics and a convenient
+Go-to-TypeScript payment boundary. Owner-side Paddle account configuration may
+be completed later: continue independent code, fixtures and local integration;
+reserve real-provider qualification and paid activation for their actual inputs.
+
 ## 1. Outcome and reading order
 
 The customer selects GetTok in the existing Agent Teams Desktop, signs in through
@@ -71,6 +77,9 @@ external dispatch is not required to buy or consume a native GetTok subscription
 | Keys are invisible to the customer | Application creates and manages owned runtime credentials; no key field, secret copying, URL setup or per-agent key assignment | Login reaches usable lead/teammate execution; lost response, restart and account switch do not orphan spend authority |
 | Native GetTok presentation | Provider selection, account, plan, remaining quota, expiry/renewal and portal link | Empty, stale, unavailable, exhausted and expired states are distinct |
 | Shared use in the owner's projects | Different authorized agent keys can consume one GetTok subscription | Two teams/projects share the same allowance without issuing extra grants |
+| Mixed connections within one team | Each selected teammate can use GetTok while others retain an existing supported connection; lead is explicit | Mixed launch, model selection, source attribution and no automatic paid fallback |
+| Models supplied through GetTok | Show the permitted GetTok catalog; DeepInfra is the first internal upstream | Actual model/protocol, streaming, tools, usage and pricing path; a catalog entry alone is insufficient |
+| Reuse usage statistics | Native GetTok reports plus the existing Desktop Usage importer and projections | Days/models/teams/agents without double-counting; exact task/project charging is not inferred |
 | Monthly allowance | One allowance for the actual paid subscription period | 28/29/30/31-day periods, late completions and renewal boundaries |
 | Paddle is required | Native GetTok payment integration with automatic recurring collection | Sandbox purchase, renewal, failure, cancellation and recovery |
 | Reuse the existing billing portal | Existing GetTok purchase/subscription/order UI with necessary Paddle additions | Purchase, next renewal, payment management and cancellation |
@@ -111,6 +120,12 @@ property inferred from `billing_mode=subscription`. It does not by itself prove
 a strict upper bound on aggregate upstream cost. The decisions document
 separates this policy from optional reserve-before-inference work.
 
+One selected recurring chain is sufficient for this launch. GetTok already
+allows several plans/grants and queued packs, but a successor paid month is not
+another subscription choice or another simultaneous allowance. Handle existing
+eligible choices accurately; do not require a customer to purchase several
+subscriptions, combine their limits or switch funding automatically on exhaustion.
+
 ### 2.3. Deliberately deferred capabilities
 
 | Deferred work | Why it is not a first-launch dependency | Reconsider when |
@@ -143,6 +158,7 @@ reconcile active related PRs without writing to another agent's branch.
 | Platform | `7fcc756aa123cfce86a1396cf69c8027aa8531f8` | ADR-0011 accepted; shared billing phase plans published in PR #76 |
 | Controlled Flexprice fork | `01f6124a24987c08b0fbff154a07a229f6258be4` | Source/build preparation; financial behavior unqualified for this launch |
 | Payments SDK | `83d8a68fb6b65d4f745368021a374b38e9c311e0` | Implemented TypeScript/Node Paddle adapter, durable custody/reconciliation and consumer delivery; no operated HTTP host verified |
+| Engineering Foundation SDK guide | `f901cfdf82031e351935da040e023197ceb8b862` | Universal SDK Service authoring and real TS/Go consumer qualification; development tooling, not a runtime payment client |
 
 Primary evidence:
 
@@ -175,6 +191,13 @@ Primary evidence:
 9. Our Payments SDK already supplies provider operations, custody and recovery,
    but cannot be imported as a Go library. A qualified host and Go evidence
    consumer are still required; SDK fixtures do not qualify the deployed path.
+10. The existing teammate gateway selector is currently hidden in production UI.
+    Returning a native GetTok choice also requires consistent logical-team to
+    project-copy binding; the old manual-key selector is not the selected UX.
+11. GetTok and Desktop already have analytics mechanisms, but account quota,
+    per-key gateway aggregates and per-run CLI observations have different scope.
+    Register the native sources and qualify their import; do not add their money
+    totals twice or infer exact per-project/task charges from daily aggregates.
 
 ## 4. Ownership and integration shape
 
@@ -237,6 +260,11 @@ renewal/cancellation state and **Manage subscription**. It needs no developer
 settings. Internal credentials still authorize the actual runtime requests;
 native presentation does not require replacing the existing gateway protocol.
 
+The connection selector operates on a logical subscription/recurring chain, not
+on every successive monthly grant row. Renewal must never prompt the user to
+pick the next month. If multiple genuine eligible chains exist, display their
+plan and scope and retain the explicit choice across restarts and renewals.
+
 Desktop and the GetTok portal show the same subscription. Desktop handles daily
 use and status; the portal handles catalog, purchase, orders and payment
 management. Its current subscription screen already shows plans, dates and
@@ -294,6 +322,28 @@ same subscription then has 60 remaining. No agent, key or project receives its
 own additional 100. These are example units, not a chosen price or token quota;
 different model costs still follow the selected native rating policy.
 
+### 5.5. A mixed team and the first model catalog
+
+The user may assign GetTok to some teammates and retain another already supported
+connection for others. Runtime selection (Claude Code, Codex or OpenCode),
+connection/funding and model remain distinct settings. GetTok login is shared
+by the installation; only the selected recipients receive its hidden managed
+credentials. The lead follows its separately qualified existing connection path.
+
+In a mixed launch, only requests actually routed through GetTok consume its
+subscription. Exhaustion or an outage never silently reroutes a participant to
+a different paid source. A changed connection applies to the next launch;
+running work and historical attribution retain their original source.
+
+DeepInfra is selected as the first upstream inside GetTok. Desktop reads GetTok's
+authorized model catalog and keeps the DeepInfra secret server-side. Adding a
+later upstream is a GetTok routing/catalog concern, subject to protocol support;
+it does not automatically require another Desktop billing integration. Qualify
+the actual first model/runtime combinations, including tools and streaming.
+
+The [Desktop plan](gettok-native-subscription-desktop-integration.md) records
+the hidden-selector/project-copy gap and the exact existing analytics boundaries.
+
 ## 6. Delivery phases and parallel work
 
 Independent lanes may proceed after their shared contract is agreed. Financial
@@ -305,6 +355,8 @@ owner selects another delivery shape. This assignment publishes the plan only.
 
 1. Refresh GetTok/Desktop heads and related PRs, including runtime launch and
    native accounting work. Record the exact pair intended for qualification.
+   Inspect the currently hidden member selector and project-copy resolution
+   before treating E1 as a purely visible UI integration.
 2. Resolve initial catalog, interval semantics, overage policy, payer eligibility,
    native authorization profile and supported runtime/model envelope.
 3. Inventory native APIs and lifecycle behavior. Qualify the existing Payments
@@ -314,6 +366,9 @@ owner selects another delivery shape. This assignment publishes the plan only.
 4. Define the necessary durable identities, compatibility and failure results.
    Candidate routes/schema names are not public contracts until reviewed.
 5. Freeze acceptance examples and disposable sandbox data with expected outcomes.
+   Keep real Paddle account setup in the deferred external-input track from the
+   payments document. Its absence does not stop source work or disposable
+   contract/database/desktop checks; it does limit a real-provider claim.
 
 **Exit:** reviewable contracts with explicit remaining commercial decisions.
 Dependent effects stay disabled until their relevant decision and test pass;
@@ -329,7 +384,9 @@ independently authorized engineering work.
    revocation/closure; reuse established protocol machinery.
 3. Implement secure storage, refresh, cancellation, switch and revocation recovery.
 4. Add app-owned per-agent credential creation/recovery and immutable historical
-   ownership. Explicitly compose the selected lead connection.
+   ownership. Admit the native per-member connection choice without exposing
+   key setup, resolve logical-team/project-copy bindings, and explicitly compose
+   the selected lead connection. Preserve other participants' supported routes.
 5. Qualify a disposable existing subscriber using actual gateway/CLI paths before
    making the test depend on external payment collection.
 
@@ -396,8 +453,12 @@ and measured for the declared request envelope.
 3. Fix the demonstrated empty-versus-failed analytics contract and qualify
    UTC/day finalization and late repairs against actual GetTok behavior.
 4. Verify eligible models, subscription choice, agent lifecycle, lead, restart,
-   account switch and unaffected provider settings.
+   account switch, mixed-provider teams and unaffected provider settings. Use
+   the GetTok catalog and qualify the initial DeepInfra routes behind it.
 5. Reuse each host's existing accessibility and localization patterns.
+6. Register native GetTok sources in the existing Usage refresh/import path;
+   reuse its daily/model/team/member projections and keep unsupported exact
+   task/project attribution explicit. Leave richer native reports in GetTok.
 
 **Exit:** a customer completes login, purchase, use, exhaustion, renewal and
 cancellation with truthful status and no manual key manipulation.
