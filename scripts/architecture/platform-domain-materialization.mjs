@@ -130,9 +130,11 @@ function supersessionRetainsPackageTarget(decision, successor, decisionId, targe
   return (
     predecessorMetadata?.status === "superseded" &&
     successorMetadata?.status === "accepted" &&
+    successorMetadata.type === "adr" &&
+    successorMetadata.approved_by === "product-owner" &&
     successorMetadata.supersedes?.includes(decisionId) === true &&
     predecessorMetadata.superseded_by?.includes(successorMetadata.id) === true &&
-    successorMetadata.supersedes_scopes?.includes("commercial-record-ownership") === true &&
+    isDeepStrictEqual(successorMetadata.supersedes_scopes, ["commercial-record-ownership"]) &&
     Array.isArray(successorMetadata.supersedes_package_targets) &&
     !successorMetadata.supersedes_package_targets.includes(targetId)
   );

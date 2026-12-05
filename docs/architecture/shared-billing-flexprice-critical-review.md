@@ -13,7 +13,7 @@ related:
 
 # Flexprice Adoption — Critical Technical Review
 
-**Status: proposed research companion.** This document sharpens the highest-risk and least-understood parts of the Shared Billing Platform proposal. It is not an ADR, implementation permission or owner decision.
+**Status: proposed research companion.** This document sharpens the highest-risk and least-understood parts of the Shared Billing Platform proposal. It records source evidence and required corrections; accepted ADR-0011 and the current implementation plan own authority and execution direction.
 
 **Accepted ownership decision (2026-12-05):** [ADR-0011](../decisions/0011-gettok-commerce-commercial-authority.md)
 assigns GetTok Commerce as the canonical commercial authority. Flexprice is a
@@ -22,7 +22,13 @@ spendable balances, pricing, or the commercial ledger. The technical findings
 below remain provider-qualification evidence; recommendations that assign
 canonical commercial ownership to Flexprice are superseded.
 
-**Delivery supersession (2026-12-04):** the owner has since instructed that no pull requests or branches be created in Flexprice upstream. The technical findings and patch requirements below remain the basis for our own controlled Flexprice build. The delivery mechanism is now the Agent Teams-owned, version-pinned compatibility patch set described in [the internal delivery plan](shared-billing-flexprice-internal-delivery.md). References below to contributing upstream are historical technical alternatives, not the current delivery instruction.
+**Delivery supersession (2026-12-04):** the owner has since instructed that no pull requests or branches be created in Flexprice upstream. The technical findings and patch requirements below remain the basis for our own controlled Flexprice build. The delivery mechanism is the bounded source diff in the owner-created compatibility fork described in [the internal delivery plan](shared-billing-flexprice-internal-delivery.md). Build from the reviewed fork commit; upstream remains a read-only reference.
+
+Current implementation is organized by the [phased plan](shared-billing-flexprice-implementation-plan.md).
+This review preserves pinned source counterexamples. Provider-local steps now
+belong to the owner-created fork; historic access failures are not current
+prerequisites. Every required scenario below remains a qualification requirement
+until its exact environment and observed result are recorded.
 
 ## 1. Executive findings
 
@@ -33,7 +39,7 @@ The Flexprice direction remains promising, but the first proposal understated se
 3. **Subscription monetary grants are not general-purpose per-product sub-wallets.** One grant covers every compatible usage line on a subscription. The implementation rejects mixed feature grants, commitments, incompatible cadence, never-reset meters and some price configurations. It also requires entitlement alerts to be enabled and may direct users to contact Flexprice support. CE availability and operability must be proven.
 4. **A balance read is not a request reservation.** Flexprice wallet balance APIs, realtime calculation and cache do not by themselves provide an atomic admission guarantee across concurrent GetTok requests.
 5. **GetTok's current settlement is more sophisticated than a simple wallet debit.** It contains transaction-scoped reservation/capture/release, payer locks, replay handling and subscription allocation. Some mechanisms are task-oriented and must not be assumed to be a generic external-billing integration, but neither should they be discarded wholesale.
-6. **Payments SDK is not a commercial billing engine and does not currently provide a shared transaction with Flexprice credit fulfillment.** Its durable consumer protocol is useful, but P2 requires an independent consumer receipt/effect and reconciliation.
+6. **Payments SDK is not a commercial billing engine and does not currently provide a shared transaction with canonical Commerce credit fulfillment.** Its durable consumer protocol is useful, but P2 requires an independent consumer receipt/effect and reconciliation.
 7. **Usage delivery is the critical bridge.** GetTok must persist execution/settlement facts and an outbox durably. Best-effort logs or in-memory completion queues are not enough for commercial usage.
 
 The preferred candidate remains Flexprice, but the integration must be qualified against these exact behaviors rather than feature lists.
@@ -136,7 +142,7 @@ Required Paddle scenarios:
 - invoice contains only credits/discounts or net zero;
 - one-time top-up with no subscription.
 
-**P1 must not be selected until these scenarios have deterministic durable outcomes.**
+**The selected adapter must not enable a payment capability until its applicable scenarios have deterministic durable outcomes.**
 
 ### 2.5 Existing payment replay can skip invoice reconciliation
 
@@ -160,6 +166,11 @@ method is considered safe.
 
 ## 3. Paddle ownership options — sharper comparison
 
+P1–P4 are source-research labels, not unresolved approval requests. The selected
+delivery hardens the existing Flexprice adapter in the controlled fork (P4),
+subject to capability qualification. Current alternatives and estimates are in
+[the decision comparison](shared-billing-review-and-decisions.md#q2-provider-only-one-off-payment).
+
 ### P1 — Flexprice native Paddle
 
 Best when Flexprice's own invoice-driven subscription-charge workflow supports all required lifecycle events and its webhook delivery can be made durable/retryable.
@@ -181,7 +192,7 @@ Weaknesses:
 
 ### P2 — Payments SDK owns Paddle; Flexprice performs provider fulfillment
 
-The SDK can durably capture verified Paddle evidence and deliver it to Flexprice. But the SDK's own docs state that consumer delivery and credit fulfillment are separate local commit boundaries. It does not expose a distributed transaction between payment evidence and Flexprice.
+The SDK can durably capture verified Paddle evidence and deliver it to Flexprice. But the SDK's own docs state that consumer delivery and credit fulfillment are separate local commit boundaries. It does not expose a distributed transaction between payment evidence and the commercial owner. Under ADR-0011 that owner is Commerce, not a Flexprice wallet.
 
 The SDK currently documents:
 
@@ -207,14 +218,14 @@ Consider a new provider adapter only if the existing Flexprice integration canno
 
 ### P4 — modify the controlled Flexprice build
 
-The current delivery path is a narrowly scoped Agent Teams compatibility patch set applied at build time to an immutable official Flexprice source revision. It changes the existing Paddle implementation and tests in place, without a full divergent billing-engine fork. The patch set is pinned, reproducible and qualified against the exact built image. No upstream PR is planned.
+The current delivery path is a narrowly scoped maintained diff in the owner-created `agent-teams-ai/flexprice-compat` fork, based on an immutable official Flexprice revision. It changes the existing Paddle implementation and tests in place, without a full divergent billing-engine fork. The maintained diff must be pinned, reproducibly built and qualified against the exact image; those are requirements, not observed completion. Build directly from the reviewed fork commit; any exported patch is derived from that same source, not maintained as a parallel copy. No upstream PR is planned.
 
-### Provisional qualification ordering
+### Selected qualification ordering
 
 1. Qualify the Flexprice-owned Paddle lifecycle against the exact patched image.
 2. If a required native flow cannot be made safe within the bounded patch set, stop that flow rather than silently introduce a second Paddle owner.
 3. Keep the Payments SDK as a separate product path; do not insert it into this Flexprice flow.
-4. Use a standalone adapter only after a separate owner-approved architecture decision.
+4. Reconsider a standalone adapter only for a demonstrated capability gap with a new scoped design; it is not part of this implementation.
 
 GetTok Commerce remains the sole canonical commercial authority. Flexprice may be the sole Paddle mutation adapter for a delegated connection after qualification, but it must not become a second commercial record owner.
 
@@ -364,59 +375,50 @@ Pinned source references: [events API handler at baseline](https://github.com/fl
 
 A balance cache, Redis lock or asynchronous metering event is not atomic financial reservation.
 
-### Options for owner decision
+### Selected direction and bounded alternatives
 
-|Option|Description|Incremental handwritten LOC|Complexity /10|Reliability potential /10|Confidence /10|
-|---|---|---:|---:|---:|---:|
-|R1|Concurrency/cost caps + short freshness + bounded overage|250–500|4|8|8|
-|R2|Reservation in Flexprice's existing PostgreSQL transaction/extension|700–1,500 if supported; 1,200–2,200 if upstream change needed|7|9|6.5|
-|R3|Formance or TigerBeetle as sole reservation ledger, Flexprice no longer debits same wallet|1,800–3,500|9|9.5|6|
-|R4|Explicit per-customer/time-window financial risk budget, optionally combined with R1|300–700|5|8.5|8|
+The owner delegated the remaining engineering choices. The current selection is
+legacy observation-only shadow first, with Commerce-owned PostgreSQL reservation
+for a later strict-bounds profile. Flexprice never owns the canonical available
+or held funds. Bounded overage is an alternative only with a numerical exposure
+ceiling; a specialized ledger requires a demonstrated unmet requirement.
 
-LOC ranges are estimates for our integration, not upstream engine code; alternatives overlap.
+The [current comparison](shared-billing-review-and-decisions.md#q1-parallel-spend-and-reservation-authority)
+records production/test estimates and C/N/U. The managed profile must quantify
+maximum exposure, commercial evidence expiry, concurrency and expensive-task
+limits before enablement. This requirement does not defer routine implementation
+to a new owner-approval round or turn provider outage into commercial authority.
 
-TigerBeetle/Formance must not be added as a second wallet. If selected, one ledger owns the spendable balance and Flexprice's wallet debit must be disabled or treated strictly as a non-authoritative projection. This is a major architecture decision, not a performance add-on.
-
-The owner must choose:
-
-- maximum acceptable exposure per customer and period;
-- fail-closed behavior when Flexprice is unavailable or stale;
-- whether expensive models/tasks need stricter policy;
-- R1/R2/R3/R4.
-
-No implementation team may choose this silently.
-
-## 8. Critical ambiguities that must be resolved before implementation
+## 8. Capability qualification questions
 
 |Question|Why it matters|Evidence needed|
 |---|---|---|
-|Are subscription monetary grants fully usable in CE?|Core product allowance model depends on it|clean CE build + create/evaluate/renew/query/invoice E2E|
+|Are optional provider grant projections usable in the selected build?|They cannot become canonical allowances or admission authority|Exact source/build and projection-only lifecycle evidence if this capability is used|
 |Does Paddle native integration support one-time top-ups?|Existing invoice path requires subscription|standalone top-up sandbox E2E|
 |How are Paddle webhooks durably acknowledged?|Avoid lost payment/credit fulfillment|trace HTTP ingress, signature verification, inbox, retry worker|
 |How are refunds/disputes handled?|Avoid retaining credits after chargeback|provider event matrix + E2E|
 |Can one paid package create multiple product subscriptions?|Avoid duplicate Paddle charges|orchestration E2E|
 |Are product meters mutually exclusive?|Avoid duplicate usage rating|cross-subscription event attribution test|
-|Can GetTok request admission query Flexprice with acceptable latency?|Every request may otherwise add remote dependency|p95/p99 and stale/failure policy|
+|Can the consumer obtain versioned Commerce evidence within its operating limits?|Commercial evidence has a hard expiry; Flexprice does not authorize admission|Producer/consumer latency, revision, expiry and outage tests|
 |Can GetTok preserve a durable usage outbox?|Avoid lost commercial charges|crash/replay E2E|
 |Can Flexprice consume GetTok-owned price terms without repricing?|Avoid dual pricing authority|provider contract and invoice parity E2E|
 |What does GetTok's existing reservation actually reserve?|Avoid deleting useful execution protection or mistaking it for wallet hold|trace callers, transaction boundaries and failure recovery|
 
-## 9. Recommended qualification sequence
+## 9. Qualification sequence and parallel work
 
-1. Pin exact Flexprice commit and Community build.
-2. Build and deploy only the selected CE components.
-3. Prove subscription-scoped grants with entitlement evaluation enabled.
-4. Create two canonical GetTok Commerce product subscriptions for one billing account and project only the required provider data.
-5. Verify one product's usage cannot consume another product's included allowance.
-6. Verify common purchased credits are shared only when configured by GetTok Commerce.
-7. Run Paddle lifecycle scenarios, beginning with bootstrap, recurring invoice charge and standalone top-up.
-8. Trace webhook HTTP route through durable persistence and worker retries.
-9. Run refund, dispute, cancellation, payment failure and unknown mutation scenarios.
-10. Compare P1 native Paddle and P2 Payments SDK fulfillment with the same sandbox scenarios.
-11. Implement a thin GetTok usage outbox and shadow ingestion; no real commercial debit in shadow mode.
-12. Measure event lag, provider-read latency, reconciliation gaps, and concurrent spend in GetTok Commerce.
-13. Present R1–R4 with measured risk and LOC for the still-open GetTok Commerce reservation implementation choice.
-14. Preserve the accepted ownership decision in ADR-0011; qualify Flexprice only as a provider and reject any capability that requires dual ownership.
+Follow the [phased implementation plan](shared-billing-flexprice-implementation-plan.md).
+
+1. Pin controlled fork source and qualify its build/configuration for the chosen profile.
+2. Implement explicit host enrollment and durable completion intake; commit native legacy settlement, outbox and retained receipt atomically.
+3. Exercise local recovery, numerical precision, connection fencing and legacy compatibility without waiting for optional payments.
+4. Qualify provider usage receipt, logical aggregation, dedup failure and held ambiguous outcomes on the actual stack.
+5. In parallel, design/test Commerce evidence and strict-bounds reservation/capture under its own authority.
+6. For a payment-enabled profile, qualify the existing controlled Paddle adapter, durable operations/inbox and partial payment/invoice recovery, with one canonical Commerce grant.
+7. Test relevant refunds, disputes, cancellations, tax/currency/quote mismatches and unknown effects before enabling that capability.
+8. Perform scoped migration, one-writer, restore and operating-limit tests. Usage-only scope does not depend on unused payment capabilities.
+
+These are acceptance requirements, not completed E2E. Preserve source evidence
+for each actual test and do not replace a missing sandbox with a mock claim.
 
 ## 10. Recommendation after this review
 
@@ -424,7 +426,7 @@ GetTok Commerce is the canonical commercial authority. Flexprice remains only a 
 
 First qualify whether Flexprice can execute the required billing and Paddle provider workflows without independently owning GetTok subscriptions, entitlements, spendable balances, or pricing. Flexprice may own Paddle mutations for one delegated connection; Payments SDK remains an alternative only for a different flow where it is the sole Paddle writer. Reject any design that introduces two payment or commercial-state writers.
 
-For parallel spend, do not mandate strict per-request reservation without measured need. Present R1 and R4 as the low-complexity candidates and R2 as the stronger single-database option. R3 requires a separate owner decision and is not justified by scale claims alone.
+For parallel spend, preserve legacy behavior during shadow and use Commerce-owned reservation for the selected strict-bounds profile. Bounded overage needs a numerical risk ceiling. A specialized ledger is not justified by speculative scale claims; retain the smallest qualified authority.
 
 The final GetTok boundary is strict:
 
@@ -434,7 +436,7 @@ The final GetTok boundary is strict:
 - Paddle owns external payment facts; exactly one selected adapter mutates each delegated Paddle account.
 - No second customer wallet, no double rating, no dual writer, and no silent fallback between managed and independent TokenRouter billing modes.
 
-No implementation, payment-owner choice, reservation policy or production cutover is authorized by this research document.
+The owner has authorized engineering and selected the controlled provider direction. This research supplies evidence; it does not certify a runtime or replace the applicable release and customer-fund cutover gates.
 
 ## 11. Additional deep findings from the full Paddle execution path
 
@@ -542,14 +544,13 @@ Paddle integration. Verify that:
 - checkout/collection is created;
 - a completed Paddle transaction is correlated to the exact top-up invoice;
 - the external payment record is created idempotently;
-- the pending wallet transaction is completed exactly once;
+- one idempotent Commerce purchased-credit transition completes; no Flexprice spendable wallet is created or credited;
 - duplicate and out-of-order webhooks do not double-credit;
-- failed/abandoned checkout does not leave a permanently pending wallet
-  transaction;
+- failed/abandoned checkout retains a classified payment operation and does not grant credits;
 - refund/chargeback has a defined credit-reversal policy.
 
 If native Flexprice Paddle does not support this, the gap is concrete and must
-be resolved before choosing P1. Do not assume that adding a subscription ID to
+be resolved before enabling this payment capability. Do not assume that adding a subscription ID to
 every top-up is a valid workaround: it can change the commercial contract and
 create artificial subscriptions.
 
@@ -650,7 +651,7 @@ connection lookup failure. I found no tests in these files for:
 - standalone purchased-credit top-up;
 - webhook activation failure/replay;
 - refunds, disputes and subscription cancellation;
-- full payment-to-wallet-credit E2E.
+- full provider-payment-to-Commerce-credit E2E for the selected integration; native Flexprice wallet tests do not prove this boundary.
 
 This does not mean the entire repository has no related tests elsewhere. It
 means these specific high-risk cases are not covered by the inspected Paddle
@@ -658,33 +659,25 @@ test suites and must be searched/qualified before claiming completeness.
 
 ## 12. Revised Paddle decision guidance
 
-These findings materially change the P1/P2 comparison.
+The controlled fork must correct and qualify the selected adapter's actual
+capabilities. Provider source availability does not prove safe delivery:
 
-P1 (Flexprice native Paddle) remains the smallest path only if upstream closes
-or our qualification proves:
+- correlate the exact transaction, without newest-transaction fallback;
+- preserve unknown mutation outcomes and never blindly create a second charge;
+- prove provider-only standalone collection before enabling paid top-ups;
+- durably capture verified webhooks and resume partial invoice reconciliation;
+- cover refund/dispute/cancellation for the enabled payment profile.
 
-- exact transaction correlation, no newest-transaction race;
-- safe mutation retry after unknown outcomes;
-- standalone wallet top-up collection;
-- durable/retryable webhook activation and payment fulfillment;
-- refund/dispute/cancellation reconciliation.
+Payments SDK remains an alternative for an independently delegated flow. Its
+durable evidence protocol does not create a distributed transaction with
+Flexprice or Commerce, and it does not justify two writers for one connection.
+Fix the generic defects in the owned fork with regression tests; no upstream PR
+or upstream acceptance is a prerequisite. A new adapter is not justified by
+language preference or a lower initial LOC count.
 
-P2 (Payments SDK as Paddle owner) is not automatically safe either. It must
-prove that Flexprice can consume externally verified payment evidence and
-complete invoice/subscription/top-up effects without invoking native Paddle
-mutations. The SDK's durable evidence protocol is a useful base, but it does
-not create a distributed transaction with Flexprice.
-
-The preferred response to generic defects is an upstream Flexprice fix with
-regression tests. A small Go adapter is justified only for a concrete gap that
-cannot be solved safely in Flexprice or the existing Payments SDK. It must not
-become a parallel payment authority.
-
-Revised engineering gate: **do not choose P1 solely because it has fewer
-components.** First qualify standalone top-ups and uncertain charge recovery;
-these are launch-critical for our product. A small, durable, single-owner
-integration is preferable to the shortest LOC if the latter can double-charge
-or lose a paid credit grant.
+Optional payments do not block provider usage qualification or local Commerce
+contract work. Every enabled financial capability needs durable custody,
+unknown-outcome handling and idempotent Commerce fulfillment before launch.
 
 ## 13. Important CE nuance: subscription grants can be invoice-correct without being realtime admission authority
 
@@ -803,11 +796,11 @@ derive self-hosted cost from Cloud Basic/Build/Scale pricing.
 
 ## 16. Paddle ownership decision — recommended path
 
-**Recommendation: keep Flexprice as the single commercial billing and Paddle
-integration owner. Repair its existing Go Paddle adapter in our controlled,
-version-pinned build. Do not create Flexprice upstream PRs, fork the entire
-billing engine, insert the TypeScript Payments SDK between Flexprice and
-Paddle, or create a second standalone Go payment service.**
+**Selected boundary: GetTok Commerce is the sole commercial authority.
+Flexprice is the delegated Paddle provider for a qualified connection. Repair
+its existing Go adapter in the controlled fork and build the reviewed source
+commit. No upstream PR, second payment service, parallel SDK writer or full
+commercial-engine divergence is part of this task.**
 
 This recommendation follows the actual source layout:
 
@@ -909,8 +902,8 @@ Paddle sandbox before depending on it. Never select solely by newest timestamp.
 5. **Standalone wallet top-ups.** Add an explicit no-subscription path using
    Paddle `CreateTransaction`, which returns the transaction ID directly.
    Put the local operation/invoice reference in transaction `custom_data`,
-   persist the returned transaction mapping, and use the existing invoice
-   payment/wallet completion lifecycle. A one-off top-up must not create an
+   persist the returned transaction mapping, and reconcile provider invoice
+   evidence into the Commerce-owned fulfillment contract without a Flexprice wallet mutation. A one-off top-up must not create an
    artificial subscription merely to fit the existing subscription-charge
    path.
 6. **Webhook custody and recovery.** Verify the unchanged raw body, durably
@@ -920,8 +913,8 @@ Paddle sandbox before depending on it. Never select solely by newest timestamp.
    them. Preserve unknown events as classified observations.
 7. **Idempotent local settlement.** Enforce provider/account/environment +
    transaction ID uniqueness at the database boundary. Make payment creation,
-   success transition, invoice reconciliation and purchased-credit completion
-   independently repairable after failure; a payment-exists check alone is
+   success transition, provider invoice reconciliation and Commerce fulfillment
+   observation independently repairable after failure; a payment-exists check alone is
    not the invariant.
 8. **Lifecycle completeness.** Qualify transaction completion/failure,
    subscription activation/update/cancellation, refunds/adjustments and
@@ -939,53 +932,42 @@ Paddle sandbox before depending on it. Never select solely by newest timestamp.
 - Two workers race the same invoice; only one provider mutation occurs.
 - Two different invoices attempt immediate charges for the same subscription;
   the durable per-subscription operation fence is respected.
-- Standalone wallet top-up without a subscription completes and credits the
-  wallet exactly once.
+- Standalone collection without a subscription results in one Commerce grant
+  and no Flexprice spendable credit.
 - Duplicate, delayed and out-of-order webhooks do not double-create payment
   records or wallet credits.
 - Failures between payment creation, succeeded status, invoice reconciliation
-  and wallet completion are recoverable.
+  and Commerce fulfillment observation are recoverable.
 - Refund/adjustment/dispute events cannot leave purchased credits spendable
   without an explicit owner policy.
 
 ### 16.6 Fork policy and estimated scope
 
-Preferred delivery is a narrow Agent Teams build-time compatibility patch set
-against an immutable official Flexprice source revision. The owner has
-explicitly ruled out upstream PRs. Do not maintain a full divergent Flexprice
-fork: pin the source SHA, patch hashes and image digest; allowlist changed paths;
-fail closed on patch drift; and requalify every base update. See
-[the internal delivery plan](shared-billing-flexprice-internal-delivery.md).
+The selected delivery maintains a narrow source diff in the controlled Flexprice
+fork against an immutable official source revision. The owner ruled out upstream
+PRs. Record the reviewed fork commit, allowlisted diff and exact image digest;
+requalify deliberate base upgrades. Any exported patch derives from that commit,
+without a second maintained series. See [the internal delivery plan](shared-billing-flexprice-internal-delivery.md).
 
-Planning estimate, to be replaced by measured diff after implementation:
-
-- focused correlation, durable operation state, and concurrency protection:
-  roughly 350–700 production LOC plus 500–900 test LOC;
-- standalone top-up path and wallet/invoice repair:
-  roughly 200–400 production LOC plus 300–600 test LOC;
-- durable webhook/lifecycle hardening and reconciliation coverage:
-  roughly 250–500 production LOC plus 400–800 test LOC.
-
-Total qualification scope is approximately 800–1,600 production LOC and
-1,200–2,300 test LOC, depending on reuse of existing Flexprice event inbox,
-operation persistence and payment repair facilities. These are planning
-ranges, not measured source changes. Prefer extending existing stores and
-workflows over introducing a second general-purpose framework.
+The [implementation plan](shared-billing-flexprice-implementation-plan.md) and
+[provider-local plan](https://github.com/agent-teams-ai/flexprice-compat/blob/main/compat/plan.md)
+own the current production/test LOC estimates, scope and file-level breakdown.
+Earlier research ranges are superseded by those selected-slice estimates. Prefer
+existing stores and workflows over another general-purpose framework.
 
 ### 16.7 Comparative decision
 
-|Option|Architecture fit|Complexity /10|Reliability potential /10|Recommendation|
-|---|---|---:|---:|---|
-|Harden existing Flexprice Go Paddle integration in our controlled build|One billing owner, one runtime, reuses existing invoice/payment state|6|9|**Preferred**|
-|Use Payments SDK as Paddle owner and bridge evidence into Flexprice|Cross-runtime, requires a new durable bridge and subscription ownership rules|8.5|7.5|Keep as separate product path, not this integration|
-|Build a new standalone Go Paddle service|Duplicates provider state and adds distributed settlement boundary|9|6.5|Avoid|
-|Fork all Flexprice and maintain independent Paddle implementation|Broad merge/rebase burden and duplicate upstream maintenance|9|7.5|Avoid|
-|Agent Teams pinned build-time compatibility patch set|Keeps current Go boundary; patch maintenance is limited and reproducible|7|8|**Current delivery path**|
+The [current three-option comparison](shared-billing-review-and-decisions.md#q2-provider-only-one-off-payment)
+records scoped LOC, complexity, expected reliability, confidence and the falsifying
+test for the selected approach. The engineering direction is to harden the
+existing provider adapter in the controlled fork; an unsupported capability stays
+disabled until qualification passes. Keep the existing independent payment
+product as a separately delegated alternative. A new standalone Go payment
+service and broad divergent Flexprice engine have no demonstrated requirement.
 
-**Decision status:** technical recommendation is Flexprice-owned Paddle with a
-hardened existing Go adapter. This is not implementation authorization. The
-owner should approve the bounded change scope and any policy choices that
-affect duplicate/unknown charge resolution before production rollout.
+The owner authorized this work. Unknown effects are held/reconciled; that rule
+does not require another ownership approval. Real sandbox, supported-profile
+and live-release evidence remain separate gates.
 
 ## 17. Source revalidation — 2026-12-05
 
@@ -1190,17 +1172,17 @@ custody. A worker can retry reducers, track attempts and held states, and
 reconcile after crashes. This also preserves unsupported event evidence
 instead of silently forgetting it.
 
-### 17.4 Upstream PR decomposition
+### 17.4 Controlled provider change decomposition
 
-Keep each PR reviewable and independently testable:
+Keep each change group reviewable and independently testable in the controlled fork:
 
-|PR|Scope|Required evidence|
+|Change group|Scope|Required evidence|
 |---|---|---|
 |A. Charge operation safety|Durable invoice charge intent, unique invoice/connection key, state transitions, same-subscription unresolved-operation fence, operation correlation and reconciliation|DB migration tests, concurrent invoice scenario, sandbox custom_data round-trip, unknown-outcome fault injection|
-|B. Standalone top-up|One-off invoice/wallet transaction -> Paddle `CreateTransaction` -> exact payment/invoice mapping -> existing purchased-credit completion|No-subscription sandbox purchase, duplicate webhook, payment/credit replay and recovery tests|
+|B. Standalone collection|Commerce invoice/operation -> Paddle `CreateTransaction` -> exact provider payment mapping -> idempotent Commerce fulfillment observation; no Flexprice wallet grant|No-subscription sandbox purchase, duplicate webhook, one canonical grant and recovery tests|
 |C. Webhook custody|Durable inbox, provider event uniqueness, signature/correlation preservation, retry/held/unsupported states, repairable reducers|Duplicate/out-of-order event E2E, crash before/after commit, malformed/unknown event handling|
 
-PR A must not be implemented as a timestamp-only filter. A timestamp
+Change group A must not be implemented as a timestamp-only filter. A timestamp
 watermark is a fallback correlation constraint, not an idempotency mechanism.
 If the custom-data round-trip fails, the charge operation must stay
 `outcome_unknown` until an exact candidate can be proved. It must never pick
@@ -1319,7 +1301,7 @@ smaller first fix. A separate gateway-payment unique index may be considered
 only if the generic payment model's cross-provider semantics are fully
 qualified.
 
-### 17.4.4 Top-up line item and tax semantics are not a trivial reuse
+### 17.4.3 Top-up line item and tax semantics are not a trivial reuse
 
 The current purchased-credit invoice is a one-off invoice whose single line item
 contains an amount and display name but no Flexprice `PriceID`. It therefore
@@ -1336,10 +1318,9 @@ transaction-specific and are not added to the Paddle product catalog. They
 also require an explicit product tax category, and the price tax mode controls
 how Paddle calculates tax. See [Paddle non-catalog transaction items](https://developer.paddle.com/build/transactions/bill-create-custom-items-prices-products/).
 
-For the first implementation, prefer the inline non-catalog product + price
-form for the wallet-credit line rather than creating a new permanent catalog
-product/price on every top-up. The product name/description should come from
-the Flexprice invoice display name; its tax category must come from an
+For a qualified provider-only one-off collection, an inline non-catalog product
+and price can avoid creating a permanent item per purchase. Use the immutable
+Commerce offer/invoice description and terms; its tax category must come from an
 explicitly qualified configuration/mapping, not an assumed hard-coded
 `standard` value.
 
@@ -1353,20 +1334,19 @@ checkout total if tax rules differ. Before creating the transaction:
 1. define which system is the tax authority for this collection flow;
 2. use Paddle transaction preview with the exact customer/address/product
    tax category and tax mode;
-3. compare Paddle's `details.totals.total` with Flexprice invoice
-   `AmountDue` in the same currency and smallest-unit precision;
+3. compare Paddle's `details.totals.total` with the Commerce-authorized quote
+   and its matching provider invoice projection, in the same currency/precision;
 4. reject/hold a mismatch; never silently charge a different amount;
 5. sandbox-test tax-exclusive, tax-inclusive, zero-tax and multi-rate
    customer cases, plus refunds/credit notes.
 
-If the owner selects Flexprice as the tax authority, the Paddle item must be
-configured so Paddle does not add a second tax amount, while the legal invoice
-and payment evidence remain consistent. If Paddle is the tax authority, the
-Flexprice invoice calculation must be reconciled to the Paddle preview/result.
-This is an explicit tax ownership decision, not an implementation detail to
-guess.
+Commerce owns tax/product policy. The enabled collection profile must explicitly
+bind quote, category, tax mode, currency and customer acceptance. A Flexprice
+invoice is a projection, not permission to choose tax authority from an incidental
+calculation. Qualify the selected preview/collection behavior and hold mismatches;
+no double taxation or silent total change is acceptable.
 
-### 17.4.3 Existing Flexprice wallet top-up is not a valid Commerce integration
+### 17.4.4 Existing Flexprice wallet top-up is not a valid Commerce integration
 
 The current Flexprice code has a pay-first purchased-credit flow:
 `POST /wallets/{id}/top-up` with `PURCHASED_CREDIT_INVOICED` and a
@@ -1414,22 +1394,17 @@ test two Paddle connections under one tenant/environment. Do not use only
 invoice, amount and currency, and do not overwrite a different provider
 transaction on a key conflict.
 
-### 17.5 Current code access and contribution path
+### 17.5 Controlled code ownership and delivery
 
-The public repository is readable, but the connected GitHub integration has
-read-only permission on `flexprice/flexprice`. A branch-creation attempt against
-the current upstream head was rejected by GitHub with HTTP 403
-`Resource not accessible by integration`. No upstream branch or source file
-was changed.
+The owner-created [agent-teams-ai/flexprice-compat](https://github.com/agent-teams-ai/flexprice-compat)
+contains the controlled source, initially pinned at
+`409ade1266dffecf172dcf47654554fb3b8dadad`. Upstream is a read-only reference;
+no upstream branch or contribution permission is required. The fork's
+`compat/plan.md` owns exact provider implementation steps and build evidence.
+Keep provider source out of GetTok/Platform. Source availability, provenance,
+image qualification and sandbox results are separate claims.
 
-The implementation work can proceed once a maintainer grants write access to
-the contribution fork/repository or an authorized fork is available. Do not
-attempt to bypass branch protection or manufacture a fork by copying the
-repository into an unrelated project. Until then, preserve the exact source
-analysis and PR-ready scope here; continue independent architecture and
-qualification work in Agent Teams repositories.
-
-### 17.2 Paddle is not currently a customer checkout/top-up provider
+### 17.6 Paddle is not currently a customer checkout/top-up provider
 
 The current public Flexprice `main` (`409ade1266dffecf172dcf47654554fb3b8dadad`) was inspected beyond the webhook path to verify the standalone top-up stage:
 
@@ -1442,7 +1417,7 @@ The current public Flexprice `main` (`409ade1266dffecf172dcf47654554fb3b8dadad`)
 
 **Required controlled-build decision:** either implement a narrowly scoped provider-only one-off invoice → Paddle CreateTransaction flow that leaves Flexprice wallet, subscription, entitlement and credit state untouched, with durable charge operation/correlation and webhook inbox; or explicitly defer standalone top-ups for this provider profile. Do not add Paddle to `gatewayCapabilities` alone: that would advertise a checkout capability without implementing its provider operation. The exact sandbox test must prove a one-off transaction with no subscription, exact invoice correlation, payment evidence, duplicate/out-of-order replay and no wallet credit mutation.
 
-### 17.4.3 Paddle webhook partial-failure recovery is not idempotent end-to-end
+### 17.7 Paddle webhook partial-failure recovery is not idempotent end-to-end
 
 Current source baseline: Flexprice main `409ade1266dffecf172dcf47654554fb3b8dadad`; exact files re-read: `internal/integration/paddle/payment.go`, `internal/integration/paddle/sync_service.go`, `internal/integration/paddle/webhook/handler.go`, and `internal/api/v1/webhook.go`.
 

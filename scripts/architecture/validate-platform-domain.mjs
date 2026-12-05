@@ -302,9 +302,11 @@ function supersessionRetainsProductDecisions(metadata, successorMetadata) {
   return (
     metadata?.status === "superseded" &&
     successorMetadata?.status === "accepted" &&
+    successorMetadata.type === "adr" &&
+    successorMetadata.approved_by === "product-owner" &&
     metadata.superseded_by?.includes(successorMetadata.id) === true &&
     successorMetadata.supersedes?.includes(metadata.id) === true &&
-    successorMetadata.supersedes_scopes?.includes("commercial-record-ownership") === true &&
+    isDeepStrictEqual(successorMetadata.supersedes_scopes, ["commercial-record-ownership"]) &&
     Array.isArray(supersededProductDecisions) &&
     productDecisionIds.every(
       (decisionId) => !supersededProductDecisions.includes(decisionId),

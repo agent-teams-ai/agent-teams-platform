@@ -16,7 +16,7 @@ Read documentation by responsibility instead of scanning the whole repository.
 - [Shared Billing Platform — Flexprice adoption proposal](architecture/shared-billing-platform-flexprice-adoption-proposal.md)
 - [Flexprice critical technical review](architecture/shared-billing-flexprice-critical-review.md)
 - [Agent Teams internal billing delivery plan](architecture/shared-billing-flexprice-internal-delivery.md)
-- [Shared Billing Platform implementation plan](architecture/shared-billing-flexprice-implementation-plan.md)
+- [Shared Billing Platform implementation plan](architecture/shared-billing-flexprice-implementation-plan.md) — authoritative phase index for host shadow, provider qualification, rollout and review.
 
 - [Architecture index](architecture/README.md)
 - [Platform strategic context map](domain/context-map.md)

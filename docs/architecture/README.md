@@ -24,9 +24,16 @@ summary: Navigation for current and proposed Platform architecture.
   supersedes the earlier upstream-PR delivery route and defines our controlled
   Flexprice build patches, source pinning, integration module and GetTok work.
 - [Shared Billing Platform implementation plan](shared-billing-flexprice-implementation-plan.md)
-  defines the target repository/module boundaries, Flexprice-owned Paddle fixes,
-  GetTok host seam and optional plugin role, usage outbox, migration, owner gates,
-  E2E qualification and fifteen documented design-review passes.
+  is the delivery entry point for source ownership, bounded phases, dependencies,
+  estimates and exact evidence requirements.
+- [Shared Billing Phase 1 Host Shadow](shared-billing-phase-1-host-shadow.md)
+  specifies explicit enrollment, durable completion recovery and atomic observation.
+- [Shared Billing Phase 2 Provider Qualification](shared-billing-phase-2-provider-qualification.md)
+  specifies the controlled fork boundary and usage/payment qualification.
+- [Shared Billing Phase 3 Rollout Operations](shared-billing-phase-3-rollout-operations.md)
+  specifies Commerce evidence, settlement, scoped migration and restore.
+- [Shared Billing Review and Decisions](shared-billing-review-and-decisions.md)
+  records selected choices, alternatives, concrete review findings and residual risks.
 
 - [Shared backend reference and Platform applicability](../decisions/0009-shared-backend-reference-and-public-api-hosting.md)
   records the reviewed central stack, public/private API boundary and capability
