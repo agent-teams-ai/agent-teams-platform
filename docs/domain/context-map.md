@@ -34,7 +34,7 @@ workspace package are not automatically bounded contexts.
 | Platform Identity | Supporting, security-critical | `ACCEPTED` | Strategic boundary accepted by ADR-0007; tactical package remains proposed | Stable Platform principals, external identity bindings, explicit IdP migration, privacy erasure, and identity tombstones | Platform principal identity and binding store | [Dossier](contexts/identity/README.md) |
 | Access and Authority | Supporting, security-critical | `ACCEPTED` | Strategic boundary accepted by ADR-0007; tactical package remains proposed | Memberships, direct grants, delegations, revocation, and capability-specific product authority decisions | Product access and authority store | [Dossier](contexts/access-authority/README.md) |
 | Project Management | Core | `ACCEPTED` | Strategic boundary and first package slice accepted by ADR-0007 | ProductProject identity, admission authority, managed scope-admission process, and product retirement coordination | ProductProject, admission, command-receipt, and owner-local process store | [Dossier](contexts/project-management/README.md) |
-| Commercial Access | Supporting | `ACCEPTED` | Strategic boundary accepted by ADR-0007; tactical package remains proposed | Commercial agreements, subscriptions, entitlements, and exact commercial restrictions without accounting or operational usage ownership | Commercial agreement, subscription, entitlement, and restriction store | [Dossier](contexts/commercial-access/README.md) |
+| Commercial Access | Supporting | `ACCEPTED` | Strategic boundary originally accepted by ADR-0007 and commercial ownership refined by accepted ADR-0011; tactical package remains proposed | Product-specific capability decisions and CommercialRestriction outcomes consume GetTok Commerce evidence | GetTok Commerce owns canonical commercial records; Platform owns product-policy decisions and restrictions | [Dossier](contexts/commercial-access/README.md) |
 | Deployment Management | Supporting, strategic enabling | `ACCEPTED` | Strategic boundary accepted by ADR-0007; tactical package remains proposed | Managed deployment intent, placement policy, release policy, desired revision, and signed DeploymentPlan publication | Platform installation intent and immutable signed-plan chain | [Dossier](contexts/deployment-management/README.md) |
 
 `ACCEPTED` here means the strategic ownership boundary is stable. It does not
@@ -48,6 +48,7 @@ Customer Ownership -- concrete owner facts ------> Tenancy-owned TenantOwnerRef
 Platform Identity --- opaque principal refs -----> Access and Authority
 Access and Authority -- scoped authority facts --> Tenancy
 Access and Authority -- capability decisions ----> Project Management
+GetTok Commerce ---- proposed versioned commercial evidence --> Commercial Access
 Commercial Access --- exact restrictions --------> Project Management
 Tenancy ------------ opaque TenantRef ------------> Project Management
 Project Management -- managed lifecycle ACL ------> Orchestration Scope
@@ -86,6 +87,7 @@ Platform must not duplicate these authorities:
 
 | External owner | Exclusive truth |
 | --- | --- |
+| GetTok Commerce (canonical commercial authority; ADR-0011 accepted) | Merchant/Application commercial catalog, agreements/subscriptions, entitlement lifecycle, commercial credits/ledger, commercial quotas, and commercial reservation/settlement truth |
 | Orchestrator Orchestration Scope | Stable orchestration tenant and Project identity, local admission, authority bindings, project-level RuntimeScopeBinding, and whole-Orchestrator disposition coordination |
 | Orchestrator Run Orchestration | Run lifecycle, authority generation, participants, runtime target inventory, cutoff obligations, and participant-level ManagedRuntimeBinding |
 | Orchestrator usage contexts | Operational usage observations, accounting, budgets, reservations, limits, and consumption decisions |

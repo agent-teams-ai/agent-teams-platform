@@ -14,6 +14,7 @@ const protocolPackage = fileURLToPath(
 );
 const protocolCli = join(dirname(protocolPackage), "dist/cli.js");
 const protocolProfile = "architecture/foundation/docs-protocol.yaml";
+
 test("ordinary Docs caller retains the inputless required gate and retires active managed paths", async () => {
   const caller = await readFile(join(repositoryRoot, ".github/workflows/docs-protocol.yml"), "utf8");
   const revision = caller.match(/docs-protocol-authoring\.yml@([a-f0-9]{40})\n$/u)?.[1];
@@ -250,5 +251,22 @@ test("fails closed for a stale code anchor", async () => {
     assert.notEqual(result.status, 0);
     assert.equal(result.envelope.outcome, "violation");
     assert.ok(result.envelope.diagnostics.some(({ ruleId }) => ruleId.includes("anchor")));
+  });
+});
+
+test("catalogs superseded ADRs and resolves historical references", async () => {
+  await disposableRepository(async (root) => {
+    const result = docs(root, "check");
+    const historicalDiagnostics = result.envelope.diagnostics.filter(
+      (diagnostic) =>
+        ["document.catalog.metadata-invalid", "docs.metadata.common-semantics"].includes(
+          diagnostic.ruleId,
+        ) && JSON.stringify(diagnostic).includes("ADR-0007"),
+    );
+    assert.deepEqual(
+      historicalDiagnostics,
+      [],
+      "A superseded ADR remains a valid, reachable historical decision.",
+    );
   });
 });
