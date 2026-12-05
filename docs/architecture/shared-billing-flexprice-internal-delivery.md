@@ -112,7 +112,7 @@ Required local behavior:
 - never automatically resend an operation whose outcome may be unknown;
 - allow only one unresolved immediate charge per Paddle subscription/connection;
 - do not hold a database transaction open across the Paddle call;
-- carry an operation reference in charge-item custom data where the SDK/API round-trip proves it survives;
+- populate `SubscriptionChargeCreateWithPrice.CustomData` with the opaque operation reference (the pinned Paddle Go SDK v4.2.0 exposes this field; current Flexprice code does not set it) and accept it only after sandbox API/webhook round-trip verification;
 - correlate by operation reference plus subscription, time watermark and exact amount/currency/item fingerprint;
 - if zero or multiple candidates match, keep the operation held for reconciliation; never choose the newest transaction as a fallback;
 - preserve connection-aware mapping uniqueness introduced by the existing upstream history.

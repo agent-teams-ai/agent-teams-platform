@@ -1063,7 +1063,7 @@ Paddle's subscription-charge API returns an updated subscription, not the transa
 
 ### 12.4 Correlation metadata
 
-The pinned Paddle Go SDK v4.2.0 exposes `CustomData` on subscription charge item price creation. Send the local operation ID there. Verify in Paddle sandbox that the exact subscription-charge endpoint returns the same value on the created transaction item/price in API reads and webhook payloads.
+The pinned Paddle Go SDK v4.2.0 exposes `CustomData` on `SubscriptionChargeCreateWithPrice`, but the current Flexprice `sync_service.go` does not populate it in the charge request. The controlled patch should send the opaque local operation ID there. Verify in Paddle sandbox that the exact subscription-charge endpoint returns the same value on the created transaction item/price in API reads and webhook payloads. This metadata is a correlation carrier only; Paddle does not support arbitrary client-supplied idempotency keys.
 
 If the provider does not round-trip the metadata:
 

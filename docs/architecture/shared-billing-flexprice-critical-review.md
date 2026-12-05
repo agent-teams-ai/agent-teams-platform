@@ -1110,9 +1110,7 @@ The Paddle Go SDK exposes `CustomData` on
 well as transaction-level `CustomData`. The current Flexprice charge builder
 does not populate an operation or invoice reference in that field.
 
-This makes line-item custom data a plausible correlation carrier, but source
-types alone do not prove that Paddle returns it in the exact subscription
-charge transaction representation. The upstream change must:
+This makes line-item custom data a plausible correlation carrier, not an idempotency mechanism. Paddle's official API guidance says arbitrary operations do not support client-supplied idempotency keys; do not treat a custom header as a retry guarantee. Source types alone do not prove that Paddle returns line-item metadata in the exact subscription-charge transaction representation. The upstream change must:
 
 1. add an immutable operation ID and invoice reference to every charge item's
    `Price.CustomData`;
