@@ -341,3 +341,68 @@ The remaining infrastructure prerequisite for the full local Flexprice patch ser
 - No broad GetTok gateway/provider rewrite.
 - No billing plugin in the AI request hot path.
 - No live payments, real customer debit or production cutover before sandbox E2E and owner gates.
+
+## Pinned upstream source audit — 2026-12-05
+
+The following findings were revalidated against the public Flexprice source at immutable commit `15cafec67952f6e8ea1eb9f31c77c71cd7705e9c`. They are source-level findings, not claims that a controlled patched image or Paddle sandbox has already been qualified.
+
+### A. Subscription charge correlation is not invoice-safe
+
+In `internal/integration/paddle/sync_service.go`, the current invoice-sync path:
+
+1. Calls `CreateSubscriptionCharge` for the Paddle subscription.
+2. Lists transactions filtered by subscription and `origin=subscription_charge`, ordered by newest first, with `per_page=1`.
+3. Assigns that newest transaction to the Flexprice invoice.
+
+The query does not correlate the returned transaction with the invoice's immutable request fingerprint. Two invoices on the same subscription can interleave, and a Temporal retry after an unknown provider outcome can observe a transaction created by another invoice. Filtering out the zero-dollar bootstrap transaction does not establish invoice identity.
+
+**Required patch:** persist a charge operation keyed by tenant, environment, Paddle connection and Flexprice invoice before the provider mutation; persist immutable subscription, amount, currency and item fingerprint; mark dispatch before network I/O; carry an opaque operation reference in Paddle transaction custom data only after the exact sandbox round trip proves the SDK/API/webhook field path; then correlate using operation reference plus subscription and exact financial/item fingerprint. Zero or multiple matches remain held. Never fall back to the newest transaction. Paddle custom data is correlation metadata, not an idempotency key.
+
+### B. Payment webhook replay can skip unfinished invoice reconciliation
+
+In `internal/integration/paddle/payment.go`, `ProcessExternalPaddleTransaction` checks `PaymentExistsByGatewayPaymentID`. If a payment exists, it returns immediately. Invoice reconciliation is reached only after creating a new payment record.
+
+If payment persistence succeeds but `ReconcilePaymentStatus` fails, replay of the same `transaction.completed` event finds the existing payment and exits without resuming invoice reconciliation.
+
+**Required patch:** make provider-payment observation and invoice reconciliation independently idempotent stages. An existing payment must still resume reconciliation; a distinct Paddle transaction must remain a distinct payment fact and must never overwrite or reuse the first transaction's payment. Add a crash/replay test with payment persisted and invoice reconciliation failed, followed by a duplicate webhook.
+
+### C. Ambiguous local payment update must not trigger destructive cleanup
+
+In `createExternalPaymentRecord` in the same file, Flexprice creates a payment row, updates it to succeeded with the Paddle transaction ID, and attempts `DeletePayment` whenever `UpdatePayment` returns an error.
+
+A returned database error does not prove the update failed to commit. If the update committed but its response was lost, cleanup can race with or delete a successfully updated payment.
+
+**Required patch:** on an ambiguous update error, re-read by stable Paddle connection/transaction identity and reconcile the durable state before any cleanup. Never delete solely because the update response was lost. Inject the case where the update commits but the caller receives an error.
+
+### D. Paddle webhook acknowledgement is not backed by a durable event inbox
+
+In `internal/api/v1/webhook.go`, `HandlePaddleWebhook` reads the raw body and verifies `Paddle-Signature`, then parses the envelope and directly calls the in-process handler. There is no durable provider-event inbox insert before the HTTP success path.
+
+In `internal/integration/paddle/webhook/handler.go`, supported customer/address/subscription handler failures are logged but their errors are not returned to the caller; malformed supported event payloads are also logged and treated as successfully handled. The default branch ignores unsupported event types without a durable disposition.
+
+**Required patch:** preserve raw-body signature verification; after verification, persist provider event ID, tenant/environment/connection, event type, payload digest and payload in a durable inbox before returning HTTP 2xx. Enforce unique event identity per connection/scope. Process asynchronously with explicit retryable, held, ignored/unsupported and completed states. Malformed supported events and failed supported reducers must remain retryable/held rather than being silently acknowledged as complete. Duplicate deliveries must resume the existing event record without duplicating payment or invoice effects.
+
+### E. Temporal retries must be constrained by operation state
+
+The current `PaddleInvoiceSyncWorkflow` uses an activity retry policy with `MaximumAttempts: 3`. That is safe only for operations whose provider mutation state is known and replayable. It cannot make a Paddle charge idempotent.
+
+**Required patch:** make the persisted charge-operation state authoritative across Temporal retries. A prepared operation may be dispatched once; a dispatch-started/unknown operation is reconciled through provider reads and webhook inbox state and is never blindly re-sent. The workflow may retry local reads, mapping writes and reconciliation steps without repeating the charge mutation.
+
+### F. Controlled-build acceptance tests
+
+Add tests in the controlled `flexprice-compat` workspace for:
+
+- two invoices on one subscription with interleaved charge creation and transaction visibility;
+- provider accepted charge but HTTP response lost;
+- Temporal activity retry after dispatch marker;
+- missing, duplicate and mismatched operation references;
+- custom-data API/webhook round-trip on the exact Paddle sandbox;
+- payment persisted, invoice reconciliation failed, duplicate webhook resumes reconciliation;
+- payment status update committed but caller observes an error;
+- duplicate, delayed, out-of-order and malformed supported webhooks;
+- process crash after inbox commit and before reducer completion;
+- provider-event inbox duplicate delivery and retry/held transitions;
+- zero/multiple transaction correlation candidates;
+- tax preview total versus final Paddle collection total.
+
+These gates are additive to the existing outbox, Redis-lock-failure, ClickHouse `FINAL`, usage-meter contribution and product/account-isolation tests. No production credentials, live charges, upstream Flexprice changes, or production cutover are part of this qualification.
