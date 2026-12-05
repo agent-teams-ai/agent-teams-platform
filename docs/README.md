@@ -13,10 +13,11 @@ Read documentation by responsibility instead of scanning the whole repository.
 ## Architecture
 
 - [Shared Research Integration Plan](architecture/shared-research-integration-plan.md)
+- [GetTok Native Subscription Launch Plan](architecture/gettok-native-subscription-launch-plan.md) — current proposed first launch using existing Agent Teams Desktop, native GetTok plans/portal and Paddle recurring; links to payment, Desktop, validation and decision details.
 - [Shared Billing Platform — Flexprice adoption proposal](architecture/shared-billing-platform-flexprice-adoption-proposal.md)
 - [Flexprice critical technical review](architecture/shared-billing-flexprice-critical-review.md)
 - [Agent Teams internal billing delivery plan](architecture/shared-billing-flexprice-internal-delivery.md)
-- [Shared Billing Platform implementation plan](architecture/shared-billing-flexprice-implementation-plan.md) — authoritative phase index for host shadow, provider qualification, rollout and review.
+- [Shared Billing Platform implementation plan](architecture/shared-billing-flexprice-implementation-plan.md) — broader provider/Commerce workstream and historical host-shadow evidence; not a prerequisite for the native-first launch.
 
 - [Architecture index](architecture/README.md)
 - [Platform strategic context map](domain/context-map.md)
@@ -61,7 +62,8 @@ Read documentation by responsibility instead of scanning the whole repository.
 | Current architecture rules | Architecture documents |
 | Exact cross-system contracts under review | Proposed boundary document and its eight review artifacts |
 | Product relationship, growth direction, and research navigation | `architecture/platform-orchestrator-boundary.md` |
-| Shared billing proposal, implementation boundary and owner decisions | `architecture/shared-billing-platform-flexprice-adoption-proposal.md`, `architecture/shared-billing-flexprice-critical-review.md`, and `architecture/shared-billing-flexprice-implementation-plan.md` |
+| Current proposed native subscription launch | [Launch plan](architecture/gettok-native-subscription-launch-plan.md) and its payment, Desktop, validation and decision documents; accepted ownership remains ADR-0011 |
+| Broader provider/Commerce workstream and historical shadow evidence | `architecture/shared-billing-platform-flexprice-adoption-proposal.md`, `architecture/shared-billing-flexprice-critical-review.md`, and `architecture/shared-billing-flexprice-implementation-plan.md` |
 
 The manifest is operational truth. A roadmap target in an ADR never upgrades a
 profile's current status.
