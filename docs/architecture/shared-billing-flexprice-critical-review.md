@@ -1428,3 +1428,16 @@ attempt to bypass branch protection or manufacture a fork by copying the
 repository into an unrelated project. Until then, preserve the exact source
 analysis and PR-ready scope here; continue independent architecture and
 qualification work in Agent Teams repositories.
+
+### 17.2 Paddle is not currently a customer checkout/top-up provider
+
+The current public Flexprice `main` (`409ade1266dffecf172dcf47654554fb3b8dadad`) was inspected beyond the webhook path to verify the standalone top-up stage:
+
+- `internal/ee/service/payment_provider_resolver.go` declares `gatewayCapabilities` for Chargebee, Razorpay, Stripe and Nomod only. Paddle is absent. `ResolveProvider(..., IntegrationCapabilityCheckout, ...)` filters configured gateways through that map, so a configured Paddle connection is not a checkout candidate. `ListProviders` also omits it because it has no declared capability.
+- `internal/integration/paddle/payment.go` explicitly describes its PaymentService as webhook-only (no CreatePaymentLink). It creates an external payment record for an already completed Paddle transaction and reconciles an existing Flexprice invoice; it does not initiate a customer checkout.
+- The only `CreateTransaction` call found in `internal/integration/paddle/sync_service.go` creates the zero-value bootstrap transaction for an internal subscription. It is not a paid one-off top-up.
+- Flexprice does have a generic pay-first wallet top-up path: `customerPortalService.TopUpWallet` creates a pending wallet credit transaction, draft invoice and checkout session; `walletService.TopUpWallet` later credits that Flexprice wallet after payment reconciliation. This is exactly a Flexprice-owned spendable wallet effect, which conflicts with the accepted GetTok Commerce single-writer model if used as the customer's canonical purchased-credit balance.
+
+**Finding:** the current native Paddle integration does not implement the required standalone paid top-up checkout, and the generic wallet top-up cannot be adopted as a workaround because it mutates a second spendable wallet. The existing Paddle webhook processor can reconcile a Paddle transaction to a Flexprice invoice, but no current customer checkout flow creates that transaction for a one-off invoice.
+
+**Required controlled-build decision:** either implement a narrowly scoped provider-only one-off invoice → Paddle CreateTransaction flow that leaves Flexprice wallet, subscription, entitlement and credit state untouched, with durable charge operation/correlation and webhook inbox; or explicitly defer standalone top-ups for this provider profile. Do not add Paddle to `gatewayCapabilities` alone: that would advertise a checkout capability without implementing its provider operation. The exact sandbox test must prove a one-off transaction with no subscription, exact invoice correlation, payment evidence, duplicate/out-of-order replay and no wallet credit mutation.
