@@ -119,6 +119,8 @@ The exact HTTP route was also traced at the same pinned source revision: `intern
 
 Required correction in the controlled build: persist a tenant/environment/connection-scoped webhook inbox receipt keyed by Paddle notification identity before acknowledging delivery; process it asynchronously with idempotent state transitions, bounded retries, and held/reconciliation outcomes. Do not acknowledge an event as durably accepted until its receipt is committed. Keep signature rejection as a 4xx response. The exact event identity, uniqueness scope, retention, and duplicate/out-of-order behavior must be verified against Paddle's delivery contract.
 
+**Provider idempotency constraint (revalidated against the official Paddle documentation):** Paddle Billing does not support client-supplied idempotency keys for arbitrary API operations. Its SDK guidance says a create request that times out may already have succeeded and must be reconciled by reading/listing the entity before another create attempt. Do not rely on an `Idempotency-Key` header, even if a custom HTTP client can attach one; the server does not promise to honor it. Flexprice `CustomData` is correlation metadata only, not provider idempotency. The charge operation record and one-shot `dispatch_started`/`outcome_unknown` state machine are therefore mandatory; unknown outcomes must be reconciled or held, never blindly resent. Source: [Paddle SDK libraries and idempotency guidance](https://developer.paddle.com/sdks/libraries/).
+
 Required Paddle scenarios:
 
 - webhook received, process crashes before DB commit;

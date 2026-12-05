@@ -1042,6 +1042,8 @@ Unique constraints:
 
 Do not hold a PostgreSQL transaction open while calling Paddle.
 
+**Provider constraint:** Paddle's official SDK documentation states that its API does not support client-supplied idempotency keys for arbitrary operations. A custom `Idempotency-Key` header is not a retry guarantee. Treat Paddle `CustomData` as a correlation carrier only. After `dispatch_started`, any timeout, lost response or process crash is `outcome_unknown`; reconcile the original transaction by the persisted operation reference and exact amount/currency/item fingerprint, or hold it. Never automatically repeat the charge mutation. See [Paddle's idempotency guidance](https://developer.paddle.com/sdks/libraries/).
+
 ### 12.3 Safe charge state machine
 
 1. Read and validate finalized Flexprice invoice.

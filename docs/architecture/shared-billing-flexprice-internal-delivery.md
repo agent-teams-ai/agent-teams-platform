@@ -117,7 +117,9 @@ Required local behavior:
 - if zero or multiple candidates match, keep the operation held for reconciliation; never choose the newest transaction as a fallback;
 - preserve connection-aware mapping uniqueness introduced by the existing upstream history.
 
-The custom-data carrier is not accepted until a real Paddle sandbox round-trip confirms the exact returned field location and value.
+The custom-data carrier is not accepted until a real Paddle sandbox round-trip confirms the exact returned field location and value. It is correlation metadata, not a provider idempotency key.
+
+Paddle's official API/SDK guidance states that arbitrary operations do not support client-supplied idempotency keys. The SDK's `WithClient` option can customize transport, but adding an `Idempotency-Key` header cannot create server-side idempotency that Paddle does not provide. For an ambiguous charge result, reconcile by the persisted operation reference and provider reads; if correlation is missing or ambiguous, hold for an operator. Do not resend the mutation.
 
 ### 4.2 Standalone purchased-credit top-up
 
