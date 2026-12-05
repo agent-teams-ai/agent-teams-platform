@@ -1869,4 +1869,3 @@ These are upstream source findings, not sandbox-proven behavior. Stage 3 remains
 ### Retry configuration hardening — provider TTL is now enforced locally
 
 GetTok's latest code adds an explicit host-supplied `ProviderDeduplicationTTL`. When `AllowAmbiguousRetry` is enabled, the dispatcher now fails before claiming outbox work unless both the replay horizon and qualified provider TTL are positive and `MaxDeliveryAge < ProviderDeduplicationTTL`. Tests cover missing horizon, missing TTL, equality and a horizon exceeding TTL. This is a local configuration guard only; it does not prove Flexprice Redis deduplication is effective during lock failures/outages. `AllowAmbiguousRetry` must remain disabled until the exact provider deployment and fail-open behavior are qualified.
-
