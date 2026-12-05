@@ -1817,3 +1817,30 @@ The three prioritized technical questions, alternatives, scores and LOC ranges
 are maintained once in section 2.3. Remaining product-owner decisions on payer
 scope, product packaging, refunds, tax, outage exposure, and legacy migration
 remain open and must be resolved before the corresponding production gates.
+
+### Execution evidence snapshot — 2026-12-05
+
+This status is tied to the exact repository heads and is not a claim that the complete delivery stages are finished.
+
+|Round|Current disposition|Evidence / remaining condition|
+|---:|---|---|
+|1 — Scope and authority|PASS for the proposed target boundary|ADR-0011 is the accepted target decision in this branch; the plan keeps GetTok Commerce as sole commercial writer and Flexprice as replaceable provider. No production authority switch has occurred.|
+|2 — Contract and module boundaries|PASS for the isolated library slice|GetTok PR #12 contains the nested Go module, provider-neutral contracts and public Flexprice client. No Paddle SDK or TokenRouter internal dependency is introduced into the module.|
+|3 — Event identity and immutable payload|PASS for the isolated library slice|Length-prefixed schema-versioned stable IDs, canonical identifier validation, immutable payload fingerprint and conflicting-ID rejection are covered by tests.|
+|4 — Atomic host persistence and replay|NOT QUALIFIED|The current completion Store has no transaction callback; SettlementStore owns its transaction and analysis persistence follows settlement. No server-resolved Commerce billing-account mapping is present. A second transaction or poller is not atomic. See [owner prerequisite #558](https://github.com/agent-teams-ai/.github/issues/558).|
+|5 — PostgreSQL claim, lease and concurrency|PASS for the isolated outbox adapter|Real PostgreSQL integration at code head 3392fee8 covers rollback, duplicate/conflicting insert, SKIP LOCKED, pre-dispatch lease reclaim, stale fencing and post-dispatch no-reclaim. The later GetTok README-only head f177cb0 has fresh CI still running.|
+|6 — Provider HTTP and credential safety|PASS in controlled HTTP tests; provider sandbox NOT QUALIFIED|Tests cover API paths, response bounds, redirect refusal, credential handling, 202 event identity, timeout/5xx ambiguity and no internal HTTP retries. Exact provider deployment and sandbox behavior are not proven.|
+|7 — Delivery retry, ambiguity and reconciliation|PASS for the local outbox state machine; provider dedup NOT QUALIFIED|Transient rejection, ambiguous delivery hold, stable event identity, dispatch marker, replay horizon and held states are covered. Flexprice's exact Redis configuration and failure semantics still require a controlled deployment and sandbox qualification.|
+|8 — Tenant, product and money isolation|PASS for module-level scope tests; host mapping NOT QUALIFIED|Tests prove distinct account/product event dimensions do not cross. The server-side Merchant/Application and billing-account mapping is not implemented in the host.|
+|9 — Host compatibility and operational lifecycle|NOT QUALIFIED|No completion hook or Commerce admission port is available. Legacy request, streaming, task Reserve/Capture/Release and shadow lifecycle have not been exercised through the new module.|
+|10 — Full E2E, review and protected delivery|IN PROGRESS|GetTok PR #12 and Platform PR #76 have exact-head workflows running; independent review and protected merge are outstanding. Platform PR #70 explicitly depends on #76 and remains behind current main. No post-merge main qualification exists.|
+
+The current GitHub delivery state is:
+
+- [GetTok PR #12](https://github.com/get-tok/get-tok/pull/12): isolated SDK/outbox implementation. Code qualification passed on 3392fee8d91f732f2186d116e0c838b66f407a3f; the latest documentation-only head is f177cb014a36e03f3f1ad71e87c4470d9df35709 and its fresh CI/Shared Identity E2E are still running. Security and fork-boundary workflows have completed successfully on that head.
+- [Platform PR #76](https://github.com/agent-teams-ai/agent-teams-platform/pull/76): architecture, implementation plan and source audit. Latest head 87fefb77beca45e1c3dafb048e3492717d861ca3; Node 26 and Documentation Protocol passed, Architecture is still running. The main-maintainer review request remains outstanding.
+- [Platform PR #70](https://github.com/agent-teams-ai/agent-teams-platform/pull/70): dependent boundary-document update. It must not merge before #76 promotes ADR-0011; its branch also needs current-main reconciliation and fresh qualification afterwards.
+- [Controlled Flexprice workspace #557](https://github.com/agent-teams-ai/.github/issues/557): the dedicated repository does not yet exist. No upstream source or patch is being placed in GetTok, Platform or the unrelated provider-session workspace.
+- [GetTok host seam and mapping prerequisite #558](https://github.com/agent-teams-ai/.github/issues/558): the authoritative Commerce mapping source and transaction-bound host seam are not yet identified or implemented.
+
+The isolated module is not a completed customer billing integration. No live customer debit, admission switch, provider production cutover or shadow delivery is enabled. Continue independent source review and hosted checks; do not call queued/running checks PASS, and do not weaken branch protection to close round 10.
