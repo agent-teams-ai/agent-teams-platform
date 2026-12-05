@@ -229,13 +229,19 @@ claim that focused tests establish an unimplemented hard cap.
 | D18 | A logical team launches in two project copies | Restored native selector resolves the intended binding through the existing team resolver without changing immutable source/credential ownership |
 | D19 | GetTok catalog exposes the first DeepInfra model set | Actual runtime/protocol, streaming, tool call, cancellation, usage and pricing pass for the declared combinations; unknown/unavailable models are not invented or silently replaced |
 | D20 | Existing Usage refresh sees native CLI work and managed GetTok sources | Sources register automatically; daily/model/team/member projections update once, without adding the same gateway run's CLI estimate again or claiming exact task/project cost |
-| D21 | Sign in from Settings and from a recipient model editor | Same account flow and view; draft/focus survive browser return, cancellation and section switch; no native key/URL/source fields |
-| D22 | Apply GetTok to selected draft recipients, change one back, use model sync, then cancel/save | Explicit selections and models match the intended recipients; lead is explicit; no funding inheritance, changed unrelated team or leaked unpublished binding |
+| D21 | Sign in from Dashboard/Settings and the existing GetTok provider/model picker | Same account flow/read model; draft/focus survive browser return, cancellation and section switch; no native key/URL/source fields |
+| D22 | GetTok is first in the existing picker; select it, reopen, switch back within the same runtime, sync models and cancel/save | List order changes no saved source; active tab/row restore from managed binding; returning to an ordinary provider clears GetTok funding even with unchanged runtimeId; model sync changes no funding |
 | D23 | Bind a new source during an existing refresh; keep Usage closed with no active budget rules | Existing main lifecycle observes the new source through one trailing pass and bounded ticks; reopening/restart needs no manual statistics setup |
 | D24 | Complete bucket changes 3 to 5; a later response is empty, failed or outside retention | One bucket becomes 5, never 8; only complete available success may zero absent models; failed/unavailable history retains old values and coverage state |
 | D25 | Switch account during refresh or let one retained source fail | Old responses cannot update the new subscription card; history retains its owner and healthy sources remain visible with correct freshness |
 | D26 | Rotate/revoke a key, renew without rotation and receive late usage for an old source | Source identity changes only when required; authorized history repair preserves old buckets and never re-enables a spend key |
-| D27 | Inspect Settings, create/launch/edit recipient rows and Usage on compact widths and keyboard navigation | One coherent connection/model control, visible funding choice, usable focus/labels, long-name handling and the same account summary across views |
+| D27 | Inspect Dashboard/Settings, header, existing lead/member picker and Usage on compact widths, multiple panes and keyboard navigation | One shared status, header rendered once with no-drag/focus/hit area, hover/focus tooltip and click to Settings; GetTok-first existing picker, long-name handling and no extra Connection/bulk UI |
+| D28 | Monthly allowance is positive while a daily window is exhausted | Ring shows remaining divided by the same paid-window limit; status shows the actual daily restriction; no ready claim from a positive monthly arc |
+| D29 | Unlimited, invalid denominator, stale data, expiry and pending/early renewal | Explicit states without fabricated percentage; only committed effective renewal updates the ring; all status surfaces agree |
+| D30 | Same model through GetTok and a direct provider; several runtimes through GetTok | Captured connection class distinguishes funding independently of model/CLI; All/GetTok/Other affects all applicable totals and charts consistently |
+| D31 | Persist classification, restart, rotate keys, switch accounts/connections and load legacy records | Original source classification survives roundtrip and history is not relabeled; unknown legacy rows remain Other/unclassified; bucket identity is unchanged |
+| D32 | Filter a mixture of real runs and synthetic gateway daily aggregates | Both run/event paths filter before projection; gateway rows survive without a real run join; compatible additive totals partition once |
+| D33 | Change provider/date/team filters with active budgets and a selected subscription | Filters change only historical view; importer, ledger, budget enforcement, future source and current subscription ring remain unchanged |
 
 The combined launch journey uses the relevant A, P, Q and D cases together:
 sign in, select an eligible native plan in the existing portal, complete payment,
@@ -263,7 +269,7 @@ suite ten times merely to populate a table.
 | 6 | Calendar periods and recurring lifecycle | Successful-payment evidence, 28/29/30/31-day intervals, cancellation and failed-renewal policy |
 | 7 | Concurrency, late work and excess cost | Original-period settlement, old holds/releases, shared-payer concurrency and the selected exposure policy |
 | 8 | Adverse events and recovery | Refund/dispute behavior, missing events, backup older than an external effect and replay without duplication |
-| 9 | Desktop truth and upstream compatibility | Status semantics, stale analytics, supported runtime paths, legacy behavior and patch-boundary review |
+| 9 | Desktop truth and upstream compatibility | Shared card/ring semantics, GetTok-first picker transitions, retained provider filtering, stale analytics, qualified runtime paths, legacy behavior and exact fork-boundary inventory |
 | 10 | Combined E2E and launch claim | End-to-end evidence for the selected cohort, numeric operational limits, rollback readiness and honest release scope |
 
 An independent agent review may identify defects and improve the plan or code.
@@ -555,6 +561,10 @@ Review metadata, navigation, relative links, exact source pins, estimate
 arithmetic and scope consistency across the five documents. Confirm that
 accepted ADRs, implementation, migrations, dependencies, generated files and
 repository protection settings are unchanged.
+
+The owner reference image under docs/architecture/assets is a documentation
+asset, not a runtime screenshot or implemented component. Verify its relative
+link and preserve it unchanged alongside the selected presentation rules.
 
 Run permitted repository documentation and static checks against the final
 documentation revision. If a required tool is blocked by a repository or central

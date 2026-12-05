@@ -37,9 +37,11 @@ be completed later: continue independent code, fixtures and local integration;
 reserve real-provider qualification and paid activation for their actual inputs.
 
 The subsequent UX/SDK clarification selects a simple native connection flow,
-automatic usage observation and applicable Universal SDK reuse. The concrete
-proposal uses Settings → Providers, the existing recipient/model editor and
-Usage; no new navigation or persistent funding-default hierarchy is needed.
+automatic usage observation and applicable Universal SDK reuse. The owner-selected
+layout reuses one subscription card on Dashboard and Settings, a compact header
+ring, the existing provider/model picker with GetTok first, and a GetTok filter
+in existing Usage. No separate Connection field, bulk action, new navigation or
+persistent funding-default hierarchy is needed.
 Existing source registration, launch attribution, ledger and refresh lifecycle
 are reused. Service-profile adoption now covers Desktop-to-GetTok as well as
 GetTok-to-payment-host; the embedded Payments SDK retains its own owner.
@@ -83,11 +85,11 @@ external dispatch is not required to buy or consume a native GetTok subscription
 | Reuse GetTok subscriptions | Native GetTok payer, plan, subscription and accounting | Existing and newly paid subscriptions retain correct funding |
 | Convenient login | Browser login plus explicit, narrowly scoped Desktop authorization | Fresh login, existing SSO, cancellation, refresh and revocation |
 | Keys are invisible to the customer | Application creates and manages owned runtime credentials; no key field, secret copying, URL setup or per-agent key assignment | Login reaches usable lead/teammate execution; lost response, restart and account switch do not orphan spend authority |
-| Native GetTok presentation | Provider selection, account, plan, remaining quota, expiry/renewal and portal link | Empty, stale, unavailable, exhausted and expired states are distinct |
+| Native GetTok presentation | Same subscription card on Dashboard/Settings, compact header quota ring and GetTok first in the existing provider/model picker | Shared state, exact named-window amount/denominator, hover/focus tooltip, mixed choices and distinct stale/exhausted/expired states |
 | Shared use in the owner's projects | Different authorized agent keys can consume one GetTok subscription | Two teams/projects share the same allowance without issuing extra grants |
 | Mixed connections within one team | Each selected teammate can use GetTok while others retain an existing supported connection; lead is explicit | Mixed launch, model selection, source attribution and no automatic paid fallback |
 | Models supplied through GetTok | Show the permitted GetTok catalog; DeepInfra is the first internal upstream | Actual model/protocol, streaming, tools, usage and pricing path; a catalog entry alone is insufficient |
-| Reuse usage statistics | Native GetTok reports plus the existing Desktop Usage importer and projections | Days/models/teams/agents without double-counting; exact task/project charging is not inferred |
+| Reuse usage statistics and separate GetTok | Native GetTok reports plus existing Desktop Usage with All / GetTok / Other filtering | Persisted historical source classification; consistent days/models/teams/agents and totals without double-counting; exact task/project charging is not inferred |
 | Automatic, understandable Usage | Existing binding registers the source; existing refresh observes it without manual setup | First refresh, bind during refresh, restart/offline, partial data and late correction; subscription balance and attributed history have explicit scope |
 | Use our Universal SDK route | Service profile for both TS/Go network boundaries; embedded profile for the reused Payments library | Owned contract, actual artifact, native generation/check/pack where applicable and real client calls; no copied shared checker or parallel API |
 | Monthly allowance | One allowance for the actual paid subscription period | 28/29/30/31-day periods, late completions and renewal boundaries |
@@ -270,7 +272,7 @@ renewal/cancellation state and **Manage subscription**. It needs no developer
 settings. Internal credentials still authorize the actual runtime requests;
 native presentation does not require replacing the existing gateway protocol.
 
-The connection selector operates on a logical subscription/recurring chain, not
+The eligible-subscription choice operates on a logical recurring chain, not
 on every successive monthly grant row. Renewal must never prompt the user to
 pick the next month. If multiple genuine eligible chains exist, display their
 plan and scope and retain the explicit choice across restarts and renewals.
@@ -335,8 +337,9 @@ different model costs still follow the selected native rating policy.
 ### 5.5. A mixed team and the first model catalog
 
 The user may assign GetTok to some teammates and retain another already supported
-connection for others. Runtime selection (Claude Code, Codex or OpenCode),
-connection/funding and model remain distinct settings. GetTok login is shared
+connection for others through the same existing provider/model picker. Runtime
+(Claude Code, Codex or OpenCode), connection/funding and model remain distinct
+internal facts; they do not require another visible Connection field. GetTok login is shared
 by the installation; only the selected recipients receive its hidden managed
 credentials. The lead follows its separately qualified existing connection path.
 
@@ -356,24 +359,43 @@ the hidden-selector/project-copy gap and the exact existing analytics boundaries
 
 ### 5.6. Minimal placement and automatic Usage
 
-Settings → Providers owns the GetTok account card and subscription management
-link. The existing lead/member model editor owns a compact Connection choice
-and shows the selected source even when collapsed. One explicit bulk action can
-apply GetTok to selected recipients in the current draft; it does not create
-global/team/member payment defaults or alter existing teams after login.
+The same feature-owned subscription card appears on Dashboard after the current
+provider summary and in Settings → Providers. It shows plan, remaining quota
+with unit, paid-until date, status and the existing GetTok management link. One
+compact version in the global header shows a circular remaining-quota indicator,
+using the owner's reference. Hover/focus exposes exact values and status; click
+opens the existing Settings card. All presentations consume one account read
+model, without independent timers or balance calculations.
 
-The customer can sign in directly from that editor and return to the same
-draft. The application prepares owned credentials and calls the existing binding
-path, which already creates the usage source. No key, endpoint, source-selection
-or statistics setup screen is required.
+The ring represents the current named paid-period allowance: remaining divided
+by the positive limit of that same window. It does not mix day/week/month
+remainders or use the Paddle price as denominator. A stricter exhausted daily
+limit remains visible even with a positive monthly arc. Unlimited, stale,
+unknown, expired and payment-pending states do not become fabricated percentages
+or permission to launch. Only a committed effective renewal updates the period.
 
-The existing Usage page shows a current subscription summary and attributed
-history. It uses the same account view as Settings and the existing analytics
-refresh/ledger. Repeated complete daily/model observations replace their prior
-bucket; local CLI observations of that gateway run are not charged again.
-Offline or unavailable history retains saved values with their age. Other
-clients may also consume the same subscription, so Desktop history is not used
-to reconstruct the server's remaining allowance.
+In the existing lead/member provider/model picker, GetTok is the first visually
+distinguished provider entry. The same model area shows eligible models or the
+sign-in action. The selected underlying runtime/model/managed binding is wired
+through existing owners. First position does not silently change saved choices;
+reopening and switching funding within the same runtime preserve the intended
+source. There is no extra Connection field or bulk-apply action.
+
+Sign-in from that picker returns to the same draft. Credential setup uses the
+existing binding path and usage-source registration. No key, endpoint, source
+configuration or statistics setup screen is required.
+
+The existing Usage toolbar adds All / GetTok / Other. The source classification
+is captured and retained at setup/launch, so GetTok remains GetTok regardless of
+DeepInfra or the execution runtime. Other includes legacy unclassified records;
+full named external-provider classification is conditional on actual evidence.
+The filter applies consistently before existing totals/graphs are calculated,
+without changing import, budget enforcement or current subscription allowance.
+
+Complete daily/model observations replace their existing bucket; local CLI
+estimates of that gateway run are not charged again. Offline or unavailable
+history keeps saved values and their age. Other clients can consume the same
+subscription, so Desktop history does not reconstruct its remaining allowance.
 
 ## 6. Delivery phases and parallel work
 
@@ -382,18 +404,61 @@ and authorization semantics cannot be guessed differently by two contributors.
 Keep one implementation PR per affected repository for this slice, unless its
 owner selects another delivery shape. This assignment publishes the plan only.
 
+### Repository handoff and order of changes
+
+This plan covers both product repositories in one coordinated slice. Platform
+contains the plan only; implementation does not add a Platform runtime.
+
+| Implementation owner | Concrete changes and file families | Dependency and acceptance |
+| --- | --- | --- |
+| Desktop: 777genius/agent-teams-ai, E1 | Existing gateway-provider account/controller, custody and IPC; TeamModelSelector and lead/member binding; shared card in DashboardView/SettingsContent and ring in TabBarActions; token-usage DTO/persistence/projection/filter | Agreed GetTok Service contract; one native subscriber signs in, runs qualified lead/teammates and sees correct status/history without keys |
+| GetTok: get-tok/get-tok, E2 | Existing identity/app, apikey and usage/billing readers; native client approval, managed keys, authoritative named-window status and owned TS client | Preserve native authority and scope; real installed Desktop client, expiry/revocation and lost-response recovery |
+| GetTok: get-tok/get-tok, E3-A | Proposed integrations/payments-host with existing Payments SDK; Go payment client/receipt consumer; native orders and existing purchase/subscription/order portal | Private Service contract, durable custody/consumer commit, actual SDK evidence and bounded process lifecycle |
+| GetTok: get-tok/get-tok, E4 and Q4-A | Native billing/payment persistence and migrations, exact paid cycles, original-period settlement, successor keys and no automatic customer overage | Real PostgreSQL concurrency/recovery plus provider qualification; retain legacy behavior outside the selected profile |
+
+The Desktop document names its individual composition files and sequence; the
+payments document names native GetTok files, host ownership and deployment
+admission. Estimates assign all handwritten implementation once to these owners.
+The provider filter adds bounded Desktop work; the dashboard/header design
+replaces the prior UI proposal. No separate Agent Teams backend is introduced.
+
+For Q10-A, GetTok owns the small Node host. integrations/payments-host/ is the
+concrete proposed path, with an opt-in deployment overlay under existing deploy/.
+N0 verifies owner policy, toolchain, package/build, lifecycle and CI before
+creating it; gettok/ remains maintenance/docs/inventory, not a hidden runtime
+home. Enumerate actual new paths in the existing fork-boundary inventory and
+run its guard. Do not modify the existing Go/Vue stack to accommodate the host.
+
+Payments SDK changes belong in its repository only if a required public-evidence
+gap is demonstrated; reconcile its existing adoption PR. Foundation already owns
+the common Service tooling. A shared REST qualification example is conditional
+on a reproduced common gap, not a mandatory third product project. Neither
+owner receives a duplicated SDK/checker or a new generic framework.
+
+First agree the small auth/status and payment-evidence contracts. Desktop and
+GetTok auth/status can then proceed together while the GetTok payment consumer
+and paid-period work proceed in parallel on their owned paths. Join one existing
+subscriber before paid purchase, then purchase/renewal before the full release
+matrix. Missing merchant setup delays only its real-provider qualification.
+
 ### Phase N0 — confirm the bounded contract
 
 1. Refresh GetTok/Desktop heads and related PRs, including runtime launch and
    native accounting work. Record the exact pair intended for qualification.
-   Inspect the currently hidden member selector and project-copy resolution
-   before treating E1 as a purely visible UI integration.
-2. Resolve initial catalog, interval semantics, overage policy, payer eligibility,
-   native authorization profile and supported runtime/model envelope.
+   Inspect the shared provider/model picker, managed-binding/project-copy
+   resolution and persisted Usage source classification before treating E1 as
+   only a visible label change.
+2. Resolve initial catalog, interval semantics, overage policy, payer eligibility
+   and native authorization profile. Record the first runtime/model manifest:
+   exact CLI/version, isolated mode, lead/teammate role, allowed GetTok model/group,
+   protocol, DeepInfra route and required streaming/tools/cancel/usage evidence.
+   The OpenCode teammate path is a candidate spike; qualify the selected lead
+   separately before admitting either option in the picker.
 3. Inventory native APIs and lifecycle behavior. Qualify the existing Payments
    SDK against Q10-A, its small host and the Go consumer; pin exact packages,
-   runtime and supported profile. Compare the native Go alternative if that
-   additional runtime cannot meet deployment constraints. Do not implement both.
+   runtime and supported profile. Admit the GetTok-owned candidate host path,
+   opt-in deployment and exact fork inventory. Compare the native Go alternative
+   if that runtime cannot meet deployment constraints. Do not implement both.
 4. Define the necessary durable identities, compatibility and failure results.
    Candidate routes/schema names are not public contracts until reviewed.
 5. Freeze acceptance examples and disposable sandbox data with expected outcomes.
@@ -418,11 +483,11 @@ independently authorized engineering work.
    revocation/closure; reuse established protocol machinery.
 3. Implement secure storage, refresh, cancellation, switch and revocation recovery.
 4. Add app-owned per-agent credential creation/recovery and immutable historical
-   ownership. Admit the native per-member connection choice without exposing
-   key setup, resolve logical-team/project-copy bindings, and explicitly compose
-   the selected lead connection. Preserve other participants' supported routes.
-   Reuse bindMember's source registration and preserve the draft during in-row
-   browser sign-in. Keep any bulk selection an explicit draft operation.
+   ownership. Add GetTok first to the existing provider/model picker, preserving
+   saved selection, same-runtime funding transitions and project-copy bindings.
+   Explicitly compose the selected lead route and preserve other participants'
+   supported choices. Reuse bindMember's source registration and preserve the
+   draft during in-picker browser sign-in; add no separate Connection field.
 5. Qualify a disposable existing subscriber using actual gateway/CLI paths before
    making the test depend on external payment collection.
 
@@ -492,17 +557,20 @@ and measured for the declared request envelope.
    account switch, mixed-provider teams and unaffected provider settings. Use
    the GetTok catalog and qualify the initial DeepInfra routes behind it.
 5. Reuse each host's existing accessibility and localization patterns.
-6. Register native GetTok sources in the existing Usage refresh/import path;
-   reuse its daily/model/team/member projections and keep unsupported exact
-   task/project attribution explicit. Leave richer native reports in GetTok.
+6. Register and retain native GetTok source classification in existing Usage
+   facts/persistence. Add All/GetTok/Other before daily/model/team/member
+   projection, including runs and synthetic gateway aggregates. Verify unchanged
+   bucket identity, totals, budget enforcement and old unclassified history;
+   keep unsupported exact task/project attribution explicit.
 7. Wire initial binding, foreground/completion observation and the existing main
    tick to coalesced refresh, including a trailing pass for a changed source.
    Qualify retained history, partial coverage and bounded repair within available
    retention coverage;
    one failed source must not zero or hide healthy sources.
-8. Verify actual placement in Settings, create/launch/edit recipient rows and
-   Usage, using the same controller/read model and existing accessibility
-   patterns. Changing a model or using model sync must not change funding.
+8. Mount the shared card on Dashboard/Settings and compact ring once in the
+   global header. Verify named-window denominator, extra-window restrictions,
+   hover/focus/click and stale/unlimited states. Qualify the existing GetTok-first
+   picker and Usage filter on compact widths. Model sync changes no funding.
 
 **Exit:** a customer completes login, purchase, use, exhaustion, renewal and
 cancellation with truthful status and no manual key manipulation.

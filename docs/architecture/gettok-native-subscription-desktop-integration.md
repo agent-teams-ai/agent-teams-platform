@@ -44,7 +44,7 @@ different gateway are different evidence. None qualifies this new integration.
 | Existing mechanism | Verified source observation | Consequence for this slice |
 | --- | --- | --- |
 | Desktop gateway feature | Per-teammate endpoint, credential ownership, launch mapping and usage import exist; the lead retains its existing connection | Reuse this feature and explicitly integrate the lead's existing route |
-| Member gateway selector | Implemented selector/probe is currently hidden in `MemberDraftRow`; project-copy gateway binding remains a documented gap | Admit the native connection selector and logical-team resolution; existing code is not already exposed customer UX |
+| Member provider/model picker | The existing picker is visible; the generic gateway selector is hidden and project-copy gateway binding remains a documented gap | Add GetTok first inside the existing picker and wire managed bindings; do not expose another connection field |
 | Claude, Codex and OpenCode mappings | Runtime-specific environment/configuration mapping exists | Add GetTok account connection, not another execution framework |
 | Credential storage | `ApiKeyService` supports encrypted storage and a secure-backend policy | Reuse its main-process custody; do not implement cryptography |
 | PR Monitor sign-in | Main-owned authorization, cancellation, refresh and an isolated credential store exist for GitHub | Reuse qualified mechanisms where their contract fits; GitHub protocol code is not a GetTok SDK |
@@ -99,32 +99,97 @@ ownership is not automatic admission of organization sharing in this launch.
 
 ### Placement in the existing interface
 
-Owner direction on 2026-12-06: make the connection understandable without
-technical setup or extra screens. Use three existing surfaces and one shared
-account view; this is a product proposal within E1, not a frontend migration.
+Owner clarification on 2026-12-06 selects the layout below. It supersedes the
+previous separate Connection field and one-time roster bulk action. Reuse the
+existing provider/model picker and one subscription read model. No extra
+GetTok navigation, connection form or persistent funding-default hierarchy is
+part of this slice.
 
-| Surface and existing component | Proposed placement and visible content | Interaction |
+| Surface and existing component | Selected placement and visible content | Interaction |
 | --- | --- | --- |
-| Settings → Providers, SettingsContent | GetTok account card before the existing provider cards | Sign in; after connection show account, plan, available allowance, paid period and renewal state; primary action Manage subscription, secondary Usage; disconnect in the card menu |
-| CreateTeamDialog and LaunchTeamDialog through TeamRosterEditorSection | Compact connection choice immediately before the model choice in the lead/member editor; collapsed row shows connection and model | Choose GetTok or the actual named existing connection; the same row starts sign-in if necessary |
-| EditTeamMemberDialog through its existing single-member editor | Reuse that connection/model control | Preserve the existing Save, Restart and Relaunch behavior and state when a change will apply |
-| TokenUsageDashboard | One compact GetTok subscription summary above the existing analytics, with account/period and the same status as Settings | Read remaining allowance, use the existing date/team controls, open subscription management or refresh |
+| Dashboard, DashboardView | The shared GetTok subscription card immediately after DashboardProviderSummary | Sign in if needed; otherwise account/plan, remaining allowance with unit, paid-until date and state; Manage subscription opens the existing portal |
+| Settings → Providers, SettingsContent | The same card component before CliStatusBanner in settings mode | Same status and actions; account selection/disconnect use this card's existing detail/menu affordance |
+| Global header, TabBarActions | Compact circular remaining-quota indicator in the existing no-drag actions group, before notifications; one instance for the app | Hover or keyboard focus shows amount/unit/status/dates; click opens Settings → Providers at the subscription card |
+| Create/launch/edit lead and member through TeamModelSelector | GetTok first in the existing provider list, visibly distinguished with the existing theme tokens and a text/logo cue; models remain in the same model area | Select GetTok and an eligible model; sign-in appears in that area when needed; existing selection is preserved until an explicit change |
+| Existing TokenUsageDashboard | Keep its current analytics and controls; add All / GetTok / Other to the existing filter toolbar | The same graphs and totals show the selected source class; a compact current-subscription summary may reuse the shared status component |
 
-The exact reuse seams are
+The verified shell and picker seams are
+[DashboardView](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/renderer/components/dashboard/DashboardView.tsx),
 [SettingsContent](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/renderer/components/settings/SettingsContent.tsx),
-[TeamRosterEditorSection](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/renderer/components/team/members/TeamRosterEditorSection.tsx),
-[LeadModelRow](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/renderer/components/team/members/LeadModelRow.tsx)
-and [EditTeamMemberDialog](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/features/team-provisioning/renderer/ui/EditTeamMemberDialog.tsx).
-The existing Settings Providers container keeps active forms mounted across
-section changes. Preserve that behavior and the main-owned login attempt.
-Usage already has its navigation entry; do not add a GetTok sidebar section or
-a second billing dashboard.
+[TabBarRow](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/renderer/components/layout/TabBarRow.tsx),
+[TabBarActions](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/renderer/components/layout/TabBarActions.tsx)
+and [TeamModelSelector](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/renderer/components/team/dialogs/TeamModelSelector.tsx).
+LeadModelRow, MemberDraftRow and EditTeamMemberDialog retain that shared picker.
+The active PR #982 moves some picker props/runtime wiring into
+TeamModelSelector.types.ts and useTeamModelSelectorRuntime.ts; refresh the actual
+implementation head rather than duplicating those owners.
 
-Use one main-owned connection controller and sanitized read model for these
-views. Each view renders it instead of keeping its own remaining-balance cache,
-login attempt, refresh timer or separate selection state. Existing feature
-controllers, IPC, localization and accessible controls remain the composition
-mechanisms; no new global UI framework is required.
+A proposed GetTokSubscriptionStatus component inside the existing gateway
+feature supplies card and compact presentations. Dashboard and Settings mount
+the same card implementation; the header mounts its compact variant. Shells
+contain placement only. One main-owned account controller and sanitized read
+model supply all views, without independent fetches, balance caches, timers,
+login attempts or subscription selections. Preserve the Settings container's
+existing mounted forms and the main-owned authorization attempt.
+
+### Header indicator and shared quota semantics
+
+The owner-provided reference is visual direction, not an implemented screenshot:
+
+![Owner reference: thin remaining-quota ring on a dark track with a small central mark](assets/gettok-subscription-ring-reference.webp)
+
+Use a small SVG circle, the existing Tooltip and current theme tokens. A new
+chart library is unnecessary. The light arc represents **remaining** quota,
+with a subdued track for the full named window. A central mark may use the
+existing GetTok identity; color alone must not communicate status.
+
+For the first monthly profile, the displayed quantitative window is the
+**current paid-period allowance**. The exact numerator and denominator come
+from the same authoritative window and unit: remaining divided by a positive
+limit. The visual fraction may be clamped to 0–1 only after validating the
+response; clamp must not conceal contradictory financial data. An unqualified
+legacy profile without that window shows a neutral status, not an invented
+monthly percentage.
+
+Do not divide a key-specific remaining amount or the minimum of daily/weekly/
+monthly absolute remainders by a monthly limit. Do not divide allowance by the
+Paddle price. The [native progress model](https://github.com/get-tok/get-tok/blob/3cf5b613627c5e5ee793dd2871d2bd559d656252/backend/internal/billing/subscription_service.go)
+uses Percentage for consumed share; its display helper does not itself advance
+windows or validate lifecycle.
+The existing authoritative status work in E2 must normalize these facts before
+rendering them.
+
+The card shows plan, remaining amount/unit and paid-until date. Tooltip text
+names the window and shows its remaining/limit, subscription status and paid
+period end; add window end if different. Additional active day/week constraints
+show their available amount/reset when relevant. For example, 35 of 100 monthly
+units with an exhausted daily window retains the 35% monthly arc but clearly
+shows Daily limit reached and the server-reported next availability. It must
+not look ready solely because the arc is positive. The server still decides
+whether each request is admitted.
+
+| Read-model state | Card and indicator behavior |
+| --- | --- |
+| Known active finite window | Exact remaining amount/unit and date; arc represents that named window |
+| Confirmed exhausted window | Zero remaining and exhausted state; no empty-response inference |
+| Unlimited window | Explicit unlimited text/mark, not a fabricated 100%; any other finite restriction remains visible |
+| Missing, invalid or incompatible values | Neutral indicator and Status unavailable; no fabricated zero or denominator |
+| Expired, revoked, no eligible plan or pending renewal | Show the actual state; an old positive number does not imply current permission |
+| Stale/offline observation | Muted last-known value with update time; no current-availability assertion |
+| Disconnected, with no saved account | Dashboard/Settings offer sign-in; no numerical header indicator |
+| Authorization in progress or saved account needing reauthentication | Neutral header state and truthful tooltip; continue the same account operation |
+
+Use the existing header button hit area, no-drag behavior, focus ring and tooltip
+accessibility. Tooltip opens on hover and focus; the SVG is decorative and the
+button has a textual accessible label with status. Click/touch reaches the
+existing Settings card, so essential information is not hover-only. Several
+panes must not duplicate the indicator. Long plan names, compact widths, theme
+contrast and localized dates use existing product conventions.
+
+Status refresh publishes one snapshot to all presentations. Renewal changes
+the arc only after the effective new paid interval is committed by GetTok;
+a local timer or browser payment-success redirect cannot refill it. Historical
+Usage date/team/provider filters never change this current-subscription view.
 
 ### Minimal visible copy and progressive disclosure
 
@@ -134,11 +199,11 @@ Teams**, and **Sign in to GetTok**. After login it shows the account and plan,
 unit and period, including any additional applicable daily/weekly constraint;
 do not invent token counts or hide a stricter limit.
 
-In the recipient editor, use **Connection** and **Model**. Display **GetTok** or
-the actual existing connection name, rather than an unexplained Default or
-Gateway value. The runtime remains the existing agent/runtime selection.
-Collapse detailed connection controls into the current model editor, but keep
-the selected connection visible in the collapsed row and mixed-team summary.
+Keep the current provider/model picker. Its first provider entry is **GetTok**,
+visually emphasized without silently selecting it. Use the existing model list
+and collapsed row; the row shows GetTok plus the selected model when its saved
+managed binding is active. No extra Connection field or bulk-apply button is
+added. Other providers keep their existing choices and behavior.
 
 Do not show API keys, endpoints, gateway profiles, source IDs, SDK versions or
 DeepInfra configuration in the native flow. A generic manual-provider surface
@@ -169,34 +234,50 @@ These labels are copy proposals to localize using the existing product system.
 They are not new protocol states. Unknown, stale and empty remain distinct in
 the read model even where the view uses short text.
 
-### One-time application to a draft, without a defaults hierarchy
+### Existing picker, with explicit internal selection
 
-For convenience, add a small **Use GetTok for selected participants…** action
-to the existing roster toolbar. It lists the concrete recipients and applies
-ordinary per-recipient selections in the current draft. Lead is included only
-when explicitly selected and supported by its qualified path. The user can then
-change one member back to another connection.
+The current TeamModelSelector provider identifiers also select execution
+runtimes. Its isTeamProviderId guard is not a generic billing-provider registry.
+Do not add gettok as a fake TeamProviderId or forward it to the runtime callback.
+The existing OpenCode source tabs illustrate the narrower separation between
+a visible source choice and its real underlying runtime.
 
-This is one editing operation, not a persistent global/team/member funding
-policy. Signing in does not modify existing teams. Later added recipients do
-not inherit spend authority from a past bulk action. Templates, project copies
-and previously saved teams retain their existing explicit selections.
+Add a presentation entry for GetTok and resolve the chosen qualified option to
+its actual runtime, model and managed GetTok binding through the existing owner.
+Commit that coherent selection together. GetTok's first position changes list
+order only; signing in or opening the picker changes no existing team, member,
+lead or payment source. The model pane offers authorized qualified GetTok models
+or the same sign-in/status action, preserving the draft through browser return.
 
-Show unsupported recipients and model changes before applying them; do not
-partially convert a recipient into an unusable combination. Preserve a model
-only if it is valid for the selected connection and runtime. Otherwise request
-an explicit supported model choice in that same row. The existing model-sync
-control must not copy the lead's payment source or subscription; qualify model
-compatibility for each affected recipient and preserve explicit mixed choices.
+Required transitions:
 
-Save through the existing logical-team and draft ownership route. Cancelling
-the draft retains the former saved choices and follows existing cleanup for
-unpublished prepared credentials. Editing a running member uses the existing
-restart/relaunch action; historical runs retain their captured source.
+1. On reopen/restart, derive the active GetTok tab and collapsed-row label from
+   the saved managed binding, not runtimeId alone. A GetTok-funded Codex launch
+   must not reappear as an ordinary Codex subscription selection.
+2. Choosing ordinary Codex from GetTok when runtimeId is already Codex still
+   changes the next launch's funding source. Explicitly clear/replace the native
+   binding through its owner; a no-op runtime setter must not leave it active.
+3. Selecting a GetTok model preserves a compatible current runtime or uses its
+   explicitly presented qualified option. Show a required runtime change in
+   the existing option information; never silently change execution engines or
+   assume every DeepInfra model works with every CLI.
+4. Unsupported combinations remain unavailable with a short explanation and an
+   available choice. A saved unavailable model is not replaced automatically.
+5. Existing model sync changes compatible models only, never another member's
+   subscription or payment source. Lead remains explicitly selected and uses
+   its separately qualified launch path.
+6. Save/cancel and edit/restart/relaunch keep their current semantics. Changes
+   apply to future launches; accepted runs retain source snapshots and history.
+   Unpublished prepared credentials follow the existing cleanup/recovery owner.
+
+A mixed team needs only the ordinary per-member selections. The previous
+separate Connection selector and roster bulk action are outside the selected
+UX; this plan introduces no persistent global/team/member funding hierarchy.
 
 ### Connect and use
 
-1. Select GetTok in Settings → Providers or in a recipient's existing model editor.
+1. Start sign-in from the Dashboard/Settings card or select GetTok in the existing
+   lead/member provider/model picker.
 2. Show the configured service identity and a **Sign in to GetTok** action.
 3. Open the system browser. GetTok uses its existing login, including Identity
    where configured, then asks the user to approve this native client.
@@ -304,8 +385,9 @@ old manual-key selector unchanged would not deliver the native GetTok flow.
 
 Implement this bounded correction inside E1:
 
-1. Reuse the existing member settings/selection components and expose a native
-   GetTok connection choice with the account/model state, without key input.
+1. Reuse TeamModelSelector in the existing lead/member editors. Put GetTok first
+   with account/model state and wire its managed binding, without another field
+   or key input. Restore selection and same-runtime funding transitions.
 2. Use the existing logical-team/project-copy resolver for binding lookup and
    launch. Preserve immutable credential/source ownership; a copy name is not
    permission to rebind an existing fingerprint to another historical owner.
@@ -683,6 +765,24 @@ Neither a compatible HTTP API nor a new GetTok selector establishes support for
 them. Keep unrelated provider selections, account storage and launch paths
 unchanged except where an explicitly reviewed shared interface requires it.
 
+### First runtime and model qualification manifest
+
+N0 records one small table on the exact implementation heads before enabling
+GetTok options. Each row contains role (lead or teammate), CLI/runtime and
+version, supported isolated launch mode, GetTok group, client model/alias,
+protocol, DeepInfra route and pricing identity. Record evidence for normal and
+streaming responses, tools, cancellation and usage, then a state of candidate,
+qualified or available in the picker. A model-list response alone closes none
+of those checks.
+
+Start the engineering spike with the existing OpenCode/OpenAI-style teammate
+route where the configured model supports it. This is a candidate, not a release
+promise or forced runtime switch. Qualify the actual selected lead route in
+parallel. A release needs both the intended lead and teammate path; a successful
+teammate spike cannot waive lead acceptance. Other runtime/model combinations
+become available only after their own applicable evidence, without advertising
+all Claude/Codex/OpenCode paths as ready at once.
+
 ### GetTok model catalog and initial DeepInfra routing
 
 Reuse the existing gateway model probe for `GET /v1/models`, authenticated by
@@ -887,12 +987,80 @@ mixed retained history. Display subscription consumption as allowance usage,
 not a second Paddle charge; keep direct API estimates and collected payments
 separate in the existing billing presentation.
 
+### GetTok separation in the existing Usage page
+
+The current Usage toolbar has date/team controls; the projection has runtime,
+model, team and agent dimensions. It does not yet have a reliable commercial
+provider filter. providerId may identify a CLI runtime, and gateway cost or
+runtimeKind unknown is not a GetTok identity. This is bounded new E1 work,
+not an existing feature revealed by changing a label.
+
+Add **All / GetTok / Other** beside the existing filters. Other includes retained
+records whose connection was never classified; a concise helper explains that
+legacy history can be unclassified. In GetTok, retain the same daily graphs,
+models, teams and agents. All may reuse an existing breakdown row for GetTok and
+the remaining records; a second analytics screen or chart suite is unnecessary.
+The filter composes with dates and team selection. GetTok remains the visible
+provider even when its internal upstream is DeepInfra or its execution CLI is
+Codex/OpenCode. Individual external-provider filters can follow only where a
+verified historical identity exists; this launch guarantees GetTok separation.
+
+Capture one small optional origin/classification attribute in existing source
+and launch facts. The native managed account flow establishes GetTok origin;
+a user-entered profile name, endpoint string, runtime or model name cannot
+establish it. Preserve the source reference before spawn and carry its verified
+classification into imported events or an immutable source snapshot consulted
+by projection. No independent provider registry is required.
+
+Update the owning DTO, normalizers and JSON persistence together. The existing
+repository explicitly serializes fields: adding a TypeScript property alone
+will lose the classification after restart. Rotation retains old sources and
+creates a new correctly classified source. Account/connection changes affect
+future launches without reclassifying old facts. Legacy records without evidence
+stay unclassified; do not infer a historical account from today's roster.
+Existing source + UTC day + model bucket identity stays unchanged, so the new
+attribute does not create duplicate events or charges.
+
+Apply the requested filter before existing snapshot projection builds totals
+and charts, to both runs and events. Filtering JSX alone produces inconsistent
+summary values; filtering only events leaves unrelated run counts. Gateway
+aggregates with a synthetic appRunId must remain selectable without requiring
+a real execution-row match. Use their captured source classification.
+
+One filtered snapshot feeds summary, trends, heatmap, model/team/agent views and
+relevant existing breakdowns. All partitions into GetTok and Other including
+unclassified for compatible additive metrics; it does not add an account-wide
+GetTok total on top of per-key history. Existing unknown/estimate/exact cost
+meanings and the lack of exact gateway task/project attribution remain visible.
+
+The filter is view-only: it changes no ledger facts, import schedule, budget
+enforcement, future launch source or current subscription allowance. Keep
+budget evaluation on its existing complete scope, even if the screen requests
+a filtered snapshot. Historical account coverage and last-update/partial state
+remain truthful when several retained sources belong to different accounts.
+
+Owning source seams are
+[Usage DTO](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/features/token-usage/contracts/dto.ts),
+[normalization](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/features/token-usage/contracts/normalize.ts),
+[snapshot projection](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/features/token-usage/core/domain/snapshotProjection.ts),
+[JSON persistence](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/features/token-usage/main/infrastructure/JsonTokenUsageLedgerRepository.ts)
+and [existing toolbar](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/features/token-usage/renderer/ui/TokenUsageDashboard.tsx).
+Carry the new request through the used IPC/HTTP normalizers and existing
+[tokenUsageSnapshotRoute serializer](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/renderer/api/tokenUsageSnapshotRoute.ts);
+its explicit field list must not discard the filter. This is parity for the
+existing transports, not admission of a new Web execution product.
+
 ### Status contract and rendering
 
-Return an explicit observation timestamp, selected funding mode, native
-subscription identity/status, paid-period bounds when known, allowance unit and
-the applicable usage windows. Server-owned renewal/cancellation information is
-displayed only when present; Desktop must not calculate the next Paddle charge.
+Return an explicit observation timestamp, selected funding mode, opaque account
+and subscription identity/status, paid-period bounds when known, and applicable
+named usage windows. Each window has a unit, finite limit/used/remaining or an
+explicit unlimited state, and its bounds. Include authoritative availability
+and reason separately from amount, plus freshness/partial state. These are the
+inputs to the shared card and header ring, not independently inferred values.
+
+Server-owned renewal/cancellation information is displayed only when present;
+Desktop must not calculate the next Paddle charge.
 
 The native quota is expressed in its billing unit, commonly USD-denominated
 allowance. Do not present that number as tokens or convert it to a guaranteed
@@ -994,10 +1162,12 @@ inside existing owners, not a new package graph or generated scaffold.
 | --- | --- | --- |
 | Desktop account/controller | `src/features/gateway-provider/main/application/`, `contracts/index.ts` | Proposed `GetTokAccountService.ts`; account state, fenced operations and sanitized views |
 | Desktop HTTP and custody | `main/adapters/output/`, `main/infrastructure/`, existing `ApiKeyService.ts` | Proposed `GetTokAccountClient.ts` and `GetTokCredentialStore.ts`; native protocol and existing storage reuse |
-| Desktop IPC/UI | `main/adapters/input/registerGatewayProviderIpc.ts`, `preload/index.ts`, `renderer/ui/` | Narrow account actions and GetTok connection/status panel |
-| Recipient binding and visible choice | `MemberDraftRow.tsx`, existing member selector, `GatewayProviderService.ts`, `JsonGatewayProviderStore.ts`, logical-team/project-copy resolver | Native mixed connection choice, app-owned key setup and correct copy lookup without changing immutable ownership |
+| Desktop IPC/UI | `main/adapters/input/registerGatewayProviderIpc.ts`, `preload/index.ts`, `renderer/ui/` | Narrow account actions; one reusable subscription card/compact ring from the account read model |
+| Dashboard, Settings and header shells | `DashboardView.tsx`, `SettingsContent.tsx`, `TabBarActions.tsx` | Mount the same feature component; one header instance, tooltip/focus/no-drag, no shell-owned polling |
+| Recipient binding and visible choice | `TeamModelSelector.tsx` and its current props/runtime hook, `LeadModelRow.tsx`, `MemberDraftRow.tsx`, `GatewayProviderService.ts`, `JsonGatewayProviderStore.ts`, logical-team/project-copy resolver | GetTok first in the existing picker, presentation/runtime mapping, same-runtime funding transition, automatic keys and correct copy lookup |
 | Runtime integration | `TeamProvisioningMemberGatewayRuntime.ts`, `GatewayRuntimeMappings.ts`, existing lead provider connection | Select the prepared native key at existing launch seams |
-| Usage import | `HttpGatewayClient.ts`, `GatewayUsageImporter.ts`, existing source store and snapshot projection | Automatic source registration, explicit empty/error, timezone, funding labels, no duplicate CLI cost and late-correction compatibility |
+| Usage import | `HttpGatewayClient.ts`, `GatewayUsageImporter.ts`, existing source store and snapshot projection | Automatic source registration, explicit empty/error, timezone, captured GetTok classification, no duplicate CLI cost and late repair |
+| Usage filter and persistence | `token-usage/contracts/dto.ts`, `contracts/normalize.ts`, `JsonTokenUsageLedgerRepository.ts`, `snapshotProjection.ts`, `TokenUsageDashboard.tsx`, `tokenUsageViewModel.ts`, used IPC/HTTP request serializers | Retained source classification; All/GetTok/Other applied to runs/events and all existing projections without changing budget enforcement |
 | GetTok authorization | `backend/internal/identity/`, its `httpapi`/`postgres` adapters, `internal/app/` assembly | Bounded native-client profile and durable approval/refresh lifecycle |
 | GetTok keys | `internal/apikey/httpapi/key_handler.go`, native key service and repository | Authorized app-owned binding, idempotent setup, reconciliation and revocation |
 | GetTok status | `internal/usage/httpapi/public_handler.go`, native subscription readers | Authoritative subscription view and narrowly scoped analytics compatibility |
@@ -1014,10 +1184,13 @@ inside existing owners, not a new package graph or generated scaffold.
    duplicate clicks, draft cleanup and native key revocation through real stores.
 5. **Wire admitted runtimes and lead.** Reuse existing mappings and validate each
    actual CLI with disposable accounts/projects; keep unsupported paths explicit.
-6. **Add status and portal UX.** Distinguish billing availability, analytics
-   freshness and key readiness. Open only an approved HTTPS GetTok portal route.
-7. **Qualify usage compatibility.** Resolve empty/error and UTC behavior, then
-   late settlement correction and historical amount meaning before release claims.
+6. **Add status and portal UX.** Mount the same card on Dashboard/Settings and
+   its compact ring in the global header. Qualify named-window math, extra-window
+   blocking and freshness; open only an approved HTTPS GetTok portal route.
+7. **Qualify usage compatibility and provider separation.** Resolve empty/error,
+   UTC and late repair; persist captured GetTok origin and pass All/GetTok/Other
+   through existing projection. Verify partitioned totals, restart and unchanged
+   budget/allowance scope before release claims.
 8. **Run the cross-repository acceptance slice.** Use the exact Desktop/GetTok
    candidates and the payment-qualified profile; retain evidence and limitations.
 
@@ -1064,8 +1237,14 @@ are excluded. The owning table controls any subsequent estimate revision.
 
 | Part | P | T | Engineer-days | Included boundary |
 | --- | --- | --- | --- | --- |
-| E1. Desktop TypeScript/TSX | 800–1,500 | 350–650 | 5–9 | Native connection/status UI, main authorization/custody, recipient setup and existing launch/usage integration |
+| E1. Desktop TypeScript/TSX | 1,000–1,930 | 450–850 | 6–12 | Native picker/card/header, main authorization/custody, recipient setup, existing launch/usage integration and retained GetTok separation |
 | E2. Existing GetTok native authorization | 800–1,500 | 400–750 | 5–9 | Native client authorization, app-owned key lifecycle and bounded status surface |
+
+The owner-selected card/ring/picker layout replaces the earlier UI subset.
+Provider separation is additional work: 200–430 P and 100–200 focused T are now
+inside the revised E1 row. Ring/status presentation is approximately 90–190 P
+inside its UI subset, not a second increment. These are estimates, not measured
+diff sizes; the owning estimate explains overlap and remaining uncertainty.
 
 T assumes reuse of existing native PostgreSQL, Desktop and gateway scenario
 harnesses. It estimates additional behavior cases and fixtures, not rebuilding

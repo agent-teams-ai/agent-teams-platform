@@ -688,7 +688,7 @@ generated Ent/Wire output separate from handwritten source accounting.
 
 | Existing owner/path | Proposed bounded change | Acceptance responsibility |
 | --- | --- | --- |
-| Small TypeScript host in an existing owning repository; SDK public core/Paddle/PostgreSQL packages | Qualified composition, authenticated private commands, webhook ingress, delivery and lifecycle; final location chosen in N0 | Reuse SDK behavior; no new public payment platform or independent commercial store |
+| GetTok-owned TypeScript host, proposed `integrations/payments-host/`; SDK public core/Paddle/PostgreSQL packages | Qualified composition, authenticated private commands, webhook ingress, delivery and lifecycle; N0 admits the concrete owner path/build/deployment profile | Reuse SDK behavior; no new public payment platform or independent commercial store |
 | `backend/internal/payment/provider/factory.go` and provider implementations | SDK-host client for Q10-A, or native Paddle adapter only if Q10-B is selected | Supported operation outcomes; never two Paddle mutation owners |
 | `backend/internal/payment/types.go` | Reuse native ports; add only missing recurring/evidence meanings | No provider SDK types escape the adapter |
 | `backend/internal/payment/checkout.go` | Persist immutable intent and safe dispatch/recovery | Lost response cannot create blind duplicate payable operations |
@@ -701,7 +701,26 @@ generated Ent/Wire output separate from handwritten source accounting.
 | `backend/internal/gateway/admission/funding.go` and accepted command assembly | Trusted admission identity and applicable policy | No client-selected payer or hidden wallet fallback |
 | Existing app composition, configuration, workers and shutdown | Register only needed adapter/recovery lifecycle | Default inactive financial profile, bounded workers and clean shutdown |
 | Existing native payment/subscription portal and provider configuration | Price/checkout/renewal/cancel/recovery presentation | Truthful states and trusted payment management links |
-| Existing usage/status API | Exact interval, availability and typed remaining quota | Desktop contract without duplicating financial decisions |
+| Existing usage/status API | Exact paid interval and named windows with unit, finite limit/used/remaining or unlimited, authoritative availability/reason and observation time | Shared Desktop card/ring; no key-cap/monthly-denominator confusion or duplicated financial decision |
+
+### Host location and fork admission
+
+GetTok owns the proposed host. Use integrations/payments-host/ as the concrete
+candidate and an opt-in fork-owned deployment overlay/asset under existing
+deploy/. These paths are proposed additions, not already present infrastructure.
+N0 checks the actual repository policy, exact Node/toolchain/package inputs,
+build/CI, startup/shutdown and operational ownership. Keep the existing Go/Vue
+stack and frontend lockfile independent of this small host. The gettok/ directory
+remains maintenance, documentation, inventory and scripts.
+
+Follow the pinned [upstream policy](https://github.com/get-tok/get-tok/blob/3cf5b613627c5e5ee793dd2871d2bd559d656252/gettok/UPSTREAM.md),
+[extension inventory](https://github.com/get-tok/get-tok/blob/3cf5b613627c5e5ee793dd2871d2bd559d656252/gettok/EXTENSIONS.md)
+and [thin-fork boundary](https://github.com/get-tok/get-tok/blob/3cf5b613627c5e5ee793dd2871d2bd559d656252/gettok/THIN_FORK_PLAN.md).
+List exact added committed paths in gettok/fork-boundary.json in the same
+implementation PR and run python3 gettok/check_fork.py --previous against the
+recorded product-main SHA. A directory name is not a blanket exemption from
+that inventory. The existing single Go backend/frontend deployment remains the
+baseline; the payment host needs its explicitly qualified opt-in profile.
 
 Implementation sequence within N2/N3:
 

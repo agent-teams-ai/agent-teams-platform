@@ -27,10 +27,10 @@ A merged plan does not qualify the described behavior or authorize real charges.
 | Existing GetTok portal handles purchase and subscription management | Owner-selected scope | Adapt the existing portal where the selected Paddle lifecycle needs it |
 | Paddle monthly recurring collection for native GetTok | Owner-selected outcome | Qualify payment operations and paid-period application; no Flexprice relay; implementation route is Q10 |
 | Existing Desktop gateway-provider integration is reused | Owner-selected reuse direction | Extend its supported paths; do not build another provider runtime |
-| Different teammate connections in one team | Requested in the 2026-12-06 follow-up | Admit the currently hidden native connection choice, preserve other routes and qualify project-copy binding |
+| Different teammate connections in one team | Requested in the 2026-12-06 follow-up | GetTok first in the existing provider/model picker; preserve other routes and qualify managed/project-copy bindings |
 | DeepInfra initially behind GetTok | Owner-specified initial upstream | Display the GetTok catalog and qualify each initial model/protocol path; do not promise all vendor models |
-| Existing GetTok reports and Desktop Usage | Requested reuse | Connect managed sources to existing projections; exact task/project cost remains outside daily-aggregate guarantees |
-| Simple placement and automatic statistics | Owner-selected UX goal on 2026-12-06 | Three existing surfaces, no manual key/source setup, one-time draft application and existing refresh/ledger; Q11 records the proposed layout |
+| Existing GetTok reports and Desktop Usage | Requested reuse and GetTok separation | Retain captured source classification and filter All/GetTok/Other before existing projections; exact task/project cost remains outside daily-aggregate guarantees |
+| Shared subscription status, existing picker and automatic statistics | Owner-selected layout on 2026-12-06 | One card on Dashboard/Settings, compact header ring, GetTok first in existing picker; no separate Connection field or bulk action; reuse existing refresh/ledger |
 | Maximum applicable Universal SDK reuse | Owner-selected engineering direction on 2026-12-06 | Apply Service to both TS/Go API boundaries and retain Payments embedded ownership; Q12 records the adoption sequence and bounded shared-improvement condition |
 | Paddle account configuration can be deferred | Owner-selected sequencing on 2026-12-06 | Finish independent source/local work; external setup gates only its dependent real-provider and paid-activation claims |
 | Partners and broader Commerce expansion | Future work | Preserve useful references; implement no partner framework in this slice |
@@ -125,18 +125,21 @@ non-overlapping accounting rows for the complete core scope.
 
 | Component and owned result | P LOC | T LOC | Engineer-days | C / N / U / E |
 | --- | ---: | ---: | ---: | --- |
-| E1. Desktop native connection/recipient choice, automatic keys, model/status/Usage integration and portal navigation | 800–1,500 | 350–650 | 5–9 | 5 / 8 / 9 / 5 |
+| E1. Desktop native picker, automatic keys, shared card/header, existing launch/Usage integration, GetTok history filter and portal navigation | 1,000–1,930 | 450–850 | 6–12 | 5 / 8 / 9 / 5 |
 | E2. GetTok native application authorization, managed-key setup, authorized account/status reads and recovery | 800–1,500 | 400–750 | 5–9 | 7 / 9 / 8 / 5 |
 | E3-A. Recommended SDK host, Go client/atomic evidence consumer and existing portal/payment wiring | 1,250–2,300 | 700–1,300 | 9–15 | 6 / 8 / 9 / 4 |
 | E4. Paid monthly cycle, native grant application, exact period attribution, renewal key behavior and late completion | 900–1,800 | 500–900 | 6–11 | 8 / 9 / 9 / 4 |
-| Core with recommended SDK reuse | **3,750–7,100** | **1,950–3,600** | **25–44** | Overall estimate confidence 4/10 until the host/consumer slice is qualified |
+| Core with recommended SDK reuse | **3,950–7,530** | **2,050–3,800** | **26–47** | Overall estimate confidence 4/10 until the host/consumer slice is qualified |
 | Selected Q4-A: prevent automatic customer overage charges, retain operator-funded excess and enforce its declared exposure policy | 400–900 | 350–800 | 4–8 | 7 / 8 / 9 / 4 |
-| Recommended SDK route plus selected Q4-A | **4,150–8,000** | **2,300–4,400** | **29–52** | Proposed implementation route with accepted customer protection; not a fixed quote |
+| Recommended SDK route plus selected Q4-A | **4,350–8,430** | **2,400–4,600** | **30–55** | Proposed implementation route with accepted customer protection; not a fixed quote |
 
 The original native-Go E3 was **1,100–2,000 P / 500–950 T / 7–12 days**.
-That route's core remains **3,600–6,800 P / 1,750–3,250 T / 23–41 days**, or
-**4,000–7,700 P / 2,100–4,050 T / 27–49 days** with selected Q4-A. Q10-A
-**replaces** E3; it is not added to the original Go provider. Existing SDK source
+Before the new Usage-provider requirement, that route's core was
+**3,600–6,800 P / 1,750–3,250 T / 23–41 days**, or
+**4,000–7,700 P / 2,100–4,050 T / 27–49 days** with selected Q4-A.
+With the same revised E1 scope, the Go alternative would now be
+**4,200–8,130 P / 2,200–4,250 T / 28–52 days**, including Q4-A.
+Q10-A **replaces** E3; it is not added to the original Go provider. Existing SDK source
 and tests are not counted as new code. The additional process, consumer and
 transport qualification mean SDK reuse is not a proven net LOC reduction.
 
@@ -158,7 +161,7 @@ administrative extension or generic queued-grant advancement. Reviewing those
 paths belongs to E4. If their coupling exceeds the planned bridge, revise E4 with
 evidence; do not hide a wider native rewrite inside 300–700 LOC.
 
-E1 is approximately 800–1,500 production TypeScript LOC. Native portal additions
+E1 is approximately 1,000–1,930 production TypeScript/TSX LOC. Native portal additions
 may contribute roughly 100–250 TypeScript LOC across E3/E4, inside those mixed
 Go/SQL/Vue budgets. E3-A also contains 350–650 production TypeScript LOC for the
 host, already inside its row. E2 is primarily Go; any small native consent-page
@@ -169,12 +172,35 @@ mechanism. The teammate implementation does not prove that assumption. A missing
 lead/provider adapter is a named re-estimation trigger, not a silently excluded
 part of the requested journey or permission to rewrite the runtime.
 
-The 2026-12-06 source review found that the member gateway selector is hidden
-and logical-team/project-copy binding still needs reconciliation. These are
-explicit E1 work, not already usable UI. Check the existing team resolver and
-source registration before treating 800–1,500 P as confirmed; a wider required
-change revises E1 rather than silently adding a team-management rewrite. This
-lowers E1 estimate confidence to 5/10 without inventing an unsupported new range.
+The 2026-12-06 source review confirmed the existing provider/model picker and
+hidden generic gateway selector. Native managed selection still needs a narrow
+presentation-to-runtime binding, same-runtime funding transitions, explicit lead
+qualification and logical-team/project-copy resolution. These are E1 work, not
+free behavior established by an existing picker. A wider required owner change
+revises E1 instead of silently introducing a team-management rewrite. E1 estimate
+confidence remains 5/10.
+
+The latest owner-selected layout replaces the earlier Connection-field/bulk-action
+proposal with one Dashboard/Settings card, a compact header ring and GetTok first
+in the existing picker. Approximately 90–190 P for ring/status presentation is
+inside Q11's 250–500 P UI subset; it is not a second increment and adds no new
+fetch/store/timer. Authoritative named-window status remains in E2.
+
+Separating GetTok in Usage is genuinely additional scope beyond the former
+unfiltered reuse. The revised E1 adds **200–430 P / 100–200 T / 1–3 days**:
+
+| Bounded GetTok-separation work | P LOC | Scope |
+| --- | ---: | --- |
+| Capture source/launch classification and retain it through JSON persistence | 70–140 | Existing source and ledger owners; no identity registry |
+| Request/normalization and consistent run/event projection | 80–180 | Existing summary/graphs and synthetic gateway aggregates; unchanged budget scope |
+| Existing toolbar/view model and truthful labels | 50–110 | All/GetTok/Other, including unclassified history |
+| Total new requirement, already in revised E1 | **200–430** | Production TypeScript/TSX; estimate confidence 5/10 |
+
+The focused T allowance covers persistence/restart, mixed-source partition,
+same-model/different-funding history and unchanged budget/status scope using
+existing harnesses. It is not a unit-test requirement for every UI element.
+The previous SDK-route total **4,150–8,000 P / 2,300–4,400 T / 29–52 days**
+is historical before this addition; the current owning table above includes it.
 
 The subsequent UX/source review identified approximately **80–200 production
 TypeScript LOC** for the automatic-refresh wiring: initial binding notification,
@@ -504,25 +530,28 @@ payment document.
 
 ### Q11. Native UX placement and recipient convenience
 
-**Owner-selected outcome:** understandable native login, connection/model
-selection and automatic statistics without technical fields. The exact
-placement is an engineering proposal; it does not require another approval of
-ordinary component wiring.
+**Owner-selected Q11-A on 2026-12-06:** show the same subscription card on
+Dashboard and Settings, a small remaining-quota ring in the global header, and
+GetTok first in the existing provider/model picker. Existing Usage separates
+GetTok with a filter. The former separate Connection field and bulk action are
+superseded. Ordinary component wiring needs no additional product approval.
 
-**Recommendation: Q11-A.** Use existing Settings → Providers, the current
-recipient/model editor and Usage. An explicit one-time draft action handles
-bulk selection; no persistent global/team/member funding defaults are introduced.
+The alternatives remain for comparison only; they do not reopen this choice or
+authorize implementing several layouts. The provider-filter increment is owned
+separately inside revised E1, not inside every UI alternative below.
 
 | Ranked option | Scope and tradeoff | UI P / T LOC; production TS subset | Days | C / N / U / E | Falsifying check |
 | --- | --- | --- | ---: | --- | --- |
-| A. Three existing surfaces with shared state and in-row sign-in | Account management in Providers, selection beside the model, summary in Usage; retain the draft and other connections | 250–500 / 80–160; 250–500 TS, subset of E1 | 2–4 | 4 / 8 / 9 / 5 | Starting sign-in loses the draft, or different cards show different account/allowance state |
-| B. Configure connections only in Settings; recipient rows show the result | Fewer entry points but requires a settings round trip when assembling a mixed team | 180–350 / 60–120; 180–350 TS, alternative UI subset | 2–3 | 3 / 8 / 6 / 5 | A user cannot tell which recipient will consume the selected subscription or must recreate the draft |
-| C. Dedicated GetTok section and onboarding wizard | More space for explanation, but duplicates navigation/account state and exceeds this first-launch UI need | 700–1,200 / 250–450; 700–1,200 TS, replaces the UI subset and requires re-estimating E1 | 5–8 | 7 / 8 / 4 / 4 | The wizard becomes mandatory for routine model/recipient changes or diverges from the existing portal |
+| A. Selected shared card/header and existing GetTok-first picker | Daily status on Dashboard/Settings, focus/hover ring, models/sign-in in the current picker; preserve the draft and mixed choices | 250–500 / 80–160; 250–500 TS, replacement UI subset of E1 | 2–4 | 4 / 8 / 9 / 5 | Views disagree, remaining fraction uses mismatched windows, or same-runtime source change retains the wrong payment binding |
+| B. Settings-only status with the existing picker | Smaller status surface but no requested Dashboard visibility or header feedback; not selected | 180–350 / 60–120; 180–350 TS, alternative UI subset | 2–3 | 3 / 8 / 5 / 5 | Routine quota checks require leaving work or the visible selection does not match the next launch |
+| C. Dedicated GetTok section and onboarding wizard | More space but duplicates navigation/account state and exceeds this first-launch UI need; not selected | 700–1,200 / 250–450; 700–1,200 TS, replaces UI subset and requires re-estimating E1 | 5–8 | 7 / 8 / 3 / 4 | The wizard becomes mandatory for routine changes or diverges from the existing portal |
 
-The recommended design uses current controls and localization. Its E2E covers
-Settings and in-row login, a mixed team, explicit bulk edit/cancel, model sync
-without a funding change, and compact/keyboard presentation. No proposed
-wireframe or source inspection is user-testing or visual qualification.
+Use current controls, localization and one account read model. Focused acceptance
+covers Dashboard/Settings consistency, once-per-app header placement, accessible
+ring states and denominator, picker reopen/source switching, mixed lead/member
+launch and model sync without funding changes. Provider separation separately
+proves persisted classification and consistent view-only totals. A reference
+image or source inspection is not user-testing or runtime qualification.
 
 ### Q12. Universal SDK adoption on both service boundaries
 
@@ -567,8 +596,9 @@ every DTO, forwarding method, getter or UI element. Keep existing mandatory gate
 | Boundary | Smallest useful evidence | Budget owner |
 | --- | --- | --- |
 | Login and automatic key | Native auth/challenge, wrong-account rejection, lost-response recovery, logout/reconnect and revocation | E1/E2 |
-| Desktop gateway | Three existing surfaces, preserved in-row login draft, explicit bulk edit, mixed connections, logical-team/project-copy binding, model route, lead and portal return | E1 |
-| Status/import | Existing source registration, coalesced/trailing refresh, closed Usage, no duplicate CLI import, complete-empty versus failed/retained data, UTC/late repair and account-aware freshness | E1 and native seam |
+| Desktop gateway | Shared Dashboard/Settings card and once-per-app header, existing GetTok-first picker, preserved draft, same-runtime funding transition, mixed connections, logical-team copy binding, lead/model route and portal return | E1 |
+| Status/import | Named-window ring and additional-limit blocking; source registration, coalesced refresh, closed Usage, no duplicate CLI import, empty/error, UTC/late repair and freshness | E1/E2 and native seam |
+| Usage separation | Captured/persisted GetTok origin, old unknown history, mixed sources, consistent run/event projections and unchanged budget/allowance scope | Revised E1 |
 | Owner SDK clients | Actual installed TS client to Go and Go client to TS, exact values/errors, owned role scope, generation/compatibility where applicable and runtime closure | Existing E1/E2/E3 owner checks |
 | Initial collection | Exact sandbox amount/currency/price, confirmed completion, durable order/grant and replay | E3 |
 | SDK-to-Go custody | Authenticated supported evidence, native receipt plus effect/held obligation, lost ACK and host restart | E3-A, not a duplicate provider test suite |
@@ -691,7 +721,7 @@ judgments about the plan, not percentages of implemented behavior or guarantees:
 | Dimension | Score /10 | Basis and remaining boundary |
 | --- | ---: | --- |
 | Detail of the bounded plan | 9 | Named owners/files, phases, identities, user flows, failure cases, evidence, external setup and migration; exact route/schema names are deliberately finalized in their implementation owners |
-| Readiness to start autonomous source/local integration work | 8 | An agent can proceed through independent lanes using existing code and fixtures; the hidden selector/copy binding and SDK public-evidence gaps are explicit first checks |
+| Readiness to start autonomous source/local integration work | 8 | Both product repos, existing picker/binding, Usage persistence and GetTok host candidate are named; first runtime/model and SDK evidence remain explicit N0 checks |
 | Confidence that the architecture fits the requested first product | 8 | Native GetTok owns accounting, SDK owns provider operations and existing Desktop owns execution/Usage; chosen DeepInfra model/protocol combinations still need real qualification |
 | Ability to finish paid production integration without any external input or owner choice | 6 | Actual account/secret/catalog/domain settings, published financial terms and exposure bounds remain necessary; they can follow code delivery but cannot be invented |
 | Confidence in additional LOC/effort ranges | 4 | Host/consumer and paid-period work are not yet joined; current E1 UI/copy and model-route gaps need bounded implementation checks |
@@ -719,6 +749,9 @@ the number of passes.
 Passes 1–14 describe the initial proposal. The follow-up passes record the
 owner's clarified UX/customer policy and the newly inspected SDK reuse path;
 they do not retroactively turn earlier conditional decisions into acceptance.
+Pass 21 records the former UI proposal historically. The later owner-selected
+Dashboard/header/existing-picker layout supersedes its separate Connection
+field and bulk-action recommendation; current instructions are Q11-A.
 
 | Pass | Reviewer and scope | Finding and disposition | Status |
 | --- | --- | --- | --- |
@@ -745,6 +778,9 @@ they do not retroactively turn earlier conditional decisions into acceptance.
 | 21 | Independent Desktop UX source reviewer plus root, 2026-12-06 | Mapped Settings/recipient/Usage placement, preserved in-row sign-in draft, explicit bulk edits, lead/edit paths and model-sync separation; inspected active runtime composition separately from main | Cross-review passed; no visual or runtime qualification claimed |
 | 22 | Independent Usage source reviewer plus root, 2026-12-06 | Reused bindMember registration, existing refresh/tick and atomic bucket replacement; added trailing refresh, partial freshness, old-key reads and retention-aware repair | Cross-review passed; clarified repair within available coverage, never recovery of deleted source data |
 | 23 | Independent Foundation/SDK reviewer plus root, 2026-12-06 | Applied Service to both API owners, retained embedded Payments roles, reconciled the delivered central standard and open adoption PR, checked subset arithmetic and conditional REST example | Cross-review passed; no new shared runtime or hidden tooling upgrade |
+| 24 | Independent Desktop UX source reviewer plus root, 2026-12-06 | Replaced former Connection/bulk proposal with owner-selected Dashboard/Settings card, once-per-app header ring and GetTok-first existing picker; qualified the written same-runtime transition, named-window math and required lead boundary; clarified a leftover subscription-choice label | Cross-review passed after wording correction; reference image is design input, not implemented or visually tested UI |
+| 25 | Independent Usage source reviewer plus root, 2026-12-06 | Checked retained managed source classification, JSON/DTO/transport coverage, filtering runs and synthetic gateway events before projection, legacy unknown history, unchanged bucket identity/budget scope and ring independence | Cross-review passed; added focused D28–D33 acceptance cases and a bounded E1 increment, with no executed runtime claim |
+| 26 | Independent SDK/handoff reviewer plus root, 2026-12-06 | Verified both implementation repositories, proposed GetTok-owned host/deployment admission, exact fork inventory, first lead/teammate runtime manifest, conditional SDK owner changes and all revised estimate arithmetic | Cross-review passed; plan is ready to start source/local work, not qualified paid deployment |
 
 The independent reviewers implemented none of these options, executed no provider
 mutation and submitted no GitHub approval. Documentation checks do not change
