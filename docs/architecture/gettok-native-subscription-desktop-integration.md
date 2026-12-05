@@ -96,16 +96,50 @@ ownership is not automatic admission of organization sharing in this launch.
 4. Return the result to Desktop's main process and durably save the credential.
 5. Read permitted subscription and model choices. If several eligible plans
    exist, ask for an explicit selection; do not choose the most recent payment.
-6. Prepare distinct application-owned keys for the selected recipients and bind
-   them through the existing gateway feature. Show progress until this completes.
+6. Automatically prepare the selected recipients through the existing gateway
+   feature. This internal work creates/binds their distinct owned credentials;
+   the customer sees only connection progress, never a key setup wizard.
 7. Display the subscription state, allowance unit, applicable periods and
    observation time. Provide **Manage subscription** to open GetTok's portal.
 8. Launch only the recipients whose credentials and runtime mappings are ready.
    The server makes the actual authorization and billing decision per request.
 
-The user need not see an API-key field in this path. Internal API keys still
-exist and have a lifecycle; removing the manual field does not remove custody,
-authorization, ownership, renewal or revocation work.
+The native GetTok flow must contain no API-key field, secret reveal/copy step,
+endpoint URL setup or manual key-to-agent assignment. If one eligible
+subscription exists, select it automatically; ask for a subscription choice
+only when multiple eligible choices actually require one. Internal API keys
+still have custody, ownership, renewal and revocation responsibilities. They
+are implementation details, not customer configuration.
+
+The customer sees a GetTok account card with plan, remaining allowance and its
+unit, paid period, renewal/cancellation state and **Manage subscription**. This
+is the intended native experience. It does not require turning third-party CLI
+authentication into a vendor-issued Codex or Claude subscription credential.
+
+### Desktop and the existing portal
+
+Both views use the same GetTok payer and subscription; there is no independent
+Agent Teams subscription to synchronize with a second customer account.
+
+| Surface | Existing or proposed behavior | Customer purpose |
+| --- | --- | --- |
+| Desktop account card | Proposed native view over authorized GetTok status | Daily use, remaining allowance, current period and whether work can start |
+| GetTok `/subscriptions` | Existing active/pending plans, starts/ends and used/limit windows; add Paddle renewal/cancellation fields | Detailed subscription information and management |
+| GetTok `/purchase` | Existing plan catalog and purchase flow; add the qualified Paddle option | First purchase or an explicitly supported replacement |
+| GetTok `/orders` and authorized provider management | Existing order history; Paddle receipt/payment-method/cancel actions require integration | Billing administration, not mandatory navigation to check quota |
+
+The inspected native **Renew now** action starts another purchase; it is not
+already automatic monthly collection. Current receipt/invoice actions cannot be
+assumed to support Paddle because another provider supports them. Reuse the
+screens and add only the selected recurring fields and supported actions. A
+provider customer-management link requires authority over that customer account,
+not just visibility of one subscription. If that authority is unavailable, offer
+only the narrower qualified management action.
+
+Source: the existing
+[subscription screen](https://github.com/get-tok/get-tok/blob/3cf5b613627c5e5ee793dd2871d2bd559d656252/frontend/src/views/user/SubscriptionsView.vue),
+[subscription DTO](https://github.com/get-tok/get-tok/blob/3cf5b613627c5e5ee793dd2871d2bd559d656252/frontend/src/api/subscriptions.types.ts)
+and [order screen](https://github.com/get-tok/get-tok/blob/3cf5b613627c5e5ee793dd2871d2bd559d656252/frontend/src/views/user/UserOrdersView.vue).
 
 ### State presentation
 
@@ -115,12 +149,13 @@ authorization, ownership, renewal or revocation work.
 | Waiting for browser | One active authorization attempt | Finish or cancel that attempt |
 | Saving connection | Approved result is being stored | Wait; no inference launch yet |
 | Connected, no eligible subscription | Account is known; funding is unavailable | Open portal or select an eligible subscription |
-| Preparing recipients | Some required app-owned keys are not ready | Retry/reconcile the identified operation |
-| Ready | Selected recipients have usable credentials and current status | Launch within the admitted runtime profile |
+| Preparing connection | Connecting the account for the selected agents | Wait; offer a plain retry action if setup cannot finish |
+| Ready | The account and selected agents are ready | Start work using the displayed subscription |
+| Payment fulfillment pending | Payment/renewal is still being confirmed or applied | Show the observed state and refresh automatically; do not ask for a key or another purchase |
 | Allowance exhausted | Native selected subscription has no admitted allowance | Wait for the reported period or manage subscription |
 | Subscription inactive | Expired, suspended, revoked or otherwise unavailable | Show the exact server state; no wallet substitution |
 | Status unavailable | Network/query failure or incompatible response | Show last observation as stale and offer refresh |
-| Sign-in expired or revoked | Client credential is no longer authorized | Reauthenticate; do not change payer automatically |
+| Sign-in expired or revoked | Sign in again to reconnect the account | Reauthenticate; do not change payer automatically |
 | Disconnect pending | Local use stopped; remote revocation is unconfirmed | Reconcile or complete disconnect in the portal |
 
 Do not collapse successful login, completed key setup, positive displayed
@@ -365,6 +400,13 @@ successor, accelerate a queued grant or delete recoverable connection metadata
 to make the UI look connected. Qualify late payment, cancellation, old-key use,
 offline Desktop renewal and a concurrent stale key update together with the
 payments owner. Credential rotation is a separate operation when actually needed.
+
+After the confirmed cycle is committed and its interval is effective, Desktop
+refreshes account status through the existing bounded refresh lifecycle. It must
+not require sign-out/sign-in, manual key replacement or a browser visit to expose
+the new allowance. When fulfillment is delayed, preserve a truthful pending
+state and recover on the next successful status refresh. This plan introduces
+no separate push service and promises no instantaneous cross-system update.
 
 ## Logout, revocation and running work
 
@@ -611,7 +653,7 @@ counterexamples must not be removed to meet a line target.
 E2 is principally Go, with bounded consent-UI integration included under the
 owning language assumptions; it is not an all-TypeScript server estimate. Paddle,
 calendar periods, renewal-key handoff and overrun treatment have their separate
-E3/E4 or conditional policy rows; do not count them again as Desktop work.
+E3/E4 and selected Q4-A rows; do not count them again as Desktop work.
 
 The owning table records complexity, expected reliability, fitness confidence
 and estimate confidence per row. Its days assume existing prerequisites and

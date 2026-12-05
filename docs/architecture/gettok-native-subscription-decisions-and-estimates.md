@@ -23,15 +23,16 @@ A merged plan does not qualify the described behavior or authorize real charges.
 | Decision | Status in this assignment | Consequence |
 | --- | --- | --- |
 | Native GetTok subscriptions fund Agent Teams Desktop usage | Owner-selected scope | GetTok remains the only owner of native subscription and settlement |
-| Native GetTok account login and automatic usable-key setup in Desktop | Owner-selected outcome | Use browser login; the application grant and callback shape remain Q1 |
+| Native GetTok login with entirely invisible runtime keys | Owner-selected outcome, clarified 2026-12-05 | No key field/copying/URL setup or per-agent credential assignment; protocol remains Q1 |
 | Existing GetTok portal handles purchase and subscription management | Owner-selected scope | Adapt the existing portal where the selected Paddle lifecycle needs it |
-| Direct native Paddle monthly recurring collection | Owner-selected outcome | Qualify payment operations and paid-period application; no Flexprice relay |
+| Paddle monthly recurring collection for native GetTok | Owner-selected outcome | Qualify payment operations and paid-period application; no Flexprice relay; implementation route is Q10 |
 | Existing Desktop gateway-provider integration is reused | Owner-selected reuse direction | Extend its supported paths; do not build another provider runtime |
 | Partners and broader Commerce expansion | Future work | Preserve useful references; implement no partner framework in this slice |
-| No separate billing backend or frontend rewrite | Current scope boundary | Compose the existing GetTok backend and Desktop frontend |
-| Subscription-only usage creates no automatic customer wallet debt | Recommendation awaiting an owner policy decision | Q4 adds a contingent increment; current native behavior differs |
+| No separate Agent Teams commercial backend, ledger or frontend rewrite | Current scope boundary | Compose existing GetTok/Desktop; proposed SDK reuse explicitly adds a small private payment runtime, assessed in Q10 |
+| Subscription-only usage creates no automatic extra customer charge | Owner-selected Q4-A on 2026-12-05 | No uncovered-excess card charge or wallet debit, including a positive wallet; include the Q4-A increment |
+| Reuse the implemented Payments SDK through a private TypeScript host | Engineering recommendation Q10-A, not owner acceptance of deployment | Compare counted host/Go consumer work with the alternative native Go implementation |
 | First plan, currency, tax representation and product limits | Open profile values | Q7 records a bounded default, not approved merchant configuration |
-| Refund, failed-payment, exposure and rollout rules | Open policy/profile values | Q4–Q8 must be concrete before their dependent paid profile is enabled |
+| Refund, failed-payment, exposure and rollout rules | Remaining policy/profile values are open | Q4 customer protection is selected; its numerical exposure bound and Q5–Q8 inputs still need qualification |
 
 The scope covers inference that actually travels through GetTok with the selected
 credential. A request sent directly to another provider does not consume GetTok
@@ -42,6 +43,13 @@ The plan materializes no Platform package, common membership store, Management
 frontend, shared wallet or generic entitlement service. Common Identity and
 Management capabilities remain with their owners. An architecture direction is
 not an implemented SDK that can be counted as free integration work.
+
+This last limitation concerns unimplemented shared administration, not our
+Payments SDK. The follow-up verified that SDK's real implementation at
+[`83d8a68fb6b65d4f745368021a374b38e9c311e0`](https://github.com/agent-teams-ai/payments-sdk/blob/83d8a68fb6b65d4f745368021a374b38e9c311e0/README.md).
+It supplies provider operations and payment evidence, while host deployment and
+native commercial integration remain work. Q10 corrects the earlier assumption
+that all Paddle machinery should be newly implemented in Go.
 
 ## 2. Source evidence and limits
 
@@ -107,22 +115,31 @@ Decision-level subsets can share handlers, fixtures and scenarios. They explain
 the cost of a choice and are not independent work packages to sum. E1–E4 are the
 non-overlapping accounting rows for the complete core scope.
 
-## 4. Core budget and conditional policy increment
+## 4. Core budget and selected policy increment
 
 | Component and owned result | P LOC | T LOC | Engineer-days | C / N / U / E |
 | --- | ---: | ---: | ---: | --- |
 | E1. Desktop connection, automatic-key UX, status and portal navigation through the existing gateway feature | 800–1,500 | 350–650 | 5–9 | 5 / 8 / 9 / 6 |
 | E2. GetTok native application authorization, managed-key setup, authorized account/status reads and recovery | 800–1,500 | 400–750 | 5–9 | 7 / 9 / 8 / 5 |
-| E3. Direct native Paddle operations, checkout/portal integration, durable event application and reconciliation | 1,100–2,000 | 500–950 | 7–12 | 8 / 9 / 9 / 5 |
+| E3-A. Recommended SDK host, Go client/atomic evidence consumer and existing portal/payment wiring | 1,250–2,300 | 700–1,300 | 9–15 | 6 / 8 / 9 / 4 |
 | E4. Paid monthly cycle, native grant application, exact period attribution, renewal key behavior and late completion | 900–1,800 | 500–900 | 6–11 | 8 / 9 / 9 / 4 |
-| Core arithmetic envelope | **3,600–6,800** | **1,750–3,250** | **23–41** | Overall estimate confidence 5/10 |
-| Conditional Q4-A: prevent customer wallet debt, retain operator-funded excess and enforce its declared exposure policy | 400–900 | 350–800 | 4–8 | 7 / 8 / 9 / 4 |
-| Core plus recommended Q4-A, if selected | **4,000–7,700** | **2,100–4,050** | **27–49** | Conditional envelope; not a fixed quote |
+| Core with recommended SDK reuse | **3,750–7,100** | **1,950–3,600** | **25–44** | Overall estimate confidence 4/10 until the host/consumer slice is qualified |
+| Selected Q4-A: prevent automatic customer overage charges, retain operator-funded excess and enforce its declared exposure policy | 400–900 | 350–800 | 4–8 | 7 / 8 / 9 / 4 |
+| Recommended SDK route plus selected Q4-A | **4,150–8,000** | **2,300–4,400** | **29–52** | Proposed implementation route with accepted customer protection; not a fixed quote |
+
+The original native-Go E3 was **1,100–2,000 P / 500–950 T / 7–12 days**.
+That route's core remains **3,600–6,800 P / 1,750–3,250 T / 23–41 days**, or
+**4,000–7,700 P / 2,100–4,050 T / 27–49 days** with selected Q4-A. Q10-A
+**replaces** E3; it is not added to the original Go provider. Existing SDK source
+and tests are not counted as new code. The additional process, consumer and
+transport qualification mean SDK reuse is not a proven net LOC reduction.
 
 The conversational 3,600–6,800 P range did not establish a strict all-in-flight
 spending cap or no-customer-debt policy. The source review found a real difference
-between those promises and native settlement. The conditional increment exposes
-that additional policy rather than silently absorbing it.
+between those promises and native settlement. The increment is now included
+because the owner explicitly selected Q4-A. It does not purchase strict global
+pre-reservation. Invisible keys and the existing portal explanation were already
+E1/E2 scope and add no new budget row.
 
 E4 already owns paid-period identity, the trustworthy period attached to admitted
 work, late completion, period-aware task release and controlled successor keys.
@@ -137,8 +154,9 @@ evidence; do not hide a wider native rewrite inside 300–700 LOC.
 
 E1 is approximately 800–1,500 production TypeScript LOC. Native portal additions
 may contribute roughly 100–250 TypeScript LOC across E3/E4, inside those mixed
-Go/SQL/Vue budgets. E2 is primarily Go; any small native consent-page adaptation
-stays in its row. Language subsets are never added to the total.
+Go/SQL/Vue budgets. E3-A also contains 350–650 production TypeScript LOC for the
+host, already inside its row. E2 is primarily Go; any small native consent-page
+adaptation stays in its row. Language subsets are never added to the total.
 
 The range assumes that the intended lead can use an existing supported connection
 mechanism. The teammate implementation does not prove that assumption. A missing
@@ -154,7 +172,9 @@ combined authorization, recurring-payment and native-accounting scope.
 
 These choices affect product or trust boundaries. They can be documented while
 independent work is prepared. Their dependent paid behavior must not be enabled
-with an invented answer.
+with an invented answer. Q4-A is now selected; its alternatives remain visible
+for comparison, while numerical exposure values remain open. Q10 records the
+new evidence-based engineering recommendation, not a user-approved deployment.
 
 ### Q1. Browser-native application authorization
 
@@ -235,16 +255,18 @@ keep E4 estimate confidence at 4/10 until a joined native scenario runs.
 
 ### Q4. Customer overage and operator exposure
 
-**Open policy:** permit extra customer wallet debt, absorb bounded excess cost,
-or reserve the maximum cost before every ordinary inference.
+**Owner-selected on 2026-12-05: Q4-A.** No automatic extra card charge or wallet
+debit for uncovered usage in the new subscription-only profile. This includes a
+positive customer wallet. The regular agreed monthly renewal remains enabled;
+a separate deliberate purchase is a separate customer action.
 
-**Conditional recommendation:** Q4-A for the first fixed-price customer promise,
-provided an operator accepts and demonstrates a numerical exposure ceiling.
-The recommendation does not assert that the bound exists in current code.
+The operator must still accept and demonstrate a numerical exposure ceiling and
+the eligible request classes. User acceptance of customer protection does not
+accept unbounded operator loss or establish an existing server-side bound.
 
 | Ranked option | Financial promise | Incremental P / T LOC; production TS subset | Days | C / N / U / E | Falsifying check |
 | --- | --- | --- | ---: | --- | --- |
-| A. No automatic customer wallet debt; bounded operator-funded excess | Reject new work at exhaustion, retain actual usage and coverage outcome, bound accepted exposure | 400–900 / 350–800; 50–150 TS | 4–8 | 7 / 8 / 9 / 4 | Concurrent completions create hidden wallet debt or exceed the demonstrated exposure ceiling |
+| A. Selected: no automatic customer overage charge; bounded operator-funded excess | Reject new work at exhaustion, retain actual usage and coverage outcome, bound accepted exposure | 400–900 / 350–800; 50–150 TS | 4–8 | 7 / 8 / 9 / 4 | Concurrent completions create hidden wallet debt or exceed the demonstrated exposure ceiling |
 | B. Native spillover with explicit customer acceptance | Existing excess can debit the wallet below zero; consent and presentation must state that policy | 100–300 / 150–300; 50–150 TS | 2–3 | 4 / 8 / 4 / 6 | The subscriber incurs excess debt despite subscription-only protection shown in the product |
 | C. Reserve authorized maximum before ordinary inference, then capture/release | Strict qualified spending bound; requires maximum-cost, cancellation and recovery rules | 1,000–2,500 / 800–1,600; 50–200 TS | 8–16 | 8 / 9 / 7 / 4 | Reservations over-allocate or supported execution exceeds its authorized maximum |
 
@@ -295,14 +317,15 @@ reconciliation before automating a commercial refund policy.
 
 | Ranked option | Scope and effect | P / T LOC; production TS subset | Days | C / N / U / E | Falsifying check |
 | --- | --- | --- | ---: | --- | --- |
-| A. Explicit approved refund with durable native reconciliation | Use the selected native refund route, hold ambiguity and retain evidence for consumed usage | 150–350 / 200–400; 30–80 TS, subset of E3/E4 for observation/repair | 2–4 | 6 / 9 / 9 / 5 | A duplicate reversal restores allowance twice or deletes consumed cost |
+| A. Authorized provider-console refund with durable native reconciliation | Operator uses the provider console; SDK observes the reversal and GetTok retains consumed-usage evidence and disposition | 150–350 / 200–400; 30–80 TS, subset of E3/E4 for observation/repair | 2–4 | 6 / 9 / 9 / 5 | A duplicate reversal restores allowance twice or deletes consumed cost |
 | B. Automatic full refund for an unused eligible period | Authoritative eligibility and idempotent refund operation | 250–550 / 300–600; 50–120 TS, additional scope | 3–6 | 7 / 9 / 6 / 4 | Usage/refund racing spends and refunds the same allowance |
 | C. Automatic partial/prorated refunds | More amount, tax, rounding and partial-access rules | 600–1,200 / 600–1,100; 100–250 TS, additional scope | 6–10 | 8 / 8 / 4 / 3 | Rounding or delayed usage produces an unsupported refund or access adjustment |
 
-A's subset covers event application and repair; it does not prove that arbitrary
-refund initiation exists. If the selected native route lacks its required
-operation, re-estimate E3 before advertising it. Disputes retain a visible
-disposition even when resolution remains manual.
+A's subset covers event application and repair. The inspected Payments SDK
+explicitly excludes refund initiation; B/C need that bounded command extension
+as well as their commercial policy and must be re-estimated before selection.
+Do not create a direct Go refund fallback beside the SDK mutation owner. Disputes
+retain a visible disposition even when resolution remains manual.
 
 Record who may initiate a refund, permissible amounts, access effects, unsettled
 usage handling and escalation ownership. The plan invents no commercial terms
@@ -374,6 +397,61 @@ revocation is confirmed separately from local cleanup; unavailable confirmation
 leaves visible pending state and a fresh-auth recovery route. Never preserve
 usable account-wide authority merely to make a disconnect appear successful.
 
+### Q10. Use our Payments SDK or implement a native Go provider
+
+**New source finding:** our Payments SDK is implemented TypeScript/Node code
+with Paddle operations, durable inbox/reconciliation and versioned consumer
+delivery. A maintained host example is not an already operated service, and Go
+cannot import it as a Go package. Its money/paid-line evidence fits the core
+consumer boundary, subject to the declared supported-profile gaps.
+
+**Engineering recommendation: Q10-A.** Reuse the SDK in a small private host
+alongside existing deployment infrastructure, with GetTok remaining the only
+native subscription, quota and settlement owner. This explicitly revises the
+earlier blanket no-payment-runtime constraint; it does not add an Agent Teams
+commercial backend or second ledger. It is a recommendation in this plan, not
+an assertion that the owner already approved a new deployment.
+
+| Ranked option | Scope and effect | Replacement E3 P / T LOC; production TS subset | Days | C / N / U / E | Falsifying check |
+| --- | --- | --- | ---: | --- | --- |
+| A. Existing SDK in a small private Node host with GetTok | Reuse provider machinery; add authenticated commands, consumer receipts and host lifecycle in the existing deployment | 1,250–2,300 / 700–1,300; 450–850 TS | 9–15 | 6 / 8 / 9 / 4 | Lost consumer ACK duplicates a grant, or deployment cannot operate the admitted Node host |
+| B. Native Go Paddle integration without runtime SDK | Keep one backend runtime; reimplement and maintain provider operations/custody/recovery under native owners | Original 1,100–2,000 / 500–950; 100–200 TS | 7–12 | 8 / 8 / 6 / 5 | A provider ambiguity is retried or dropped because the recreated state machine is incomplete |
+| C. SDK host with an independent deployment/release lifecycle | Same payment logic, independently operated boundary; useful for a real second consumer or separate operations owner | Same functional 1,250–2,300 / 700–1,300; 450–850 TS, assuming a ready deployment path | 11–19 | 7 / 8 / 7 / 3 | Split releases or outages violate the versioned delivery contract or nobody owns recovery |
+
+These are alternatives, not additive work packages. C does not include building
+a new hosting platform or public API product; unknown infrastructure work must
+be estimated separately before selecting it. A may share a machine/cluster with
+GetTok but still has a real process, authentication, protocol and lifecycle.
+Neither co-deployment nor a shared PostgreSQL makes consumer application atomic
+with SDK payment state.
+
+The proposed E3-A accounting is deliberately explicit:
+
+| Work inside E3-A | P LOC | T LOC | Days |
+| --- | ---: | ---: | ---: |
+| Host composition, needed private operations, webhook ingress, configuration and lifecycle | 350–650 | 250–400 | 3–5 |
+| Go client and atomic native consumer: identities, receipt, idempotent result and ACK recovery | 650–1,200 | 300–600 | 4–7 |
+| Existing portal and native payment wiring | 250–450 | 150–300 | 2–3 |
+| E3-A total | **1,250–2,300** | **700–1,300** | **9–15** |
+
+E3 provides one recoverable payment-to-native-application boundary. E4 still owns
+the exact paid-cycle semantics, original-period completion, day-31 release and
+server-owned successor keys. Selected Q4-A still owns the no-customer-overage
+rule. Existing SDK code/tests are reused and excluded from additional LOC.
+
+The inspected public SDK has no refund-initiation command or full separate
+tax/discount breakdown. Q6-A keeps initiation in an authorized provider console;
+Q7 must qualify a supported exact amount/tax profile. A required evidence
+extension or automatic refund command is a named re-estimation trigger, not
+free host glue. Do not inspect SDK private tables or weaken payment validation
+to keep the estimate unchanged. Pin a verified package build and qualify the
+actual host/Go pair against real Paddle sandbox behavior.
+
+SDK reuse is recommended for reuse of its implemented payment semantics and
+future fixes, not a promise that an extra process always saves handwritten LOC.
+Scores measure an engineering judgment for the specified alternatives; none
+claims today's production behavior is qualified.
+
 ## 6. Focused verification budget
 
 The slice needs representative integration/E2E evidence, not new unit tests for
@@ -385,9 +463,10 @@ every DTO, forwarding method, getter or UI element. Keep existing mandatory gate
 | Desktop gateway | Existing credential/model route, supported real teammate and lead paths, cancellation and portal return | E1 |
 | Status/import | Response variants, empty versus failed statistics, UTC/finality, stale state and unlimited allowance | E1 and native seam |
 | Initial collection | Exact sandbox amount/currency/price, confirmed completion, durable order/grant and replay | E3 |
+| SDK-to-Go custody | Authenticated supported evidence, native receipt plus effect/held obligation, lost ACK and host restart | E3-A, not a duplicate provider test suite |
 | Monthly renewal | February/day-31, cycle deduplication, failed renewal, key succession and no early activation | E4 |
 | Late work and reversal | Completion/release against original period; cancel/refund/dispute replay and repair | E3/E4 |
-| Recommended no-debt policy | Concurrent completions, recorded excess, unchanged customer wallet and demonstrated exposure bound | Q4-A if selected |
+| Selected no-extra-charge policy | Concurrent completions, recorded excess, unchanged customer wallet/card and demonstrated exposure bound | Q4-A |
 | Unknown outcome/restart | Durable scenarios proving no duplicate external operation or native benefit | Owning E2/E3/E4 test, not copied at every layer |
 
 Small unit tests are useful for a pure boundary such as response normalization,
@@ -484,11 +563,12 @@ billing engine is not a solution to reviewing actual integration seams.
 | --- | --- | --- |
 | Q1/Q2 auth and key lifecycle | Supported challenges/callbacks, trusted process, key scope and recovery | Source inventory and isolated client/response design |
 | Q3 paid period | Native representation, verified period source, successor and late-work rules | Provider fixtures and exact amount parsing |
-| Q4 overage | Customer promise, operator budget and request bounds | Login, portal navigation and non-spending status |
+| Q4 overage | Customer promise selected; still record operator budget and request bounds | Login, portal navigation and non-spending status |
 | Q5/Q6 collection/reversal | Failed-payment access, cancellation/refund/dispute disposition and owner | Durable observation and non-effectful reducer checks |
 | Q7 catalog | Exact test plan/product/price/currency/tax and exclusions | Adapter design without live configuration |
 | Q8 rollout | Authorized environment, credential references, cohort and stop values | Code review and disposable local qualification |
 | Q9 running-work disconnect | Effect on new requests, owned runtime cancellation, revocation confirmation and original-period finalization | Login/status work and existing cancellation-source review |
+| Q10 payment implementation | SDK host versus Go, exact package/public evidence, deployment/lifecycle and estimate ownership | Native quota/period and Desktop work independent of provider transport |
 
 Record acceptance at the owner decision or implementation PR; a high score is
 not acceptance. Do not freeze a public contract or claim a paid profile complete
@@ -501,6 +581,10 @@ This records actual plan-review passes, not runtime E2E rounds. Authoring review
 and independent cross-review are named separately. The root reviewer owns the
 combined record; final gate results are reported on the PR, not inferred from
 the number of passes.
+
+Passes 1–14 describe the initial proposal. The follow-up passes record the
+owner's clarified UX/customer policy and the newly inspected SDK reuse path;
+they do not retroactively turn earlier conditional decisions into acceptance.
 
 | Pass | Reviewer and scope | Finding and disposition | Status |
 | --- | --- | --- | --- |
@@ -518,6 +602,9 @@ the number of passes.
 | 12 | Independent Desktop reviewer: validation/operations cross-review | Added credential-revocation restore, revoked-key historical read and offline-renewal/stale-update cases; corrected pinned upstream URL and merge procedure | Findings corrected by root |
 | 13 | Independent financial reviewer: completed payment document | Made external-transaction uniqueness survive connection aliases, bound checkout/tax evidence before collection, declared clock authority and prohibited uncovered-excess wallet debit even from a positive balance | Clarifications incorporated by root |
 | 14 | Independent Desktop reviewer: completed payments cross-contract recheck | Confirmed original-period work, offline successor handoff, expired-plan status, revoked-key history and fixes from pass 12 agree across the completed documents | Reviewed; no further material contradiction in that boundary |
+| 15 | Source reviewers plus root: follow-up UX, portal and SDK inventory | Made keys invisible, recorded selected Q4-A, verified existing subscription UI and real TypeScript SDK; replaced the default Go rewrite with an explicitly proposed private host and counted consumer boundary | Source findings incorporated; no runtime qualification |
+| 16 | Independent estimate reviewer and SDK contract reviewer, plus root | Replaced E3 rather than adding SDK work; checked exact line-period/money, flags, commit-before-ACK, single Paddle writer, manual refund initiation and public tax-evidence limitation | Estimates and contract boundaries reviewed; implementation remains untested |
+| 17 | Independent scope reviewer plus root: joined restore and user promises | Found producer ACK surviving an older GetTok restore; added both restore directions, separate watermarks, qualified public recovery and preserved receipt/cycle identities | Material recovery clarification corrected; no executed restore claim |
 
 The independent reviewer implemented none of these options, executed no provider
 mutation and submitted no GitHub approval. Documentation checks do not change

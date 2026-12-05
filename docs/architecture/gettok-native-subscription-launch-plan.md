@@ -23,6 +23,13 @@ customer, enables no production setting and qualifies no new payment or
 authorization profile. Recommendations remain proposed wherever the owner has
 not selected the commercial policy.
 
+In the 2026-12-05 follow-up, the owner selected **no automatic customer charge
+for uncovered usage** (Q4-A) and clarified that keys must be entirely invisible
+in the native connection flow. Other unaccepted commercial choices remain
+proposals. Source inspection also found the implemented Payments SDK; its reuse
+through a small private TypeScript host is now the engineering recommendation,
+with the additional runtime boundary explicitly assessed in Q10.
+
 ## 1. Outcome and reading order
 
 The customer selects GetTok in the existing Agent Teams Desktop, signs in through
@@ -41,7 +48,7 @@ their existing acceptance boundaries.
 | Document | Owns |
 | --- | --- |
 | This launch plan | First-release scope, ownership, dependency order, deliverables and completion criteria |
-| [Payments and quota](gettok-native-subscription-payments.md) | Native Paddle integration, paid-period identity, grants, quota policy, financial recovery and source-file inventory |
+| [Payments and quota](gettok-native-subscription-payments.md) | Payments SDK reuse, GetTok evidence integration, paid-period identity, grants, quota policy, financial recovery and source-file inventory |
 | [Desktop integration](gettok-native-subscription-desktop-integration.md) | Native application authorization, automatic agent credentials, runtime connection and customer presentation |
 | [Validation and operations](gettok-native-subscription-validation-and-operations.md) | Focused acceptance scenarios, sandbox evidence, pilot, upstream maintenance, restore and future migration |
 | [Decisions and estimates](gettok-native-subscription-decisions-and-estimates.md) | Ranked alternatives, unresolved commercial choices, non-overlapping LOC estimates and review evidence |
@@ -61,7 +68,7 @@ external dispatch is not required to buy or consume a native GetTok subscription
 | Integrate Agent Teams immediately | Existing Desktop is the first consumer | Real packaged Desktop using the candidate GetTok server |
 | Reuse GetTok subscriptions | Native GetTok payer, plan, subscription and accounting | Existing and newly paid subscriptions retain correct funding |
 | Convenient login | Browser login plus explicit, narrowly scoped Desktop authorization | Fresh login, existing SSO, cancellation, refresh and revocation |
-| No manual key handling | Application creates and manages separate owned runtime keys | Lost response, restart and account switch do not orphan spend authority |
+| Keys are invisible to the customer | Application creates and manages owned runtime credentials; no key field, secret copying, URL setup or per-agent key assignment | Login reaches usable lead/teammate execution; lost response, restart and account switch do not orphan spend authority |
 | Native GetTok presentation | Provider selection, account, plan, remaining quota, expiry/renewal and portal link | Empty, stale, unavailable, exhausted and expired states are distinct |
 | Shared use in the owner's projects | Different authorized agent keys can consume one GetTok subscription | Two teams/projects share the same allowance without issuing extra grants |
 | Monthly allowance | One allowance for the actual paid subscription period | 28/29/30/31-day periods, late completions and renewal boundaries |
@@ -76,8 +83,8 @@ administrator authority over another person's account or organization.
 
 ### 2.2. Recommended first commercial profile
 
-The following is a proposed default for owner review, not an already accepted
-pricing or risk policy:
+Q4-A's customer protection is owner-selected. The remaining pricing, renewal,
+refund and operator-exposure values below are proposed defaults for owner review:
 
 - One first qualified monthly plan in one declared checkout currency/tax profile;
   the existing catalog can later host a small family of the same kind. Automatic
@@ -86,7 +93,8 @@ pricing or risk policy:
 - A fixed recurring price with one allowance per confirmed paid period.
 - Unused allowance expires at that period's end; rollover and pooling unused
   allowance across periods are excluded from this recommended first profile.
-- No automatic customer wallet debt for this new subscription-only profile.
+- **Selected:** no automatic extra card charge or customer wallet debit for
+  uncovered usage under this new subscription-only profile.
   Uncovered in-flight excess is not automatically taken from a positive wallet
   either; customer coverage and operator-covered cost remain explicit.
 - New requests stop when the selected allowance is unavailable or exhausted.
@@ -98,7 +106,7 @@ pricing or risk policy:
 - Purchase and management remain in the GetTok portal; Desktop links there.
 
 Current native GetTok can charge ordinary in-flight excess to the wallet. The
-recommended no-extra-debt policy is an explicit implementation delta, not a
+selected no-extra-debt policy is an explicit implementation delta, not a
 property inferred from `billing_mode=subscription`. It does not by itself prove
 a strict upper bound on aggregate upstream cost. The decisions document
 separates this policy from optional reserve-before-inference work.
@@ -111,7 +119,7 @@ separates this policy from optional reserve-before-inference work.
 | First partner integration | The owner explicitly deferred partners | A named partner, service and commercial arrangement exist |
 | Cross-product project budget and delegated billing administration | Native payer/subscription and agent keys cover the selected use | Independent consumers need one atomic project cap or delegated account management |
 | New billing frontend or Agent Teams backend | GetTok hosts auth, purchases, subscriptions and accounting | A concrete capability cannot fit the current owner boundary |
-| Flexprice financial patches and qualified image | Direct native Paddle is the proposed launch route | A measured rating/invoice/provider need justifies qualification |
+| Flexprice financial patches and qualified image | SDK-backed Paddle collection with native GetTok accounting is the proposed route | A measured rating/invoice/provider need justifies qualification |
 | Public multi-language SDK and generic provider framework | Desktop needs a small typed client and existing gateway contract | An independently versioned consumer needs a maintained shared public contract |
 | Arbitrary proration, bundles, mixed currency pools and marketplace payouts | None is needed for the selected monthly plan | The exact policy and financial owner are accepted and estimated |
 | Strict inference pre-reservation for every protocol | Native ordinary inference does not promise this guarantee | Operator exposure cannot be bounded for the selected launch profile |
@@ -134,6 +142,7 @@ reconcile active related PRs without writing to another agent's branch.
 | Agent Teams Desktop | `ece8522d7768e25fcc68de63dbb96ccba68c28f6` | Gateway feature exists; inspected mappings support Claude Code, Codex and OpenCode; per-teammate key ownership and daily usage import |
 | Platform | `7fcc756aa123cfce86a1396cf69c8027aa8531f8` | ADR-0011 accepted; shared billing phase plans published in PR #76 |
 | Controlled Flexprice fork | `01f6124a24987c08b0fbff154a07a229f6258be4` | Source/build preparation; financial behavior unqualified for this launch |
+| Payments SDK | `83d8a68fb6b65d4f745368021a374b38e9c311e0` | Implemented TypeScript/Node Paddle adapter, durable custody/reconciliation and consumer delivery; no operated HTTP host verified |
 
 Primary evidence:
 
@@ -143,6 +152,8 @@ Primary evidence:
 - [Existing Desktop gateway feature](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/features/gateway-provider/README.md).
 - [Existing GetTok browser identity](https://github.com/get-tok/get-tok/blob/3cf5b613627c5e5ee793dd2871d2bd559d656252/backend/internal/identity/httpapi/central_auth.go).
 - [Shared Billing module boundary](https://github.com/get-tok/get-tok/blob/3cf5b613627c5e5ee793dd2871d2bd559d656252/backend/shared-billing/README.md).
+- [Payments SDK supported profile and package boundary](https://github.com/agent-teams-ai/payments-sdk/blob/83d8a68fb6b65d4f745368021a374b38e9c311e0/README.md).
+- [Existing GetTok subscription screen](https://github.com/get-tok/get-tok/blob/3cf5b613627c5e5ee793dd2871d2bd559d656252/frontend/src/views/user/SubscriptionsView.vue).
 
 ### 3.1. Reuse gaps to close
 
@@ -153,7 +164,7 @@ Primary evidence:
 3. Fixed-duration grants and 30-day quota windows are not calendar renewals.
    Paid period, allowance reset and finalization must agree.
 4. Ordinary inference can put in-flight excess onto a negative wallet. The
-   recommended no-extra-debt policy needs its own financial treatment if selected.
+   selected no-extra-debt policy needs its own financial treatment.
 5. The per-teammate gateway excludes the lead. The launch must explicitly
    qualify a supported lead connection through existing mechanisms.
 6. Missing `model_stats` can mean empty results or failed analytics. Desktop
@@ -161,6 +172,9 @@ Primary evidence:
 7. `/v1/usage` is a display input, not spending authority or an account token.
 8. A Paddle provider interface implementation does not supply the complete
    recurring lifecycle, paid-period grants or adverse-event recovery.
+9. Our Payments SDK already supplies provider operations, custody and recovery,
+   but cannot be imported as a Go library. A qualified host and Go evidence
+   consumer are still required; SDK fixtures do not qualify the deployed path.
 
 ## 4. Ownership and integration shape
 
@@ -174,7 +188,8 @@ future consumer gates on this bounded native profile.
 | --- | --- | --- |
 | Existing Identity and GetTok auth | Human login, local binding, assurance and application authorization | A second user/membership registry in Desktop or Platform |
 | GetTok native billing | Payer, subscription/grant, allowance, usage settlement and account history | A duplicate balance beside a new Commerce ledger |
-| GetTok native payment integration | Durable Paddle operations, verified events, local order/grant reconciliation | A second writer beside Flexprice or Payments SDK for the same external objects |
+| GetTok native payment integration | Purchase terms, authenticated SDK commands, durable consumer receipts and native order/grant reconciliation | Another Paddle mutation writer or a duplicate SDK webhook/operation store |
+| Payments SDK in the proposed private host | Paddle operations, verified event custody, reconciliation and durable evidence delivery | Owner of GetTok quotas, customer balances or application permissions |
 | Paddle | External collection, provider transaction/subscription state and paid-period evidence | Authority for arbitrary Agent Teams features or runtime permissions |
 | Desktop main process | Approved connection, secrets and owned runtime credentials | Owner of commercial balances or price/quota arithmetic |
 | Desktop presentation | Account/plan/status/usage and portal navigation | A privileged client holding merchant secrets |
@@ -187,10 +202,18 @@ Consume existing qualified identity/account authority; do not count future
 Management contracts, SDKs or UI as implemented reuse. Missing shared
 administration is not filled with a temporary Platform copy.
 
-The one designated GetTok adapter handles the selected Paddle merchant and
-environment. Flexprice and Payments SDK must not mutate those same external
-objects. A future provider change requires explicit custody transfer, not
-simultaneous writers or an automatic payment fallback.
+Under the recommended Q10-A route, the Payments SDK host is the sole mutation
+owner for the selected Paddle merchant/environment objects. GetTok consumes its
+evidence and remains the only native allowance/settlement owner. A direct Go
+Paddle implementation is an alternative, never a parallel writer or payment
+fallback. A future provider change requires explicit custody transfer.
+
+This recommendation corrects the earlier blanket exclusion of a payment runtime:
+reusing the TypeScript SDK adds one small private process/container and an
+authenticated versioned boundary. It requires no separate Agent Teams commercial
+backend, new public service, new repository, billing frontend or second ledger.
+It may share the existing deployment infrastructure; its host/build/lifecycle
+work is counted and must be qualified rather than called a ready hosted API.
 
 ## 5. Customer journeys
 
@@ -202,10 +225,24 @@ simultaneous writers or an automatic payment fallback.
    native connection without granting account-wide administration.
 4. Exchange the single-use result using the reviewed native protocol. Store
    secrets only at the Desktop main-process secret boundary.
-5. Select an eligible subscription and create/bind app-owned keys for the
-   intended agents, including the separately admitted lead route.
+5. If there is one eligible subscription, use that choice; if several exist,
+   request a subscription choice. Desktop automatically prepares the intended
+   agents, including the separately admitted lead route. Keys and their binding
+   are internal work, never a setup task presented to the customer.
 6. Show plan, remaining allowance, paid period and management link.
 7. Run a real model request; GetTok alone admits and settles its usage.
+
+The visible card contains account, plan, available allowance, applicable period,
+renewal/cancellation state and **Manage subscription**. It needs no developer
+settings. Internal credentials still authorize the actual runtime requests;
+native presentation does not require replacing the existing gateway protocol.
+
+Desktop and the GetTok portal show the same subscription. Desktop handles daily
+use and status; the portal handles catalog, purchase, orders and payment
+management. Its current subscription screen already shows plans, dates and
+used/limit windows. Paddle next-charge, cancellation and management information
+are additions to that existing UI. Checking the remaining allowance must not
+require opening the browser.
 
 ### 5.2. Missing or exhausted subscription
 
@@ -228,6 +265,15 @@ issue the next twice. Scheduled cancellation preserves valid access until its
 effective end. Failed payment grants no implicitly paid month; grace, trials and
 promotions require separate explicit terms.
 
+Payment collection and GetTok's grant commit are asynchronous, so this plan does
+not promise a zero-delay reset. At or after the new paid interval starts, a
+matched completed payment makes the new allowance available once its native
+application commits. An early advance payment does not reset the old period.
+Desktop refreshes through its existing bounded status lifecycle and shows
+pending fulfillment when needed, without asking the customer to reconnect or
+manage credentials. Missing events are reconciled without issuing another
+charge; the operational lag bound is measured during qualification.
+
 Admitted work retains payer, grant, period and policy across renewal, logout,
 key rotation and account change. Renewal affects future admission and must not
 retarget old work. Account closure and security revocation keep their existing
@@ -242,6 +288,12 @@ entity or permission to spend for another account. This supports the owner's
 model use across projects through GetTok; independent partner service charges
 and cross-product project budgets remain deferred.
 
+For illustration only, suppose the paid period contains 100 usage units. A lead
+and teammate in project A consume 25, and agents in project B consume 15. The
+same subscription then has 60 remaining. No agent, key or project receives its
+own additional 100. These are example units, not a chosen price or token quota;
+different model costs still follow the selected native rating policy.
+
 ## 6. Delivery phases and parallel work
 
 Independent lanes may proceed after their shared contract is agreed. Financial
@@ -255,9 +307,10 @@ owner selects another delivery shape. This assignment publishes the plan only.
    native accounting work. Record the exact pair intended for qualification.
 2. Resolve initial catalog, interval semantics, overage policy, payer eligibility,
    native authorization profile and supported runtime/model envelope.
-3. Inventory native APIs and lifecycle behavior. Assess the official Paddle SDK
-   and existing provider interface; pin an appropriate implementation dependency
-   in its owning repository without adding another payment service.
+3. Inventory native APIs and lifecycle behavior. Qualify the existing Payments
+   SDK against Q10-A, its small host and the Go consumer; pin exact packages,
+   runtime and supported profile. Compare the native Go alternative if that
+   additional runtime cannot meet deployment constraints. Do not implement both.
 4. Define the necessary durable identities, compatibility and failure results.
    Candidate routes/schema names are not public contracts until reviewed.
 5. Freeze acceptance examples and disposable sandbox data with expected outcomes.
@@ -285,19 +338,25 @@ one eligible native subscription, and bounded credential cleanup.
 
 ### Phase N2 — Paddle purchase and payment custody
 
-**Owners:** native payment provider and payment application layer in GetTok.
+**Owners:** the proposed small Payments SDK host and the native GetTok payment
+application/consumer. Q10-A is the engineering recommendation; Q10-B is an
+alternative implementation of E3, not another parallel lane.
 
 1. Add configuration, authoritative price/product binding, checkout and exact
    correlation around durable native orders.
-2. Save intent before an external mutation. An unknown response retains
-   uncertainty instead of blindly retrying a possibly completed effect.
-3. Persist verified webhook intake, deduplicate provider events and acknowledge
-   only after durable custody; reconcile renewals whose local order is missing.
-4. Reuse native fulfillment through a stable idempotency key and resume partial
-   completion after failures; do not infer exact Paddle amount/tax validation
-   from the native float-based confirmation helper.
-5. Add query/reconciliation and supported refund/adverse-event handling. Reject
-   unsupported operations explicitly rather than returning successful no-ops.
+2. Compose the existing SDK operation/inbox/recovery machinery. Native orders
+   retain its stable request and operation references; an unknown response never
+   triggers a direct-Go payment fallback or a new checkout identity.
+3. Qualify raw webhook custody in the SDK host and durable versioned delivery to
+   Go. GetTok acknowledges only after receipt plus native effect/held obligation
+   commits; replay recovers the same result after a lost acknowledgement.
+4. Reuse native fulfillment with database-enforced cycle/transaction identity.
+   Check SDK public evidence against the exact price/tax/period profile and close
+   any required public-contract gap; neither an envelope labelled complete nor
+   the native float-based helper establishes eligibility by itself.
+5. Expose the bounded SDK status/cancel/management actions and retain its adverse
+   observations. First-profile refund initiation is proposed as an authorized
+   provider-console action followed by reconciliation, not a new Go refund API.
 6. Extend the existing portal only for necessary Paddle selection, status and
    payment-management behavior.
 
@@ -318,7 +377,7 @@ lost-response and restart cases. This alone is not recurring qualification.
    allowance or rewriting historical ownership.
 5. Apply renewal, cancel, failed payment and refund/dispute policy from verified
    observations. Reconcile missing/out-of-order events against provider facts.
-6. Enforce the chosen overage policy and retain real cost plus explicit coverage;
+6. Enforce selected Q4-A and retain real cost plus explicit coverage;
    prevent native administrative/self-service operations from altering immutable
    externally paid intervals or accelerating queued paid grants.
 

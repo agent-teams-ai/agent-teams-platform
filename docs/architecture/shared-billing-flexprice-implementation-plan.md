@@ -29,8 +29,9 @@ a payment sandbox, or deployed to production.
 **Native-first launch sequencing (2026-12-05):** the current customer launch
 proposal is the [GetTok Native Subscription Launch Plan](gettok-native-subscription-launch-plan.md).
 It reuses existing GetTok subscriptions and portal, integrates the existing
-Agent Teams Desktop, and proposes a direct native Paddle adapter for monthly
-recurring. This document retains the broader provider/Commerce workstream and
+Agent Teams Desktop, and proposes reusing Payments SDK in a small private host
+for Paddle recurring, with native GetTok consuming its evidence. This document
+retains the broader provider/Commerce workstream and
 its historical shadow evidence. Flexprice qualification and the Phase 3
 commercial cutover are not prerequisites for that first launch. Exactly one
 adapter owns the selected Paddle connection/objects; the two profiles are not

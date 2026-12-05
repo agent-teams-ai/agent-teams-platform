@@ -3,7 +3,7 @@ id: architecture.gettok-native-subscription-payments
 type: architecture
 status: proposed
 owner: architecture/integration
-summary: Native Paddle operations, paid periods, quota policy and recovery for the bounded GetTok subscription launch.
+summary: Payments SDK reuse, native paid periods, quota policy and recovery for the bounded GetTok subscription launch.
 related:
   - ADR-0011
   - architecture.gettok-native-subscription-launch-plan
@@ -24,7 +24,8 @@ calculate renewal dates or decide that a payment succeeded.
 
 The [launch plan](gettok-native-subscription-launch-plan.md) owns scope and
 sequencing. [Decisions and estimates](gettok-native-subscription-decisions-and-estimates.md)
-owns the unaccepted policy choices and non-overlapping budget.
+owns the selected Q4-A protection, remaining policy choices and non-overlapping
+budget, including the Q10 SDK-versus-Go implementation comparison.
 [Validation and operations](gettok-native-subscription-validation-and-operations.md)
 owns the joined acceptance matrix and release evidence. This document defines
 financial behavior to implement; it reports no executed Paddle sandbox or
@@ -32,17 +33,20 @@ qualified billing E2E.
 
 | Owner | Responsibility |
 | --- | --- |
-| GetTok native payment layer | Purchase intent, exact provider correlation, event custody and recoverable fulfillment |
+| GetTok native payment layer | Purchase terms, trusted buyer/order binding, consumer receipts and recoverable native fulfillment |
+| Payments SDK in the proposed private TypeScript host | Paddle commands, raw event custody, provider reconciliation and durable versioned evidence delivery |
 | GetTok native billing | Grant, allowance, original-period usage and customer financial coverage |
 | Paddle | Collection, external subscription/transaction and adjustment evidence |
 | GetTok portal | Customer terms, checkout, renewal/cancel state and supported management actions |
 | Desktop | Authorized status and gateway consumption using the same native payer |
 
-One designated native adapter owns the selected Paddle connection and external
-objects. Flexprice and Payments SDK do not also mutate them. No new payment
-service, second ledger, spendable Flexprice balance or replacement billing
-frontend is introduced. Provider DTOs stay in the outer adapter; native public
-and domain contracts retain their own financial types.
+The recommended Q10-A route uses our implemented Payments SDK as the sole
+application mutation owner for the selected Paddle objects. Native Go consumes
+its evidence and owns GetTok benefits. This adds one small private Node runtime
+and an authenticated transport boundary; it adds no commercial ledger or billing
+frontend. The direct Go provider is an alternative, never a fallback writer for
+the same objects. Provider/SDK DTOs stay in outer adapters; native public and
+domain contracts retain their own financial types.
 
 ## 2. Verified reuse and gaps
 
@@ -53,7 +57,7 @@ do not qualify the proposed new adapter.
 
 | Existing mechanism | Reuse | Required delta or qualification |
 | --- | --- | --- |
-| Native orders and checkout | Product/user ownership, local purchase lifecycle and existing portal | A native Paddle provider and immutable recurring price binding are absent from the inspected factory |
+| Native orders and checkout | Product/user ownership, local purchase lifecycle and existing portal | An SDK client/evidence consumer and immutable recurring price binding are absent from the inspected integration |
 | Payment provider interface | Existing create/query/notification/refund boundaries | It does not supply the complete recurring subscription lifecycle |
 | Native fulfillment | Existing order-to-subscription behavior and idempotency seams | A paid external interval cannot be represented by blindly extending fixed-day validity |
 | Subscription quota windows | Existing daily/weekly/monthly counters and native allowance display | Current monthly windows and validity use 30-day arithmetic, not arbitrary calendar periods |
@@ -84,6 +88,87 @@ Do not treat an existing provider-specific lost-checkout-response workaround
 as a generic guarantee for Paddle. Review the dispatch/cleanup/finalization
 boundary of the actual new adapter.
 
+### 2.1 Implemented Payments SDK and the proposed host
+
+The follow-up source review inspected Payments SDK
+[`83d8a68fb6b65d4f745368021a374b38e9c311e0`](https://github.com/agent-teams-ai/payments-sdk/commit/83d8a68fb6b65d4f745368021a374b38e9c311e0).
+It is implemented TypeScript/ESM code, not just an architecture direction. The
+core, Paddle and PostgreSQL packages supply monthly quantity-one recurring
+checkout, supported cancellation/payment-method operations, signature checking,
+durable inbox, uncertain-operation handling, reconciliation and evidence
+delivery. Its Paddle adapter uses the official Paddle Node SDK. No Go package
+or already operated payment API was verified.
+
+The maintained HTTP example exposes purchase and webhook handlers; the durable
+example composes storage and workers with host-supplied authentication and
+consumers. They are implementation seams, not a stable deployed REST service.
+Build the smallest private host around those packages and their public APIs:
+
+1. Compose one qualified package/runtime version, server-controlled catalog,
+   connection scope, PostgreSQL storage and the existing SDK worker transport.
+   Reuse deployment infrastructure where suitable; a separate machine, repository,
+   broker or public service is not a prerequisite.
+2. Expose only the commands/status/management operations this profile needs.
+   GetTok authenticates the customer and derives the permitted buyer, native
+   order and offer revision; its authenticated server request binds those facts
+   to a stable SDK request key. Do not accept arbitrary buyer/price fields from
+   Desktop or silently resolve a catalog revision to today's changed terms.
+3. Make the SDK host the only application path that calls Paddle or verifies its
+   webhooks. Keep provider inbox, operation state and reconciliation in the SDK;
+   do not reproduce them in Go or let Go query private SDK database tables.
+4. Choose one durable delivery transport to GetTok. The existing SDK consumer
+   callback can call a private authenticated Go endpoint. A polling/ACK wrapper
+   is an alternative, not another simultaneous delivery framework.
+5. In one native SQL transaction, GetTok records the receipt, validated evidence
+   revision and the single grant/effect **or a durable held obligation**, plus
+   any needed native outbox. Only after commit return the matching message ID
+   and body digest, allowing the SDK to acknowledge delivery. A lost response
+   replays the same message and returns the retained native result.
+6. Qualify host startup, worker drain, bounded retries, authentication, backup
+   recovery and version compatibility together with the Go consumer. Even on
+   one PostgreSQL cluster these owners do not share a payment-plus-credit
+   transaction. Keep their schemas, write permissions and migrations separate.
+
+Recovery must also cover restoring GetTok to a point before a consumer commit
+that the SDK has already acknowledged, and restoring the SDK behind GetTok.
+Record both recovery watermarks and use a qualified public replay/history path
+to reconcile missing native receipts/effects. An SDK delivery ACK cannot prove
+that an older restored GetTok still contains its grant. Do not clear receipts,
+invent a new buyer or reuse grant identity to conceal the missing history. If
+the available recovery contract cannot cover the retained interval, hold that
+scope and close the specific public-contract gap before enabling it.
+
+Public evidence already carries canonical scope, transaction/buyer/intent
+identity, immutable offer, exact money as `minorUnits: string`, and a commercial
+line's `startsAt`/`endsAt` period. The monthly consumer must require that period
+and the eligible completed-payment classification; it cannot substitute today's
+subscription interval. An envelope marked complete may still lack a completion
+or contain adverse/conflict flags. Validate its schema, scope, digest, revision
+and commercial facts before applying a benefit. A new evidence revision is not
+permission to grant the same transaction/cycle again.
+
+Two supported-profile limits affect this integration. **Refund initiation is
+not implemented in the SDK**; the first proposed refund path is an authorized
+provider-console operation followed by retained SDK evidence and native repair.
+Cancellation and management links exist, but a broad customer-portal link needs
+authority over the full provider customer account. Subscription visibility alone
+does not establish it. Public completion money also lacks a full separate
+tax/discount breakdown: the selected exact-tax check must fit a qualified
+profile or receive a narrow public evidence extension before launch. Reading
+SDK private storage or dropping required validation is not an alternative.
+
+Package version 0.5.0 is declared but was not published to npm at this inspected
+source. Pin a verified build/archive. Its existing synthetic provider tests and
+recorded PostgreSQL qualification do not prove our host, real Paddle account or
+joined GetTok paid-period behavior. Q10 compares this remaining integration work
+with the native Go alternative; reuse does not make E3 or E4 disappear.
+
+Primary sources: [SDK contract](https://github.com/agent-teams-ai/payments-sdk/blob/83d8a68fb6b65d4f745368021a374b38e9c311e0/README.md),
+[durable host composition](https://github.com/agent-teams-ai/payments-sdk/blob/83d8a68fb6b65d4f745368021a374b38e9c311e0/examples/paddle-postgres.ts),
+[public evidence types](https://github.com/agent-teams-ai/payments-sdk/blob/83d8a68fb6b65d4f745368021a374b38e9c311e0/packages/payments-core/src/features/payment-evidence/domain/model.ts),
+[exact value types](https://github.com/agent-teams-ai/payments-sdk/blob/83d8a68fb6b65d4f745368021a374b38e9c311e0/packages/payments-core/src/features/payment-evidence/domain/value-types.ts)
+and [qualification boundaries](https://github.com/agent-teams-ai/payments-sdk/blob/83d8a68fb6b65d4f745368021a374b38e9c311e0/docs/qualification.md).
+
 ## 3. First supported commercial profile
 
 The recommended first qualification uses one fixed recurring plan, quantity one,
@@ -92,7 +177,8 @@ The native allowance unit and conversion/rating policy are separate from the
 checkout currency. Require an exact declared mapping; no implicit FX pool or
 conversion from paid currency to a guessed number of model tokens.
 
-Recommended initial terms, awaiting the applicable owner decisions:
+Initial terms below distinguish selected customer protection from the remaining
+recommended terms awaiting their applicable owner decisions:
 
 - One allowance for each successfully paid provider-backed monthly interval.
 - No rollover of unused allowance into another period.
@@ -100,8 +186,8 @@ Recommended initial terms, awaiting the applicable owner decisions:
   next-period plan changes in the first profile.
 - Cancellation at the paid period end, with no new unpaid allowance after a
   failed or unknown renewal.
-- No automatic customer wallet debt if the separately estimated Q4-A policy is
-  selected; bounded operator coverage of admitted excess remains explicit.
+- **Selected Q4-A:** no automatic extra card charge or customer wallet debit for
+  uncovered usage; bounded operator coverage of admitted excess remains explicit.
 
 Existing native fixed-duration plans and wallets keep their current behavior
 outside this new profile. This is not a global rewrite of the meaning of
@@ -115,20 +201,23 @@ must not change what an existing payment purchased.
 
 ## 4. Minimum durable model and database boundaries
 
-Reuse native orders, subscriptions, account IDs, configuration and workers.
+Reuse native orders, subscriptions, account IDs, configuration and workers, and
+the SDK's existing operation/inbox/delivery storage under Q10-A.
 The following records are required meanings, not a mandate for one new table per
-row or a universal billing schema. Final storage belongs to the existing GetTok
-owners and native migration conventions.
+row or a universal billing schema. SDK provider facts stay with the SDK owner;
+native purchase terms, consumer receipts, paid-cycle grants and usage stay with
+GetTok and its native migration conventions.
 
 | Durable fact | Minimum identity and contents | Required invariant |
 | --- | --- | --- |
-| Provider connection | Provider, merchant/account scope, environment and secret reference | Sandbox/live and different connections never share correlation namespace |
+| Provider connection | Provider, canonical merchant/account scope, environment and secret reference | Different merchants/environments are isolated; aliases and secret rotation retain the same financial namespace |
 | Purchase intent | Native order/payer, immutable offer/price, amount/currency/tax profile and operation fingerprint | A conflicting repeat cannot change the original purchase |
 | External operation | Stable local operation ID, kind, original request, dispatch state and provider references | Persist before mutation; unknown outcome cannot authorize a fresh mutation |
 | Provider subscription binding | Native payer/offer and external customer/subscription under the connection | Email, a browser field or the latest matching subscription cannot select the payer |
 | Verified event inbox | Connection, provider event ID, verified contents/fingerprint, custody time and processing progress | Durable custody precedes acknowledgement; duplicate identity has one processing history |
 | Paid cycle | Subscription binding, exact start/end, price/quantity evidence and paid transaction references | One admitted grant for the same qualified cycle; conflicting cycle evidence is held |
 | Native grant link | Paid cycle, native order and native grant ID | Grant creation and fulfillment completion are serialized/idempotent across workers |
+| SDK consumer receipt | Producer/scope, schema, message ID, digest, revision and committed native disposition | Acknowledge only after native effect or held obligation commits; repeated delivery cannot issue another benefit |
 | Accepted usage obligation | Original payer, grant, paid-period ID, applicable pricing/funding policy and completion identity | Retry, expiry, renewal or key rotation cannot retarget the accepted operation |
 | Adjustment observation | Provider adjustment identity, original transaction/cycle, amount and declared local disposition | Refund/dispute evidence is retained without deleting incurred cost |
 
@@ -162,6 +251,11 @@ prepared, dispatch-started, confirmed-success, confirmed-rejection, unknown and
 held outcomes. Save the immutable request before dispatch and mark dispatch start
 before the network call. A process crash after that point may leave uncertainty.
 
+Under Q10-A this is a qualification of the existing SDK state machine, not an
+instruction to port it into Go. The native order retains its SDK operation
+reference and truthful pending/unknown outcome; it does not launch a direct
+Paddle request when the SDK host is slow or unavailable.
+
 Timeout, connection reset, lease expiry and local commit failure do not prove
 that an external effect failed. Reconcile the original operation using provider
 reads and correlated events. Retry an external mutation only when the exact
@@ -175,6 +269,9 @@ conflicting and insufficiently evidenced operations as visible held work.
 Reads and local repair can be retried independently from payment mutations.
 
 ### 4.2 Verified webhook custody
+
+Under Q10-A the SDK host owns this custody sequence. Go receives normalized
+versioned evidence and implements the separate consumer commit/ACK contract.
 
 1. Match the configured connection/environment and verify the signature against
    the raw body using the qualified provider mechanism and current key reference.
@@ -200,8 +297,9 @@ Do not publish secrets or unrestricted financial payloads in test evidence.
    rules. Apply the selected coexistence policy if another grant already exists.
 2. Resolve server-owned product/price mapping and save the immutable native
    order/operation. Client price, customer or allowance fields are not authority.
-3. Dispatch the qualified Paddle checkout/transaction creation once through the
-   designated native adapter; persist provider references and the observed result.
+3. Dispatch the qualified Paddle checkout/transaction creation through the
+   designated payment owner (SDK host for Q10-A); persist its operation/provider
+   references and the observed result without a second direct payment path.
 4. Return a trusted checkout destination through the existing portal. Preserve
    uncertainty if creation succeeded but its local response/save was lost.
 5. On browser return, display pending state and read authoritative native status.
@@ -241,6 +339,16 @@ Missing or conflicting required evidence remains pending/held until resolved.
 Paddle owns the scheduled recurring collection for the external subscription.
 GetTok observes and reconciles that lifecycle. A local monthly timer does not
 submit another charge or fabricate a paid grant because a calendar date arrived.
+
+The user-selected expectation is automatic restoration of the new period's
+allowance without manual intervention. Availability begins when qualifying
+payment evidence has been applied in GetTok and the interval has started. It is
+not an atomic transaction across Paddle, the SDK host and GetTok, and there is
+no measured zero-delay SLA in this plan. The SDK retains and reconciles missing
+provider observations; its durable delivery and GetTok's receipts recover a
+failed handoff. UI shows pending fulfillment during that gap and refreshes
+automatically. A second checkout, repeated login or manual key replacement must
+not be the recovery procedure for an already confirmed renewal.
 
 | Observation | Native behavior |
 | --- | --- |
@@ -345,7 +453,7 @@ or route it through the qualified recurring lifecycle. Do not disable existing
 native behavior for other accounts. Legitimate corrections retain an auditable
 adjustment and original evidence rather than rewriting the paid interval.
 
-## 8. In-flight excess and the conditional no-debt policy
+## 8. In-flight excess and the selected no-debt policy
 
 Ordinary native inference performs an admission check and later settles actual
 usage. Several admitted requests can exceed the allowance that was visible at
@@ -353,8 +461,9 @@ admission. Native subscription mode can allocate the covered portion and put the
 remainder onto the wallet, including a negative balance. Existing task reservation
 is not proof of a strict reservation for every inference protocol.
 
-The owner must choose Q4 before advertising a maximum customer bill. Q4-A is the
-recommended additional profile, not an existing native guarantee:
+The owner selected Q4-A in the 2026-12-05 follow-up. It is a required result for
+this new profile, not an existing native guarantee. The numerical operator
+exposure ceiling and qualified request classes still need to be defined:
 
 1. Stop new affected admission when authoritative allowance is unavailable or
    exhausted; preserve existing request-time security and native technical caps.
@@ -366,6 +475,10 @@ recommended additional profile, not an existing native guarantee:
    erase cost, silently charge another grant or report the whole request as free.
 5. Enforce and observe the declared server-side exposure envelope across all
    keys, replicas, queued requests and stale-settlement/admission intervals.
+
+Do not initiate an additional card charge or automatic top-up for this excess.
+The agreed recurring monthly payment remains enabled. An explicit separate
+purchase, if offered, requires its own customer action and supported policy.
 
 If native controls cannot bound that envelope, exclude the unbounded model or
 execution class, add the minimal qualified control and re-estimate it, or
@@ -384,8 +497,11 @@ request, a provider-accepted adjustment and a completed external reversal are
 different observations. Retain their actual states and correlate every adjustment
 to the original transaction and paid cycle before changing native access.
 
-The first recommendation is an explicitly approved refund path with durable
-reconciliation. It does not promise arbitrary automated partial/prorated refunds.
+The first recommendation is an authorized operator refund in the provider
+console, with durable SDK observations and native reconciliation. SDK refund
+initiation is unsupported at the inspected revision; no automatic Go refund
+fallback is included. It does not promise arbitrary automated partial/prorated
+refunds or a new customer refund UI.
 Before enabling the path, define its authorized actor, allowed amount, currency/
 tax handling, treatment of consumed/in-flight usage, future renewal and customer
 notice. If the native interface cannot represent an asynchronous adjustment,
@@ -414,12 +530,13 @@ generated Ent/Wire output separate from handwritten source accounting.
 
 | Existing owner/path | Proposed bounded change | Acceptance responsibility |
 | --- | --- | --- |
-| `backend/internal/payment/provider/factory.go` and provider implementations | Native Paddle adapter with qualified SDK/API, connection and explicit supported operations | Create/query/verify/refund semantics and unknown outcomes |
+| Small TypeScript host in an existing owning repository; SDK public core/Paddle/PostgreSQL packages | Qualified composition, authenticated private commands, webhook ingress, delivery and lifecycle; final location chosen in N0 | Reuse SDK behavior; no new public payment platform or independent commercial store |
+| `backend/internal/payment/provider/factory.go` and provider implementations | SDK-host client for Q10-A, or native Paddle adapter only if Q10-B is selected | Supported operation outcomes; never two Paddle mutation owners |
 | `backend/internal/payment/types.go` | Reuse native ports; add only missing recurring/evidence meanings | No provider SDK types escape the adapter |
 | `backend/internal/payment/checkout.go` | Persist immutable intent and safe dispatch/recovery | Lost response cannot create blind duplicate payable operations |
-| `backend/internal/payment/httpapi/webhook.go` and `routes.go` | Dedicated verified intake and native route registration | Durable event custody before acknowledgement |
+| `backend/internal/payment/httpapi/` and `routes.go` | Authenticated versioned evidence receipt for Q10-A; raw provider intake stays in SDK host | Receipt plus benefit/held obligation before delivery acknowledgement |
 | `backend/internal/payment/fulfillment.go` and `order_lifecycle.go` | Exact confirmation and recoverable staged native finalization | One paid-cycle benefit under duplicates and crashes |
-| `backend/ent/schema/payment_order.go`, `user_subscription.go` and owning native persistence | Only necessary operation/event/period fields and unique identities; reviewed forward migrations | Fresh/upgrade DB, concurrency and retained old records |
+| `backend/ent/schema/payment_order.go`, `user_subscription.go` and owning native persistence | Only necessary SDK references, consumer receipts, cycle/period fields and unique identities; reviewed forward migrations | Fresh/upgrade DB, concurrency and retained old records; no copy of SDK provider storage |
 | `backend/internal/billing/plan_validation.go`, `subscription.go`, `subscription_allocation.go` | Scoped externally paid interval semantics | 28/29/30/31-day behavior without changing legacy plans |
 | `backend/internal/billing/subscription_service.go` and `backend/internal/billing/postgres/subscription_transactions.go` | Stable recurring binding, controlled successor and guarded generic edits | No early activation or broad unrelated key mutation |
 | `backend/internal/billing/postgres/settlement.go` | Original-period completion/task release and selected coverage policy | Atomic native results, late work and concurrent excess |
@@ -430,12 +547,14 @@ generated Ent/Wire output separate from handwritten source accounting.
 
 Implementation sequence within N2/N3:
 
-1. Freeze the one-plan test profile and confirm existing native seams on the
-   implementation head. Inventory SDK, configuration and schema requirements.
-2. Add minimal persisted operation/event/cycle identities and native transactions;
-   verify unique constraints before wiring external mutation.
-3. Add checkout and verified inbox, then qualify one purchase through native
-   fulfillment and deliberate commit/response failures.
+1. Freeze the one-plan test profile and Q10 payment owner on the implementation
+   heads. Verify the SDK public evidence covers its money/tax/period requirements;
+   close or estimate a concrete contract gap before claiming the profile fits.
+2. Compose the bounded host and native consumer. Reuse SDK operation/inbox
+   persistence; add native receipts/cycle identities and transactions, verifying
+   constraints before wiring external mutation.
+3. Add checkout/status/management routes and SDK evidence delivery, then qualify
+   one purchase through native fulfillment and deliberate commit/ACK failures.
 4. Add exact paid-period grants and original-period attribution; qualify one
    vertical inference/task path before expanding all supported paths.
 5. Add recurring event reconciliation and controlled server-owned key succession.
@@ -484,9 +603,10 @@ qualification additionally pins its SDK/API behavior and actual connection.
 Missing provider idempotency or correlation must not be invented from a local
 operation ID.
 
-The [central estimate](gettok-native-subscription-decisions-and-estimates.md#4-core-budget-and-conditional-policy-increment)
-owns E3 **1,100–2,000 P / 500–950 T** and E4 **900–1,800 P / 500–900 T**.
-The calendar bridge **300–700 P** is inside E4. Conditional Q4-A adds
-**400–900 P / 350–800 T** if selected. These estimates assume native harness and
-accounting reuse; they are not maximum allowed line counts or proof of present
-correctness. Full strict pre-reservation remains a separate alternative.
+The [central estimate](gettok-native-subscription-decisions-and-estimates.md#4-core-budget-and-selected-policy-increment)
+owns the alternative E3 budgets, including the SDK host/Go consumer comparison
+in Q10, and E4 **900–1,800 P / 500–900 T**. The calendar bridge **300–700 P** is
+inside E4. Selected Q4-A adds **400–900 P / 350–800 T**. These estimates assume
+native harness/accounting reuse and a qualified bounded payment profile; they
+are not maximum line counts or proof of present correctness. Full strict
+pre-reservation remains a separate alternative.

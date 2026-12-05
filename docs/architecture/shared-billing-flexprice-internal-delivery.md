@@ -24,8 +24,9 @@ contract work may proceed independently of optional payment qualification.
 
 **Native-first launch sequencing (2026-12-05):** the first customer release now
 follows the proposed [native GetTok subscription plan](gettok-native-subscription-launch-plan.md).
-That route uses a native GetTok Paddle adapter and leaves the Flexprice workstream
-below deferred. The ownership table, secret custody and exclusions in this
+That route recommends Payments SDK reuse in a small private host, with a native
+GetTok evidence consumer, and leaves the Flexprice workstream below deferred.
+The ownership table, secret custody and exclusions in this
 document describe the Flexprice-delegated profile only. They do not forbid a
 native outer payment adapter for a separately selected connection/profile.
 No two adapters may mutate the same Paddle objects; switching an existing

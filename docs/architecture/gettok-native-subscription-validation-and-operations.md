@@ -66,6 +66,8 @@ Required disposable fixtures:
   server-side concurrency bounds.
 - Task holds, late completions, refund/dispute evidence and durable operation/
   inbox state that spans restart and restore.
+- Under Q10-A, the exact SDK build/private host and Go consumer, with independent
+  stored producer delivery and native receipts, plus lost-ACK and host-outage cases.
 
 For each financial case inspect durable order, external transaction, period,
 grant, customer coverage, wallet delta and actual provider cost. Expected values
@@ -83,7 +85,7 @@ mutations are authorized by this documentation PR.
 
 | ID | Scenario | Required outcome |
 | --- | --- | --- |
-| A01 | Fresh browser login/native approval | Intended account authorizes the registered app; no key copying |
+| A01 | Fresh browser login/native approval | Intended account authorizes the registered app; no key field, copying, URL configuration or per-agent key assignment in the native flow |
 | A02 | Existing central SSO or supported local login | Existing binding and authority preserved; no email-based merge |
 | A03 | Deny, cancel, close browser or timeout | No stale connection is published; pre-issuance denial creates no usable grant, while possibly committed issuance remains pending until reconciled, revoked or expired by its declared recovery path |
 | A04 | Replayed result or wrong client/callback/proof | No extra credential; no weaker cookie fallback |
@@ -124,7 +126,7 @@ checkout screen, HTTP success or a webhook fixture alone cannot prove it.
 | P11 | An expired worker returns after another attempt | Attempt fencing prevents stale state changes |
 | P12 | Price, product, payer, currency, amount or tax evidence differs | Hold for reconciliation; do not silently reinterpret the order |
 | P13 | Unsupported amount scale or range | Reject or hold before lossy numeric conversion |
-| P14 | Successful monthly renewal | Exactly one grant for the confirmed charged period and agreed allowance |
+| P14 | Successful monthly renewal | Exactly one grant for the confirmed charged period and agreed allowance; it is usable only after native commit and the interval start, and Desktop refreshes without sign-in or key replacement |
 | P15 | Transaction is merely created or billed; subscription updated | No paid allowance until qualifying payment evidence exists |
 | P16 | Renewal fails or remains unknown | Apply the selected past-due policy; no fabricated paid month or extra charge |
 | P17 | Cancellation is scheduled at period end | Keep paid access through the paid end; older events cannot restore renewal |
@@ -134,6 +136,11 @@ checkout screen, HTTP success or a webhook fixture alone cannot prove it.
 | P21 | Provider service is unavailable | Bound retries and expose uncertainty; accepted local evidence remains recoverable |
 | P22 | Customer changes the subscription through the provider portal | Server processes the lifecycle while Desktop is closed |
 | P23 | Several events or connection aliases describe the same external transaction | One canonical merchant/environment transaction binding funds one native payment/cycle; credential rotation does not create another financial identity |
+| P24 | SDK evidence delivery response is lost after the Go consumer commits | Replay of the same message ID/digest returns the retained receipt; no second grant and no acknowledgement before receipt plus effect/held obligation commits |
+| P25 | SDK evidence lacks a paid line period, has adverse flags or uses an unsupported schema | GetTok retains a held obligation; a complete envelope or current subscription period alone cannot authorize allowance |
+| P26 | SDK host restarts or is unavailable while native GetTok is running | Existing paid usage follows native availability; new payment work stays recoverable and pending, with no direct-Go Paddle fallback |
+| P27 | Provider management link is requested for one visible subscription | Account-wide customer authority is established or the broad link is denied in favor of a narrower supported action |
+| P28 | GetTok backup predates a consumer commit already ACKed by the SDK, or SDK backup predates GetTok | Reconcile both watermarks through qualified retained evidence/public recovery; ACK alone cannot prove a restored grant exists, and replay cannot duplicate a surviving grant |
 
 The first profile must define which adjustments it supports automatically. An
 unexpected price change, partial refund or dispute is not dropped merely because
@@ -151,7 +158,7 @@ possible partial refund is outside the baseline unless explicitly selected.
 | Q04 | Different projects and owned keys share the eligible payer | They consume the same applicable grant and preserve key attribution |
 | Q05 | Subscription allowance is exhausted but wallet funds exist | The selected new profile follows its explicit funding policy, without accidental fallback |
 | Q06 | Concurrent inference requests consume the last allowance | Actual cost, customer coverage and any permitted exposure remain explainable |
-| Q07 | Recommended no-extra-debt policy is selected | Customer is not debited for uncovered excess; operator-covered cost is retained and bounded |
+| Q07 | Owner-selected no-extra-debt profile handles uncovered excess | No automatic extra card charge or customer wallet debit, including a positive wallet; operator-covered cost is retained and bounded |
 | Q08 | Existing accounts use legacy funding policies | Their established wallet and subscription behavior is preserved |
 | Q09 | A request completes after its admitted paid period expires | Settlement refers to the original period; expiry does not redirect it to the wallet |
 | Q10 | A request spans renewal | Its cost is neither duplicated nor silently charged to a newer paid period |
@@ -168,7 +175,7 @@ possible partial refund is outside the baseline unless explicitly selected.
 
 ### 5.1 Bounded operator exposure is a requirement, not a label
 
-The recommended no-extra-debt policy deliberately allows a bounded operator cost
+The owner-selected no-extra-debt policy deliberately allows a bounded operator cost
 when concurrent work was admitted before the remaining allowance was settled.
 It does not claim a strict aggregate reservation that the existing inference path
 does not provide.
@@ -193,7 +200,7 @@ claim that focused tests establish an unimplemented hard cap.
 
 | ID | Scenario | Required user-visible and persisted result |
 | --- | --- | --- |
-| D01 | First authorized sign-in | Native provider is configured without copying a gateway secret into Desktop settings |
+| D01 | First authorized sign-in | User reaches the GetTok account/plan/allowance card and usable agents with no key field, secret copying, endpoint setup or per-agent key assignment |
 | D02 | Healthy new account has no usage; analytics later becomes unavailable | Show zero for confirmed empty usage and unavailable/stale for a failed query |
 | D03 | Unlimited, zero, missing and key-specific limits | Show distinct states and units; do not confuse a key cap with account allowance |
 | D04 | Daily buckets cross UTC, local midnight or daylight-saving changes | Label the time basis and preserve totals without duplicate imports |
@@ -201,12 +208,13 @@ claim that focused tests establish an unimplemented hard cap.
 | D06 | Current funding changes after historical requests | Historical transport labels do not become invented historical payment sources |
 | D07 | Plan restricts models or groups | Only eligible routes are advertised; server remains the admission authority |
 | D08 | Desktop restarts, a key rotates or a member is removed | Resume or repair setup idempotently and preserve existing usage attribution |
-| D09 | Open subscription management | Open a trusted existing GetTok/provider portal destination for the authenticated account |
+| D09 | Open subscription management | Open a trusted existing GetTok/provider portal for the same authorized account/subscription; daily remaining allowance is already visible in Desktop |
 | D10 | Claude, Codex and OpenCode supported runtime paths | Qualify each intended launch path with the intended payer and credentials |
 | D11 | Gemini or a Web-only route is unsupported | Do not advertise unqualified coverage or silently substitute a different provider |
 | D12 | Another provider was already configured | Its existing behavior and saved configuration are preserved |
 | D13 | Lead and teammates execute and then cancel | Correct keys, payer, history and cleanup apply to every intended participant |
 | D14 | Native setup partially completes or remote revocation is pending | Show recoverable status; do not claim account-wide logout from local deletion alone |
+| D15 | Renewal completes while Desktop is running or closed | On its next successful bounded refresh, show the effective committed period/allowance without reconnecting; show pending fulfillment during a delay rather than inventing a reset |
 
 The combined launch journey uses the relevant A, P, Q and D cases together:
 sign in, select an eligible native plan in the existing portal, complete payment,
@@ -289,7 +297,8 @@ The implementation owner produces a small reviewed manifest, stored using
 existing operational conventions, with:
 
 1. Exact GetTok and Desktop revisions/artifacts, migration versions and supported
-   client versions.
+   client versions; for Q10-A, the SDK package build, private host and evidence
+   contract versions, schema ownership and both recovery watermarks.
 2. Native client registration, issuer, permitted callback destinations, granted
    capabilities and revocation behavior.
 3. Paddle merchant, connection and environment; server-side product/price mapping;
@@ -343,6 +352,7 @@ accepted webhook, payment finalization, completion or revocation obligation.
 | Accepted completion or old-hold backlog | Financial results or upstream obligations remain unresolved | Recover the retained original-period work; keep it visible |
 | Remote key-revocation age/count | Local logout may leave usable remote credentials | Retry through the bounded revocation path; show pending status |
 | Analytics lag or import-repair backlog | Desktop may show stale usage | Display freshness and repair independently from financial authority |
+| SDK delivery age and native receipt discrepancy | A confirmed payment may not yet exist as a native benefit | Reconcile producer delivery against the consumer receipt/effect; do not issue another charge |
 
 ### 10.1 Stop procedure
 
@@ -361,6 +371,10 @@ an operator distinguishes stopped, drained, held and unknown states.
    relationships; retain conflicting or insufficient evidence as held work.
 4. Reconstruct or reconcile missing inbox/order/finalization records without
    issuing a second external payment or a second allowance for the same period.
+   Under Q10-A, reconcile SDK and GetTok recovery watermarks separately. Retained
+   producer ACKs do not prove effects survived a consumer restore; replay or
+   historical repair must use the qualified public SDK contract and native
+   receipt/cycle identities. Exercise either owner's backup lagging the other.
 5. Recover accepted completions and outstanding holds using their original
    payer/period identity, including obligations older than the current period.
 6. Reconcile restored application approvals, refresh families and app-owned keys
@@ -402,8 +416,8 @@ definition or introduce Agent Teams branding into core financial rules.
 
 | Likely change area | Containment strategy | Remaining maintenance risk |
 | --- | --- | --- |
-| Paddle adapter and configuration | New provider-specific implementation behind native payment boundaries | Factory/config/route changes may overlap upstream additions |
-| Recurring connection and durable operation/inbox | Small native payment capability with database identities | New upstream recurring support may require convergence |
+| SDK host client and configuration | Thin outer adapter behind native payment boundaries; provider behavior stays in the SDK | Native wiring may overlap upstream additions; host/SDK upgrades need contract qualification |
+| Recurring connection and durable evidence receipts | Native payment capability with cycle/receipt identities; SDK owns provider operations/inbox | New upstream recurring support may require convergence |
 | Exact paid-period grant | Explicit source/profile and immutable period fields | Subscription allocation, cancellation and repair paths need semantic review |
 | Coverage of in-flight excess cost | Explicit funding policy and recorded coverage result | Settlement changes are more sensitive than adapter-only additions |
 | Native app authorization and owned keys | Existing identity authority and assurance checks with narrow client capability | Upstream authentication or key-lifecycle changes can affect the contract |
