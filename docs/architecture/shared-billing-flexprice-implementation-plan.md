@@ -863,13 +863,13 @@ Therefore the GetTok outbox worker follows these rules:
 - 202 moves the delivery to accepted, not invoice-settled;
 - `event_id` is a deduplication identity, but it is not an unconditional runtime guarantee: the audited single-event meter-usage consumer defaults `RedisDeduplicationEnabled=false`, while the bulk consumer has a separate default of `true`;
 - a timeout or 503 may be accepted before the response is lost. For the single-event `/v1/events` path, ambiguous outcomes are held for reconciliation by default;
-- enable ambiguous retry only after Redis deduplication is enabled and proven for the exact provider endpoint/deployment, using `AllowAmbiguousRetry=true` plus a positive `MaxDeliveryAge` below the configured TTL;
+- enable ambiguous retry only after Redis deduplication is enabled and proven for the exact provider endpoint/deployment, using `AllowAmbiguousRetry=true` plus a positive `MaxDeliveryAge` below the configured TTL. The current single-event consumer fails open when Redis lock acquisition errors, so qualification must also inject Redis outage and verify invoice-creation FINAL aggregation; the lock alone is not an exactly-once guarantee;
 - explicit transient rejections such as 429 may be retried without treating them as accepted outcomes;
 - never mint a new event ID because the response was lost;
 - do not assume accepted means aggregated or entitlement-evaluated;
 - reconciliation checks the accepted/aggregated/invoiced stages separately;
-- if the exact Flexprice build/API profile cannot guarantee deduplication for
-  the same event ID, do not enable automatic retry until that gap is fixed.
+- if the exact Flexprice build/API profile cannot guarantee safe reconciliation for
+  the same event ID—including the Redis lock fail-open path—do not enable automatic retry until that gap is fixed.
 
 Bulk ingestion is bounded by Flexprice's documented batch size. The worker
 should use small configurable batches and split only before first submission;
