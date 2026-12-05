@@ -77,10 +77,11 @@ review below.
 The product owner confirms: **independent products, narrow contracts, and a
 replaceable Authority Provider**. Keep Platform and Orchestrator independently
 usable in their intended roles and independently released. Platform owns customer/product policy, product capability decisions, and managed
-delivery intent. GetTok Commerce owns canonical commercial agreements,
-subscriptions, entitlements, credits, balances, and settlement under ADR-0011.
-Orchestrator owns collaboration and business execution coordination; AR owns
-technical execution.
+delivery intent. Under the later proposed ADR-0011, GetTok Commerce would own
+canonical commercial agreements, subscriptions, entitlements, credits, balances,
+and settlement; until that proposal is promoted into the immutable ADR baseline,
+ADR-0007 remains the accepted commercial ownership baseline. Orchestrator owns
+collaboration and business execution coordination; AR owns technical execution.
 The standalone and Fully Local compositions do not require the commercial
 Platform or cloud Identity.
 
