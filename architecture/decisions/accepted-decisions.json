@@ -46,6 +46,11 @@
       "id": "ADR-0010",
       "path": "docs/decisions/0010-fully-local-v1-and-shared-backend-profiles.md",
       "immutableDigest": "sha256:4e54fdf76854d0f82be04185641d5fb795826fbc87d36ed91d498925c8636644"
+    },
+    {
+      "id": "ADR-0011",
+      "path": "docs/decisions/0011-gettok-commerce-commercial-authority.md",
+      "immutableDigest": "sha256:0d21f772b086ff456f77d25dfc8ea5e012f2d857e019b1443be345c24908b5ff"
     }
   ]
 }

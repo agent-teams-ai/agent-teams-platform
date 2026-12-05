@@ -1,13 +1,14 @@
 ---
 id: ADR-0007
 type: adr
-status: accepted
+status: superseded
 owner: architecture/domain
 summary: Accept the Platform strategic Context Map, v1 product contracts, and only the first Project Management slice.
 approved_by: product-owner
 accepted_at: 2026-08-09
 supersedes: []
-superseded_by: []
+superseded_by:
+  - ADR-0011
 accepts_architecture_documents:
   - domain.context-map
   - domain.product-decision-packet

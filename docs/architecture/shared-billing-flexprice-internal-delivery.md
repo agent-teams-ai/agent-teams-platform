@@ -1,0 +1,341 @@
+---
+id: architecture.shared-billing-flexprice-internal-delivery
+type: architecture
+status: proposed
+owner: architecture/integration
+summary: Agent Teams only delivery plan for a controlled Flexprice build, a separately versioned integration module, and the narrow GetTok host seam. No Flexprice upstream pull requests.
+related:
+  - architecture.shared-billing-flexprice-implementation-plan
+  - architecture.shared-billing-flexprice-critical-review
+  - architecture.shared-billing-platform-flexprice-adoption
+---
+
+# Shared Billing / Flexprice — Agent Teams Internal Delivery Plan
+
+**Status: owner-directed implementation plan.** This document supersedes any earlier delivery wording that called for creating pull requests in the Flexprice upstream repository. No upstream Flexprice PRs are to be created.
+
+**Accepted ownership decision (2026-12-05):** [ADR-0011](../decisions/0011-gettok-commerce-commercial-authority.md)
+assigns GetTok Commerce as the canonical commercial authority. Flexprice is a
+replaceable provider candidate, not the system of record for subscriptions,
+entitlements, spendable balances, pricing, or the commercial ledger. This plan
+must qualify the provider-only boundary before any integration or cutover.
+
+## 1. Delivery decision
+
+GetTok Commerce owns canonical commercial agreements, subscriptions, entitlements, pricing, credits, balances, ledger, quotas, and settlement. Agent Teams owns the integration, its release qualification, deployment and compatibility maintenance. Flexprice is a replaceable billing-provider candidate and must not become a second writable commercial authority. We do not create a second billing engine, Paddle client, wallet or ledger.
+
+Because the identified correctness defects live inside Flexprice's existing Paddle adapter and webhook reducer, an Agent Teams API wrapper alone cannot repair them. The local delivery uses a narrowly scoped, reproducible patch set applied to a pinned official Flexprice source revision when building our own Flexprice image.
+
+This is a build-time compatibility layer, not a long-lived full fork:
+
+- upstream source remains the immutable base;
+- our patch set changes only the existing Paddle/billing implementation and required tests/migrations;
+- the built image is ours and is qualified independently;
+- GetTok never imports Flexprice internals or Paddle SDK types;
+- the shared integration Go module talks only to the supported Flexprice API;
+- all Paddle mutations and webhook custody remain inside the single Flexprice deployment.
+
+## 2. Target ownership
+
+| Component | Sole responsibility | Must not own |
+| --- | --- | --- |
+| GetTok Commerce | Merchant/Application, product catalog and terms, subscriptions, entitlements, credits, balances, commercial ledger, reservations and settlement | AI execution and provider cost |
+| Paddle | External transaction, payment-attempt, collection, refund and dispute facts | GetTok Commerce customer balances or entitlements |
+| Patched Flexprice | Qualified delegated Paddle mutation/reconciliation and provider-side invoice/rating projection | Canonical plans, subscriptions, entitlements, wallet, credits, ledger or customer admission |
+| Shared Billing Integration Go module | Provider-neutral contracts, Flexprice API client/ACL, stable usage identity, typed errors and provider delivery tests | Paddle mutations, customer mapping policy, DB lifecycle, wallet or invoice authority |
+| GetTok host | Authentication, request admission orchestration, execution, raw usage, provider cost, technical limits and durable usage evidence/outbox | Canonical commercial wallet, Paddle credentials or commercial invoice authority |
+| Optional GetTok plugin | Read-only billing UI/projections and operator diagnostics through product backend | Hot-path admission, financial mutation or payment credentials |
+| Payments SDK | Independent payment product for other flows | The same Paddle merchant objects delegated to Flexprice |
+
+There is no shared database, no cross-service SQL transaction and no dual-writer mode after cutover.
+
+## 3. Controlled Flexprice build
+
+### 3.1 Source pin
+
+The build manifest must contain:
+
+- upstream repository: `https://github.com/flexprice/flexprice`;
+- immutable upstream commit SHA;
+- source tag/release if one corresponds to that commit;
+- Go toolchain version;
+- Paddle Go SDK exact version;
+- ordered local patch list and SHA-256 for each patch;
+- Docker build definition version;
+- final image digest and SBOM/provenance.
+
+The currently audited source revision is `bfd81d7bc373b6b4fb25681df0a2b3b1973662e8`. This is an audit baseline, not an instruction to build it without rechecking the current release. Before implementation, re-read the exact pinned source and compare the target files with this baseline.
+
+### 3.2 Patch boundaries
+
+Allowed paths are limited to:
+
+- `internal/integration/paddle/**`;
+- `internal/api/v1/webhook.go` and directly related webhook route registration;
+- the existing Paddle invoice sync Temporal workflow/activity;
+- existing wallet top-up checkout/payment fulfillment integration;
+- directly required database migration files;
+- corresponding unit, integration and E2E tests.
+
+Any patch outside these paths requires a documented dependency explanation and scope review before inclusion. No UI redesign, provider-routing rewrite, general payment refactor or unrelated Flexprice cleanup.
+
+### 3.3 Reproducible build gate
+
+The build pipeline must:
+
+1. fetch the exact upstream commit;
+2. verify its immutable SHA;
+3. apply the ordered patch set;
+4. fail if any patch fails or applies with fuzz;
+5. assert changed paths against the allowlist;
+6. generate upstream-to-patched diff and source provenance;
+7. run Go formatting, focused tests, race tests and repository-required checks;
+8. build the exact container image;
+9. record image digest and SBOM;
+10. run disposable deployment E2E against that image.
+
+Never auto-update the upstream base. A new base is a deliberate compatibility upgrade with patch reapplication, complete regression tests and a new image digest.
+
+## 4. Required Flexprice corrections
+
+### 4.1 Subscription charge safety
+
+The existing code creates a subscription charge, then lists the newest `subscription_charge` transaction and assumes it belongs to the invoice. That does not prove invoice correlation. Different invoices on one Paddle subscription can interleave, and Temporal retries can repeat a provider mutation after an unknown outcome.
+
+Required local behavior:
+
+- persist a charge operation before the Paddle mutation;
+- key it by tenant + environment + Paddle connection + Flexprice invoice;
+- persist immutable request fingerprint, subscription, currency, amount and item identities;
+- use explicit states: `prepared`, `dispatch_started`, `outcome_unknown`, `observed`, `mapped`, `failed`, `held`;
+- set the dispatch marker before making the network call;
+- never automatically resend an operation whose outcome may be unknown;
+- allow only one unresolved immediate charge per Paddle subscription/connection;
+- do not hold a database transaction open across the Paddle call;
+- carry an operation reference in charge-item custom data where the SDK/API round-trip proves it survives;
+- correlate by operation reference plus subscription, time watermark and exact amount/currency/item fingerprint;
+- if zero or multiple candidates match, keep the operation held for reconciliation; never choose the newest transaction as a fallback;
+- preserve connection-aware mapping uniqueness introduced by the existing upstream history.
+
+The custom-data carrier is not accepted until a real Paddle sandbox round-trip confirms the exact returned field location and value.
+
+### 4.2 Standalone purchased-credit top-up
+
+Do not reuse Flexprice's existing `wallet_topup` / purchased-credit lifecycle for GetTok Commerce: it creates and completes Flexprice-owned wallet state, which would be a second commercial ledger.
+
+Qualify a provider-only Paddle collection operation instead:
+
+- the amount, currency, payer, product and invoice reference originate from GetTok Commerce; Flexprice cannot independently reprice or select the payer;
+- create a Paddle transaction using the official pinned Go SDK only if the provider adapter can do so without creating a spendable Flexprice wallet credit or canonical subscription;
+- persist the exact returned Paddle transaction mapping before exposing checkout URL;
+- on verified completion, persist a provider payment observation and notify/reconcile the GetTok Commerce-owned payment/credit transition through its own idempotent contract;
+- do not create or mutate Flexprice customer credits, subscriptions or entitlements;
+- make every provider stage replayable; same transaction resumes missing work, distinct transactions remain distinct;
+- preserve checkout expiry/cancel/failure behavior.
+
+If the current Flexprice API cannot perform delegated payment execution without creating its own wallet/subscription state, this path is not qualified: defer Flexprice for this capability or select a narrower provider. Do not force the existing wallet top-up flow to fit the ownership boundary.
+
+Tax is a hard gate: define tax authority, use Paddle transaction preview for the exact customer/address/product category, and prove preview total equals Flexprice AmountDue before allowing checkout. Never silently charge a different total or assume `standard` tax category.
+
+### 4.3 Webhook custody and payment repair
+
+- Verify signatures over the unchanged raw request body.
+- Persist the verified event and provider event ID durably, scoped by tenant/environment/connection, before returning HTTP 2xx.
+- Deduplicate by provider event identity.
+- Process asynchronously with attempts, retryable, held, ignored/unsupported and completed dispositions.
+- Do not swallow malformed supported events or failed customer/address/subscription mapping after acknowledgement.
+- Preserve the exact bootstrap transaction exception; do not skip every transaction that merely contains a subscription ID.
+- Use a deterministic payment idempotency key derived from the Paddle connection and transaction ID, within the existing column length.
+- A replay of an existing payment must still resume invoice reconciliation and wallet completion.
+- A different Paddle transaction for the same invoice and amount must never reuse or overwrite the first transaction's payment.
+- Keep provider/account/environment uniqueness semantics connection-aware.
+- Classify cancellation, failed payment, refunds, adjustments and disputes; unsupported events must be durably observed and reconciled rather than silently discarded.
+
+## 5. Shared Billing Integration Go module
+
+The module is a library, not a service. It has no direct DB access and no Paddle dependency.
+
+Public contracts:
+
+- `BillingAccountResolver`: resolve authenticated product subject to an explicitly mapped Flexprice customer/account;
+- `CommercialAdmission`: request authorization with product/resource/request identity and freshness;
+- `UsageSink`: submit stable usage events with schema version and original execution timestamp;
+- `BillingReadModel`: read-only plan, subscription, allowance and invoice projections;
+- typed errors distinguishing denied, stale, unavailable, retryable, conflict and unknown outcomes.
+
+Implementation adapter:
+
+- HTTP client for the documented Flexprice API only;
+- explicit tenant/environment and product/account mapping;
+- request deadlines, bounded retries and backoff;
+- no retry for ambiguous financial mutations unless provider/business state has been reconciled;
+- idempotency keys for usage and operations;
+- no Flexprice DTOs or database entities in public contract packages;
+- no Paddle SDK types;
+- fake API and contract conformance suite.
+
+The first useful vertical slice is currently implemented as a nested Go module in the product-owned GetTok repository:
+
+```text
+get-tok/get-tok/backend/shared-billing/
+  go.mod                         # module: github.com/get-tok/get-tok/backend/shared-billing
+  billing.go                     # provider-neutral contracts
+  stable_id.go                   # deterministic usage event identity
+  flexprice/                     # Flexprice public API client and tests
+```
+
+The module is independently versionable with Go submodule tags such as `backend/shared-billing/v0.1.0`, although its commits currently share the GetTok repository history. This is an implementation staging location, not the final ideal for independent repository cadence. Extract it to a dedicated `get-tok/shared-billing-integration` repository when that repository can be created through the authorized organization workflow; do not copy it into Platform or Account Gateway.
+
+The current module slice includes a bounded at-least-once usage dispatcher over a host-owned `OutboxStore` interface. It preserves the same event ID on ambiguous delivery, uses leased batches, bounded backoff and held states. The Postgres outbox implementation is present, but no host transaction callback is currently wired. The GetTok repository's fork-boundary inventory rejects changes to the upstream-owned settlement/completion paths required for that callback; those files were restored byte-for-byte rather than bypassing the policy. No authoritative Commerce billing-account mapping is present in the host either. Host insertion must therefore be implemented only through a separately approved non-fork integration surface; no production usage delivery is enabled.
+
+The controlled Flexprice build patch set remains a separate deliverable. It must be held in an Agent Teams-controlled compatibility/build workspace, with source pin, patch hashes, allowlisted diff and independent image digest. Do not put the Flexprice source or a full fork into the GetTok application module.
+
+## 6. GetTok changes — minimum host seam, revalidated against TokenRouter
+
+The GetTok product-owned working repository is **`get-tok/get-tok`**, with write access through the connected GitHub installation. Its `main` head is `fc6e7776331dfb071958668456aaf3aa6aebf3ff`; the implementation branch is `feat/shared-billing-flexprice-adapter` and Draft PR [#12](https://github.com/get-tok/get-tok/pull/12) contains the first separately versioned Go module. The parent repository `TokenFlux/TokenRouter` is upstream-only/read-only here; its current `main` is `5661dcff282013f87c482563d755dee67a0c5532` and will not be modified. Backend module: `backend/go.mod`, inherited module path `github.com/TokenFlux/TokenRouter`, Go `1.27.4`.
+
+The relevant source paths were revalidated in the product-owned fork and the upstream parent:
+
+- `backend/internal/gateway/admission/funding.go` — resolves local balance/subscription funding source from authenticated API-key mode, payer and selected group;
+- `backend/internal/gateway/admission/funding_check.go` — invokes `billing.CheckInput` through a `FundingCheck` port; `CheckFunding` is already the post-capacity-wait recheck and deliberately does not consume RPM a second time;
+- `backend/internal/gateway/admission/consumption.go` — validates key expiry/quota, selected subscription status/windows and local balance;
+- `backend/internal/gateway/completion/record.go` — calculates user price and provider usage, builds a `UsageBillingCommand` and calls the completion recorder's `Apply`;
+- `backend/internal/gateway/completion/settlement.go` — builds the command from request/payer/key/provider snapshots and preserves provider quota as a separate cost basis;
+- `backend/internal/gateway/completion/record_types.go` — defines completion result and storage contracts;
+- `backend/internal/app/gateway_completion_billing.go` — composes both Messages and OpenAI completion recorders around one settlement store;
+- `backend/internal/app/assembly_billing_wire.go` and `assembly_gateway_wire.go` — bind the billing store and admission/completion graph;
+- `backend/internal/billing/eligibility.go` and `eligibility_options.go` — local balance/subscription and API-key spending prechecks;
+- `backend/internal/billing/postgres/settlement.go` — local financial command and task reservation implementation;
+- `backend/internal/app/plugin_capabilities.go` — plugin wallet and subscription write capabilities (must not be used for Flexprice).
+
+### 6.1 Important finding: completion settlement is not just a wallet debit
+
+The current `SettlementStore.Apply` is a single PostgreSQL transaction. It claims a deduplication identity by `request_id + api_key_id`, locks the payer, allocates legacy local subscription quota, debits the legacy local user wallet for uncovered usage, increments team-member usage, updates API-key quota/rate windows, and writes provider quota threshold outbox events when needed. The completion recorder then applies cache/auth effects and writes analysis/usage records through their existing path.
+
+Preserve this transaction for existing independent TokenRouter billing scopes. For a GetTok-Commerce-managed scope, the local commercial allocation/debit must be bypassed only after an explicit server-resolved payer/product mapping and the Commerce reservation policy are qualified. Do not replace the settlement store with a Flexprice HTTP call: technical quota/provider accounting and execution evidence must remain local, while the canonical commercial decision belongs to GetTok Commerce.
+
+The implementation must split responsibilities deliberately:
+
+- GetTok Commerce: canonical customer commercial balance, subscription allowance, commercial price terms, reservation/capture/release and settlement.
+- Flexprice provider: only qualified invoice/rating/payment execution and provider-side records; any subscription, entitlement, wallet or ledger data it stores must be a non-authoritative projection with explicit source revision and reconciliation.
+- TokenRouter local DB: stable execution identity, raw usage evidence, provider cost and provider quota, technical API-key limits, RPM/concurrency and operational execution records.
+- A local usage-outbox record: durable bridge event containing stable event ID, authenticated product/account mapping reference, request/execution IDs, original timestamp, product/resource/meter dimensions, raw usage, provider cost, and billable amount only when GetTok Commerce explicitly selects GetTok as the rating source. It must not infer payer scope from email or an untrusted request field.
+
+The outbox write must be atomic with the local completion/evidence commit. Delivery is at least once, with stable event identity and body digest. Provider acknowledgement is durable acceptance, not proof of commercial settlement or invoice finality. GetTok Commerce remains the owner of the canonical commercial transition.
+
+### 6.2 Admission adapter
+
+Add a provider-neutral GetTok Commerce admission port at the existing funding seam. It must receive only authenticated server-derived billing-account and product mappings; never accept a customer ID from an untrusted request header/body. Flexprice is not consulted as the admission authority.
+
+- initial request: GetTok Commerce decision first, then existing RPM accounting;
+- after capacity wait: recheck the same Commerce decision without incrementing RPM again;
+- local API-key expiry, technical quota, RPM, concurrency and provider eligibility remain enforced;
+- legacy local balance/subscription checks are bypassed only for an explicitly migrated Commerce-managed scope after the Commerce decision and reservation policy are authoritative;
+- GetTok Commerce unavailable/stale follows the owner-selected fail-closed or bounded-exposure policy;
+- never fall back to legacy local commercial wallet/subscription for a Commerce-managed account.
+
+Do not claim a cached evidence snapshot is an atomic reservation. OWNER-BILL-01 and OWNER-BILL-05 govern the actual exposure policy.
+
+### 6.3 Completion adapter and task paths
+
+- Keep provider cost and provider quota calculations separate from customer-rated usage.
+- Persist the usage outbox with the completion's local durable evidence before delivery.
+- Preserve TokenRouter's local idempotency/replay protection for technical effects, but give the commercial usage event its own stable schema-versioned ID and immutable payload fingerprint.
+- Audit task `Reserve/Capture/Release` callers individually. The current `SettlementStore.Reserve/Capture/Release` freezes and returns legacy local wallet/subscription amounts; these are commercial holds, not merely a UI plugin operation. Keep them for independent legacy scopes. For Commerce-managed scopes, replace them only with the GetTok Commerce-owned reservation contract selected by OWNER-BILL-01; do not route them to Flexprice wallet APIs.
+- Plugin wallet/subscription capabilities remain local financial writers for legacy scopes. Disable them only for an explicitly migrated Commerce-managed scope after the canonical Commerce write path is live. The plugin remains optional UI/admin projection only.
+
+### 6.4 Reuse boundaries in the existing system-usage path
+
+TokenRouter already has `billing.SystemUsageCommand` and `SettlementStore.ApplySystemUsage` for **provider-only internal model attempts**. It persists a stable request identity and immutable evidence fingerprint, applies provider quota/outbox effects, and accepts a transaction-bound projection callback so the analytical usage row commits atomically with the provider ledger. Its documented invariant explicitly excludes user balances, subscriptions, team counters and API keys.
+
+This is valuable prior art for the transaction/fingerprint/outbox pattern, but it is **not** the customer-usage outbox and must not be repurposed by simply adding customer IDs. Customer usage needs a separate explicit contract and unique scope, because:
+
+- one customer execution can produce multiple provider attempts/fallbacks;
+- provider cost and customer-rated usage are different facts;
+- the current system-usage key is a provider-attempt identity and has no billing-account/product scope;
+- system usage deliberately bypasses customer wallet/subscription and API-key accounting.
+
+The local external-billing path should reuse the proven transaction and evidence principles, not conflate provider-only system usage with commercial customer usage. A separate table/identity may be necessary if the existing request/action deduplication key cannot represent both facts without collisions.
+
+### 6.5 Eligibility and technical API-key limits
+
+The current `Eligibility.CheckBillingEligibility` checks selected local subscription or wallet balance first, then applies API-key spending windows (`5h`, `1d`, `7d`) for every funding mode. The external-billing mode must replace only the commercial funding portion; the API-key windows remain local technical ceilings and must still be checked on initial admission and the existing post-capacity-wait recheck.
+
+The completion settlement currently increments API-key quota and rate-window counters from the billable amount in the same transaction that debits legacy local commercial funds. Split these writes from wallet/subscription allocation deliberately for Commerce-managed scopes. If local key limits are intended as technical caps, define the amount they consume (measured provider cost, Commerce-rated amount or another owner-approved basis) and retain their atomic updates. Do not silently convert them into a second commercial wallet or remove them.
+
+Retain raw provider usage, provider cost, model/provider attempts, technical API-key limits, RPM, concurrency, cancellation, streaming and execution lifecycle. Do not change each protocol handler separately if the common admission/completion seams cover them. Do not implement billing in a plugin.
+
+## 7. Deployment and versioning
+
+- Run the patched Flexprice image as a separate service with its own supported dependencies and database.
+- Pin the Flexprice image by digest.
+- Pin the shared integration module by immutable version/commit in GetTok.
+- Keep Paddle secrets only in Flexprice.
+- Keep Flexprice credentials server-side and least-privileged.
+- Keep GetTok outbox durable through Flexprice downtime.
+- No legacy TokenRouter commercial wallet fallback for a Commerce-managed account; independent legacy billing scopes remain unchanged.
+- Roll out first in shadow mode; shadow events must not debit customers.
+- Cut over one explicitly selected billing scope at a time only after reconciliation and owner gates.
+- Rollback must never reactivate two simultaneous commercial writers.
+
+## 8. End-to-end acceptance matrix
+
+| Scenario | Required result |
+| --- | --- |
+| Same invoice workflow started twice | One durable operation and at most one Paddle mutation |
+| Paddle accepts charge but HTTP response is lost | `outcome_unknown`; reconcile original charge; no second charge |
+| Two invoices on same subscription interleave | Each invoice maps only to its own transaction |
+| Mapping write fails after provider success | Replay repairs the original operation and mapping |
+| Custom data missing/ambiguous | Hold; no newest-transaction fallback |
+| Commerce-owned top-up without subscription | Checkout is available only if the provider can collect the exact Commerce-owned amount without creating a Flexprice wallet credit |
+| Checkout prepared but unpaid | GetTok Commerce ledger remains unchanged; provider payment remains pending |
+| Completed top-up webhook replayed | Exactly one GetTok Commerce payment/credit transition; provider observation reconciliation resumes |
+| Distinct Paddle transactions same invoice/amount | Distinct payment facts; no overwrite |
+| Duplicate/out-of-order webhook | Durable event deduplication and idempotent reducer |
+| Subscription activation mapping fails | Durable retry/held state; no silent HTTP-200 loss |
+| Payment succeeded, invoice reconciliation fails | Replay completes reconciliation |
+| Refund/chargeback | Explicitly approved credit/access policy; no silent spendable-credit retention |
+| Flexprice unavailable | Outbox persists; admission follows approved stale/fail-closed policy |
+| Usage accepted by Flexprice but response lost | Same event ID replayed; no duplicate rating |
+| GetTok crashes after execution commit | Outbox event is delivered after restart |
+| Two products/two accounts | No cross-product or cross-payer spend |
+| Patched source base changes | Build fails until patches are deliberately requalified |
+
+## 9. Delivery order
+
+1. **Source access and pinning:** identify the actual GetTok source repository, obtain a controlled Flexprice source workspace, pin exact source and build.
+2. **Flexprice provider qualification:** prove a provider-only Paddle/payment and invoice/rating workflow that does not mutate canonical commercial state; otherwise defer this provider capability.
+3. **Webhook custody:** durable provider inbox, event reducer, payment idempotency and replay repair, with canonical commercial effects delegated to GetTok Commerce.
+4. **Controlled Flexprice image:** deterministic patch application, source-diff allowlist, tests and disposable deployment, only for qualified provider capabilities.
+5. **Shared Go module:** contracts, API ACL, stable usage identity, durable outbox, fakes and package qualification.
+6. **GetTok host shadow seam:** server-resolved product/account mapping, durable usage outbox, task-path inventory and technical-writer isolation; no admission or debit change.
+7. **Shadow and reconciliation:** compare execution usage with provider aggregation and Commerce evidence without customer debit.
+8. **Commerce integration:** GetTok Commerce admission/reservation/settlement contract and Platform evidence consumer, each in its owning repository and behind accepted decisions.
+9. **Production gate:** resolve owner decisions for payer scope, parallel spend, outage behavior, refund policy, tax authority and legacy cutover; then approve production rollout.
+
+CI queue time is not a blocker. A missing source repository or missing write-capable workspace is a concrete access prerequisite, not a reason to stop independent contract, test and deployment design work.
+
+## 10. Current access and implementation evidence
+
+As of 2026-12-04:
+
+- Flexprice source: `flexprice/flexprice`, audited main SHA `bfd81d7bc373b6b4fb25681df0a2b3b1973662e8`. The connected GitHub installation reports `pull: true`, `push: false`; the owner has explicitly instructed not to create upstream PRs.
+- GetTok upstream parent: `TokenFlux/TokenRouter`, current main SHA `5661dcff282013f87c482563d755dee67a0c5532`; read-only here and not a write target.
+- GetTok product-owned fork: `get-tok/get-tok`, main SHA `fc6e7776331dfb071958668456aaf3aa6aebf3ff`; write access is available. Draft [PR #12](https://github.com/get-tok/get-tok/pull/12) contains the nested, separately versioned `backend/shared-billing` module and its API contract tests.
+- The connected organization does not yet expose a dedicated `get-tok/shared-billing-integration` repository or a separate Flexprice compatibility-build repository.
+
+The Platform repository remains architecture documentation only. The GetTok product fork now contains source changes in PR #12; no Flexprice source has been changed and no E2E is claimed from the module's contract tests. Do not copy Flexprice source into the GetTok module.
+
+The remaining infrastructure prerequisite for the full local Flexprice patch series is an authorized Agent Teams-controlled compatibility/build repository or workspace. This is not a request to create or submit any Flexprice upstream PR.
+
+## 11. Explicit exclusions
+
+- No Flexprice upstream pull requests or upstream branch writes.
+- No full divergent Flexprice fork.
+- No new Paddle client or second Paddle mutation owner.
+- No second wallet, ledger or customer balance.
+- No Payments SDK inside the Flexprice Paddle flow.
+- No shared database or cross-service transaction.
+- No broad GetTok gateway/provider rewrite.
+- No billing plugin in the AI request hot path.
+- No live payments, real customer debit or production cutover before sandbox E2E and owner gates.

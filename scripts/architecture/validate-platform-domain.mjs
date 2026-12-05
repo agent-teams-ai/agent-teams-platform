@@ -23,6 +23,7 @@ const dossierIndexPath = `${DOSSIER_ROOT}/README.md`;
 const productDecisionPacketPath = "docs/domain/product-decision-packet.md";
 const productDecisionResolutionPath =
   "docs/decisions/0007-platform-strategic-context-map-and-first-project-management-slice.md";
+const productDecisionSuccessorPath = "docs/decisions/0011-gettok-commerce-commercial-authority.md";
 const productDecisionIds = [
   "PO-PLAT-001",
   "PO-PLAT-002",
@@ -296,21 +297,42 @@ function validProductDecisionPacketMetadata(metadata) {
   );
 }
 
-function validateProductDecisionResolution(resolution, errors) {
-  const metadata = resolution?.metadata;
+function supersessionRetainsProductDecisions(metadata, successorMetadata) {
+  const supersededProductDecisions = successorMetadata?.supersedes_product_decisions;
+  return (
+    metadata?.status === "superseded" &&
+    successorMetadata?.status === "accepted" &&
+    metadata.superseded_by?.includes(successorMetadata.id) === true &&
+    successorMetadata.supersedes?.includes(metadata.id) === true &&
+    successorMetadata.supersedes_scopes?.includes("commercial-record-ownership") === true &&
+    Array.isArray(supersededProductDecisions) &&
+    productDecisionIds.every(
+      (decisionId) => !supersededProductDecisions.includes(decisionId),
+    )
+  );
+}
+
+function validProductDecisionResolution(metadata, successorMetadata) {
   const acceptedDocuments = metadata?.accepts_architecture_documents;
   const acceptedDecisions = metadata?.accepts_product_decisions;
-  if (
+  const statusIsEffective =
+    metadata?.status === "accepted" ||
+    supersessionRetainsProductDecisions(metadata, successorMetadata);
+  return (
     metadata?.id === "ADR-0007" &&
     metadata?.type === "adr" &&
-    metadata?.status === "accepted" &&
+    statusIsEffective &&
     metadata?.approved_by === "product-owner" &&
     Array.isArray(acceptedDocuments) &&
     acceptedDocuments.includes("domain.product-decision-packet") &&
     acceptedDocuments.includes("domain.context-map") &&
     Array.isArray(acceptedDecisions) &&
     isDeepStrictEqual([...acceptedDecisions].toSorted(), [...productDecisionIds].toSorted())
-  ) {
+  );
+}
+
+function validateProductDecisionResolution(resolution, successor, errors) {
+  if (validProductDecisionResolution(resolution?.metadata, successor?.metadata)) {
     return;
   }
   errors.push("DOMAIN-PO-006 ADR-0007 does not resolve the complete product packet");
@@ -351,13 +373,13 @@ function validateProductDecisionSections(packet, decisions, errors) {
   }
 }
 
-function validateProductDecisionPacket(packet, resolution, errors) {
+function validateProductDecisionPacket(packet, resolution, successor, errors) {
   const metadata = packet?.metadata;
   if (!validProductDecisionPacketMetadata(metadata)) {
     errors.push("DOMAIN-PO-001 product decision packet metadata is invalid");
     return;
   }
-  validateProductDecisionResolution(resolution, errors);
+  validateProductDecisionResolution(resolution, successor, errors);
   validateProductDecisionIds(packet, metadata.decisions, errors);
   validateProductDecisionSections(packet, metadata.decisions, errors);
 }
@@ -373,6 +395,7 @@ export async function validatePlatformDomain(repositoryRoot) {
     index,
     productDecisions,
     productDecisionResolution,
+    productDecisionSuccessor,
     sourceDependencies,
   ] = await Promise.all([
     loadYaml(repositoryRoot, catalogPath, errors),
@@ -382,6 +405,7 @@ export async function validatePlatformDomain(repositoryRoot) {
     loadMarkdown(repositoryRoot, dossierIndexPath, errors),
     loadMarkdown(repositoryRoot, productDecisionPacketPath, errors),
     loadMarkdown(repositoryRoot, productDecisionResolutionPath, errors),
+    loadMarkdown(repositoryRoot, productDecisionSuccessorPath, errors),
     loadYaml(repositoryRoot, sourceDependenciesPath, errors),
   ]);
   validateSchema(catalog, catalogValidator, catalogPath, errors);
@@ -396,7 +420,7 @@ export async function validatePlatformDomain(repositoryRoot) {
   await validateMaterialization(repositoryRoot, catalog, dossiers, errors);
   validateNavigation(contextMap, index, dossiers, errors);
   validateContextMap(contextMap, errors);
-  validateProductDecisionPacket(productDecisions, productDecisionResolution, errors);
+  validateProductDecisionPacket(productDecisions, productDecisionResolution, productDecisionSuccessor, errors);
   return errors;
 }
 

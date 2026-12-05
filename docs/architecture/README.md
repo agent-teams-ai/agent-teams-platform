@@ -10,38 +10,67 @@ summary: Navigation for current and proposed Platform architecture.
 
 - [Shared Research Integration Plan](shared-research-integration-plan.md)
 - [Accepted review source maintenance plan](accepted-review-source-maintenance-plan.md)
+- [Shared Billing / Flexprice provider qualification](shared-billing-platform-flexprice-adoption-proposal.md) and its [implementation plan](shared-billing-flexprice-implementation-plan.md) record the accepted GetTok Commerce authority boundary, provider qualification gates, and bounded E2E plan; they do not authorize production cutover.
+- [Shared Billing Platform — Flexprice adoption proposal](shared-billing-platform-flexprice-adoption-proposal.md)
+  records the proposed multi-product commercial billing boundary, Flexprice
+  qualification, Paddle ownership alternatives, strict GetTok financial
+  separation, parallel-spend owner decision and staged adoption plan.
+
+- [Flexprice critical technical review](shared-billing-flexprice-critical-review.md)
+  examines the actual Paddle bootstrap/charge/webhook path, subscription grant
+  constraints, GetTok settlement overlap, durable usage delivery and owner
+  decisions.
+- [Agent Teams internal billing delivery plan](shared-billing-flexprice-internal-delivery.md)
+  supersedes the earlier upstream-PR delivery route and defines our controlled
+  Flexprice build patches, source pinning, integration module and GetTok work.
+- [Shared Billing Platform implementation plan](shared-billing-flexprice-implementation-plan.md)
+  defines the target repository/module boundaries, Flexprice-owned Paddle fixes,
+  GetTok host seam and optional plugin role, usage outbox, migration, owner gates,
+  E2E qualification and fifteen documented design-review passes.
 
 - [Shared backend reference and Platform applicability](../decisions/0009-shared-backend-reference-and-public-api-hosting.md)
   records the reviewed central stack, public/private API boundary and capability
   scope without changing product ownership or release qualification.
+
 - [Fully Local V1 and shared backend profiles](../decisions/0010-fully-local-v1-and-shared-backend-profiles.md)
   resolves the local V1 scope and preserves common owner code with separate
   composition, lifecycle and qualification responsibilities.
+- [GetTok Commerce commercial authority decision](../decisions/0011-gettok-commerce-commercial-authority.md)
+  records the accepted commercial ownership boundary; provider qualification and
+  implementation remain proposed.
+
 - [Feature module standard adoption](feature-module-standard.md) maps Platform
   ownership and enforcement to the [immutable v1 standard](feature-module-standard-v1.md).
 
 - [Deployment profiles](deployment-profiles.md) defines accepted profile status
   semantics, v1 scope, composition boundaries, and qualification evidence.
+
 - [Managed installation control](managed-installation-control.md) defines the
   accepted split-control, plan acceptance, fencing, offline, upgrade, and custody
   model for future customer-hosted installations.
+
 - [Engineering Foundation adoption](engineering-foundation-adoption.md) records
   exact-version automation, active capabilities, and parity gates before local
   tooling can be replaced.
+
 - [Managed scope-admission executable model](managed-scope-admission-executable-model.md)
   defines its internal test authority, modeled axes, and explicit evidence
   limits.
+
 - [Platform-Orchestrator product relationship and boundary](platform-orchestrator-boundary.md)
   records the independent products, hosted relationship, growth direction,
   integration and reuse constraints, research navigation, and proposed exact
   cross-system contracts. ADR-0007 accepts the Platform-side strategic
   ownership, but not those external compatibility surfaces.
+
 - [Platform-Orchestrator design review](platform-orchestrator-review/README.md)
   contains the eight proposed matrices, models, and state machines required by
   that review gate.
+
 - [Platform strategic context map](../domain/context-map.md) defines the seven
   strategic boundaries, relationships, and explicit exclusions accepted by
   ADR-0007.
+
 - [Bounded-context dossiers](../domain/contexts/README.md) hold tactical design
   and materialization gates. Only Project Management and its first
   `managed-project-scope-admission` slice are currently authorized; the other

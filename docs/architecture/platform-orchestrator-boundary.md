@@ -11,15 +11,17 @@ related:
   - ADR-0004
   - ADR-0005
   - ADR-0007
+  - ADR-0011
 ---
 
 # Platform-Orchestrator Product Relationship and Boundary
 
 This document remains `proposed` for exact Platform-Orchestrator contracts and
 compatibility surfaces. ADR-0007 accepts Platform-side strategic ownership and
-the seven product decisions, but it does not accept provider protocols, ACL
-topology, wire schemas, or Orchestrator-owned models. Those rows still require
-joint review and an owning cross-repository boundary decision.
+the seven product decisions; ADR-0011 accepts the GetTok Commerce/Platform
+commercial ownership split. Neither ADR accepts provider protocols, ACL topology,
+wire schemas, or Orchestrator-owned models. Those rows still require joint
+review and an owning cross-repository boundary decision.
 
 ## Product relationship and growth direction
 
@@ -28,9 +30,11 @@ It can be self-hosted without the commercial Platform. It owns collaboration and
 orchestration capabilities for standalone and managed customers. Platform is
 the commercial hosted control plane around those capabilities: customer
 administration, commercial access, managed delivery intent, and coordination of
-managed Orchestrator deployments through explicit contracts. The broader
-commercial product includes billing, but ADR-0007 leaves accounting, invoicing,
-payments, and their future context boundaries unreserved.
+managed Orchestrator deployments through explicit contracts. The broader commercial product includes billing. Accepted ADR-0011 assigns
+canonical commercial agreements, subscriptions, entitlements, credits, balances,
+reservations, and settlement to GetTok Commerce; Platform retains product policy.
+Exact provider and payment protocols remain subject to qualification and are
+not accepted by this boundary document.
 
 The managed hosted product is intended to run agents on the service operator's
 servers. This does not prescribe one dedicated Orchestrator instance per
@@ -151,10 +155,21 @@ compatible backend artifacts under its proposed assembly owner.
 The [Management authority proposal](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/architecture/authority-and-product-boundary.md)
 refines the candidate shared principal/membership/grant boundary with Identity
 authentication and owner-local authorization. It does not transfer an
-accepted Platform context or change ADR-0007/0008. Commercial entitlement,
+accepted Platform context or change ADR-0007/0008/0011. Commercial entitlement,
 managed placement and product access remain distinct. Exact transfers,
 contracts, renderer and deployment composition require their existing
 owner decisions and qualification.
+
+### Commercial authority (ADR-0011)
+
+Accepted ADR-0011 assigns GetTok Commerce as the canonical commercial authority
+for Merchant/Application catalog, agreements, subscriptions, entitlement
+lifecycle, credits, and commercial settlement. Platform consumes versioned
+evidence and owns product-specific capability decisions and CommercialRestriction
+outcomes. ADR-0011 supersedes only the commercial-record ownership assignment in
+ADR-0007; all other ADR-0007 decisions remain in force. Flexprice is a replaceable
+provider candidate; provider compatibility, API schemas, freshness windows, and
+reservation semantics remain qualification gates.
 
 ## Open mappings and future cooperation
 
@@ -216,8 +231,10 @@ composition, browser/native credential custody, protected query disclosure, and
 the minimum feature-owned dangerous-effect approval boundary. Existing ownership
 remains intact: durable identity, membership, and grant facts belong to the
 configured product authority; the Orchestrator ACL must not become a second
-grant ledger. Commercial authority remains a separate capability, without
-becoming a dependency of standalone Orchestrator.
+grant ledger. Under accepted ADR-0011, GetTok Commerce owns canonical commercial records and
+Platform applies product policy through a narrow evidence contract. ADR-0007
+remains accepted for all other strategic Platform decisions. Commercial access
+does not become a dependency of standalone Orchestrator.
 
 Keycloak plus OpenFGA remains provisional. SpiceDB is a bounded consistency
 comparator, not an accepted provider change. Personal single-owner local access,

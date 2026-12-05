@@ -124,12 +124,32 @@ async function loadAcceptedDecision(repositoryRoot, baselineEntry, decisionId, e
   return decision;
 }
 
-function validateDecisionTarget(decision, decisionId, dossier, target, errors) {
-  const acceptedTargets = decision?.metadata?.accepts_package_targets;
+function supersessionRetainsPackageTarget(decision, successor, decisionId, targetId) {
+  const predecessorMetadata = decision?.metadata;
+  const successorMetadata = successor?.metadata;
+  return (
+    predecessorMetadata?.status === "superseded" &&
+    successorMetadata?.status === "accepted" &&
+    successorMetadata.supersedes?.includes(decisionId) === true &&
+    predecessorMetadata.superseded_by?.includes(successorMetadata.id) === true &&
+    successorMetadata.supersedes_scopes?.includes("commercial-record-ownership") === true &&
+    Array.isArray(successorMetadata.supersedes_package_targets) &&
+    !successorMetadata.supersedes_package_targets.includes(targetId)
+  );
+}
+
+function validateDecisionTarget({ decision, successors, decisionId, dossier, target, errors }) {
+  const metadata = decision?.metadata;
+  const acceptedTargets = metadata?.accepts_package_targets;
+  const retainedByPartialSupersession =
+    metadata?.status === "superseded" &&
+    successors.some((successor) =>
+      supersessionRetainsPackageTarget(decision, successor, decisionId, target.id),
+    );
   if (
-    decision?.metadata?.id !== decisionId ||
-    decision?.metadata?.status !== "accepted" ||
-    decision?.metadata?.approved_by !== "product-owner" ||
+    metadata?.id !== decisionId ||
+    (metadata?.status !== "accepted" && !retainedByPartialSupersession) ||
+    metadata?.approved_by !== "product-owner" ||
     !Array.isArray(acceptedTargets) ||
     !acceptedTargets.includes(target.id)
   ) {
@@ -153,9 +173,28 @@ async function validateOwnerDecision(repositoryRoot, dossier, target, baseline, 
     return;
   }
   const decision = await loadAcceptedDecision(repositoryRoot, baselineEntry, decisionId, errors);
-  if (decision !== null) {
-    validateDecisionTarget(decision, decisionId, dossier, target, errors);
+  if (decision === null) {
+    return;
   }
+  const successorIds = Array.isArray(decision.metadata?.superseded_by)
+    ? decision.metadata.superseded_by
+    : [];
+  const successors = await Promise.all(
+    successorIds.map(async (successorId) => {
+      const successorEntry = acceptedBaselineEntry(baseline, successorId, errors);
+      return successorEntry === null
+        ? null
+        : loadAcceptedDecision(repositoryRoot, successorEntry, successorId, errors);
+    }),
+  );
+  validateDecisionTarget({
+    decision,
+    successors: successors.filter((successor) => successor !== null),
+    decisionId,
+    dossier,
+    target,
+    errors,
+  });
 }
 
 async function validateRegularFile(repositoryRoot, relativePath, errors) {

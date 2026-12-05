@@ -4,6 +4,7 @@
   "title": "Agent Teams Platform documentation metadata",
   "oneOf": [
     {"$ref": "#/$defs/adrAccepted"},
+    {"$ref": "#/$defs/adrSuperseded"},
     {"$ref": "#/$defs/adrProposed"},
     {"$ref": "#/$defs/architectureAccepted"},
     {"$ref": "#/$defs/architectureActive"},
@@ -45,6 +46,7 @@
         "type": {"const": "adr"}, "status": {"const": "accepted"}, "owner": {"$ref": "#/$defs/owner"}, "summary": {"$ref": "#/$defs/summary"},
         "approved_by": {"$ref": "#/$defs/reference"}, "accepted_at": {"type": "string", "format": "date"},
         "supersedes": {"$ref": "#/$defs/references"}, "superseded_by": {"$ref": "#/$defs/references"},
+        "supersedes_scopes": {"$ref": "#/$defs/references"}, "supersedes_package_targets": {"$ref": "#/$defs/references"}, "supersedes_product_decisions": {"$ref": "#/$defs/references"},
         "accepts_architecture_documents": {"$ref": "#/$defs/references"}, "accepts_product_decisions": {"$ref": "#/$defs/references"}, "accepts_package_targets": {"$ref": "#/$defs/references"},
         "related": {"$ref": "#/$defs/references"}, "blocked_by": {"$ref": "#/$defs/references"}, "code_anchors": {"$ref": "#/$defs/codeAnchors"}
       }
@@ -56,6 +58,31 @@
         "id": {"type": "string", "pattern": "^ADR-[0-9]{4}$"}, "type": {"const": "adr"}, "status": {"const": "proposed"},
         "owner": {"$ref": "#/$defs/owner"}, "summary": {"$ref": "#/$defs/summary"}, "supersedes": {"$ref": "#/$defs/references"}, "superseded_by": {"$ref": "#/$defs/references"},
         "related": {"$ref": "#/$defs/references"}, "blocked_by": {"$ref": "#/$defs/references"}, "code_anchors": {"$ref": "#/$defs/codeAnchors"}
+      }
+    },
+    "adrSuperseded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "status", "owner", "summary", "approved_by", "accepted_at"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^ADR-[0-9]{4}$"},
+        "type": {"const": "adr"},
+        "status": {"const": "superseded"},
+        "owner": {"$ref": "#/$defs/owner"},
+        "summary": {"$ref": "#/$defs/summary"},
+        "approved_by": {"$ref": "#/$defs/reference"},
+        "accepted_at": {"type": "string", "format": "date"},
+        "supersedes": {"$ref": "#/$defs/references"},
+        "superseded_by": {"$ref": "#/$defs/references"},
+        "supersedes_scopes": {"$ref": "#/$defs/references"},
+        "supersedes_package_targets": {"$ref": "#/$defs/references"},
+        "supersedes_product_decisions": {"$ref": "#/$defs/references"},
+        "accepts_architecture_documents": {"$ref": "#/$defs/references"},
+        "accepts_product_decisions": {"$ref": "#/$defs/references"},
+        "accepts_package_targets": {"$ref": "#/$defs/references"},
+        "related": {"$ref": "#/$defs/references"},
+        "blocked_by": {"$ref": "#/$defs/references"},
+        "code_anchors": {"$ref": "#/$defs/codeAnchors"}
       }
     },
     "architectureAccepted": {"$ref": "#/$defs/architecture", "type": "object", "properties": {"status": {"const": "accepted"}}},
