@@ -6,6 +6,8 @@ owner: architecture/integration
 summary: Record bounded technical choices, independent review evidence, remaining qualification risks and falsifying scenarios.
 related:
   - ADR-0011
+  - architecture.gettok-native-subscription-launch-plan
+  - architecture.gettok-native-subscription-decisions-and-estimates
   - architecture.shared-billing-flexprice-implementation-plan
   - architecture.shared-billing-phase-1-host-shadow
   - architecture.shared-billing-phase-2-provider-qualification
@@ -20,6 +22,15 @@ ADR-0011's commercial ownership is accepted. The owner delegated engineering
 choices and authorized self-review plus independent subagent review. Additional
 routine approval loops are unnecessary. Actual GitHub protections and release
 controls remain in force.
+
+**Current launch scope (2026-12-05):** the [native-first plan](gettok-native-subscription-launch-plan.md)
+and its [decisions and estimates](gettok-native-subscription-decisions-and-estimates.md)
+govern the proposed first Agent Teams Desktop subscription release. The choices
+and review findings below retain their original shadow/provider/Commerce scope.
+In particular, Commerce strict reservations and Flexprice-delegated payments
+below are not mandatory prerequisites for the native launch. The new proposal
+does not treat historical reviews as qualification of new authorization,
+recurring payments or financial policy, and does not enable two Paddle writers.
 
 ## 1. Selected decisions
 

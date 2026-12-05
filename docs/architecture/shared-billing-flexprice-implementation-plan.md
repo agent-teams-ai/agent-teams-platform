@@ -6,6 +6,7 @@ owner: architecture/integration
 summary: Phased implementation and qualification of GetTok shadow usage, the controlled Flexprice provider and Commerce-owned commercial rollout.
 related:
   - ADR-0011
+  - architecture.gettok-native-subscription-launch-plan
   - architecture.shared-billing-platform-flexprice-adoption
   - architecture.shared-billing-flexprice-critical-review
   - architecture.shared-billing-flexprice-internal-delivery
@@ -25,9 +26,20 @@ choices, implementation, self-review and independent subagent review. This plan
 organizes that work; it does not claim all stages are implemented, qualified in
 a payment sandbox, or deployed to production.
 
+**Native-first launch sequencing (2026-12-05):** the current customer launch
+proposal is the [GetTok Native Subscription Launch Plan](gettok-native-subscription-launch-plan.md).
+It reuses existing GetTok subscriptions and portal, integrates the existing
+Agent Teams Desktop, and proposes a direct native Paddle adapter for monthly
+recurring. This document retains the broader provider/Commerce workstream and
+its historical shadow evidence. Flexprice qualification and the Phase 3
+commercial cutover are not prerequisites for that first launch. Exactly one
+adapter owns the selected Paddle connection/objects; the two profiles are not
+enabled as competing payment writers. ADR-0011's ownership remains unchanged.
+
 ## 1. Plan ownership and reading order
 
-This document is the single entry point for sequence, scope and completion gates.
+This document is the entry point for the broader provider/Commerce workstream's
+sequence, scope and completion gates.
 Detailed procedures live in the phase documents and the owning repository.
 
 | Document | Responsibility |

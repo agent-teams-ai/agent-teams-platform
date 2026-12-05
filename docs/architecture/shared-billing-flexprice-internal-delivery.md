@@ -5,6 +5,7 @@ status: proposed
 owner: architecture/integration
 summary: Agent Teams only delivery plan for a controlled Flexprice build, a separately versioned integration module, and the narrow GetTok host seam. No Flexprice upstream pull requests.
 related:
+  - architecture.gettok-native-subscription-launch-plan
   - architecture.shared-billing-flexprice-implementation-plan
   - architecture.shared-billing-flexprice-critical-review
   - architecture.shared-billing-platform-flexprice-adoption
@@ -21,9 +22,18 @@ entitlements, spendable balances, pricing, or the commercial ledger. This plan
 qualifies each provider capability before enabling it; local host shadow and
 contract work may proceed independently of optional payment qualification.
 
+**Native-first launch sequencing (2026-12-05):** the first customer release now
+follows the proposed [native GetTok subscription plan](gettok-native-subscription-launch-plan.md).
+That route uses a native GetTok Paddle adapter and leaves the Flexprice workstream
+below deferred. The ownership table, secret custody and exclusions in this
+document describe the Flexprice-delegated profile only. They do not forbid a
+native outer payment adapter for a separately selected connection/profile.
+No two adapters may mutate the same Paddle objects; switching an existing
+connection requires a deliberate handover, not parallel activation.
+
 ## 1. Delivery decision
 
-GetTok Commerce owns canonical commercial agreements, subscriptions, entitlements, pricing, credits, balances, ledger, quotas, and settlement. Agent Teams owns the integration, its release qualification, deployment and compatibility maintenance. Flexprice is a replaceable billing-provider candidate and must not become a second writable commercial authority. We do not create a second billing engine, Paddle client, wallet or ledger.
+GetTok Commerce owns canonical commercial agreements, subscriptions, entitlements, pricing, credits, balances, ledger, quotas, and settlement. Agent Teams owns the integration, its release qualification, deployment and compatibility maintenance. Flexprice is a replaceable billing-provider candidate and must not become a second writable commercial authority. Within this delegated profile, we do not create a competing Paddle client, second billing engine, wallet or ledger.
 
 Because the identified correctness defects live inside Flexprice's existing Paddle adapter and webhook reducer, an Agent Teams API wrapper alone cannot repair them. The local delivery maintains a narrowly scoped source diff in the owner-created compatibility fork against pinned official Flexprice source. Build from the reviewed fork commit; any exported patch is derived from that single source, not a second maintained copy.
 
@@ -32,11 +42,13 @@ This is a bounded provider compatibility fork, not a new commercial engine:
 - upstream source remains the immutable base;
 - our patch set changes only the existing Paddle/billing implementation and required tests/migrations;
 - the built image is ours and is qualified independently;
-- GetTok never imports Flexprice internals or Paddle SDK types;
+- GetTok domain/shared contracts never import Flexprice internals or Paddle SDK types;
 - the shared integration Go module talks only to the supported Flexprice API;
-- all Paddle mutations and webhook custody remain inside the single Flexprice deployment.
+- this delegated connection's Paddle mutations and webhook custody remain inside the single Flexprice deployment.
 
 ## 2. Target ownership
+
+This table applies to the Flexprice-delegated profile described here.
 
 | Component | Sole responsibility | Must not own |
 | --- | --- | --- |
@@ -293,7 +305,7 @@ Retain raw provider usage, provider cost, model/provider attempts, technical API
 - Run the patched Flexprice image as a separate service with its own supported dependencies and database.
 - Pin the Flexprice image by digest.
 - Pin the shared integration module by immutable version/commit in GetTok.
-- Keep Paddle secrets only in Flexprice.
+- Keep this delegated connection's Paddle secrets only in Flexprice.
 - Keep Flexprice credentials server-side and least-privileged.
 - Keep GetTok outbox durable through Flexprice downtime.
 - No legacy TokenRouter commercial wallet fallback for a Commerce-managed account; independent legacy billing scopes remain unchanged.
@@ -327,7 +339,7 @@ Retain raw provider usage, provider cost, model/provider attempts, technical API
 ## 9. Execution order and independent work
 
 Use the [implementation plan](shared-billing-flexprice-implementation-plan.md)
-as the single sequence. Host durable shadow, provider source corrections and
+as this workstream's sequence. Host durable shadow, provider source corrections and
 Commerce contract/local tests can proceed in parallel. Optional Paddle payment
 qualification does not block a usage-only profile.
 
@@ -352,7 +364,7 @@ scope accurately rather than calling every workflow green. New host changes
 require new native and hosted evidence.
 
 The [implementation plan](shared-billing-flexprice-implementation-plan.md) is the
-single cross-product sequence. Its phase documents distinguish requirements from
+broader provider/Commerce sequence. Its phase documents distinguish requirements from
 implemented and qualified behavior. Platform contains architecture documentation
 and existing validator changes, not a new billing runtime. Current checks and
 review dispositions are on the PRs, avoiding self-referential status commits.
@@ -361,7 +373,7 @@ review dispositions are on the PRs, avoiding self-referential status commits.
 
 - No Flexprice upstream pull requests or upstream branch writes.
 - No full divergent Flexprice fork.
-- No new Paddle client or second Paddle mutation owner.
+- No competing Paddle client or second mutation owner for this delegated connection.
 - No second wallet, ledger or customer balance.
 - No Payments SDK inside the Flexprice Paddle flow.
 - No shared database or cross-service transaction.
