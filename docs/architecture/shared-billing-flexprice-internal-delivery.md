@@ -428,3 +428,14 @@ The repository's existing `billing.SystemUsageCommand` / `SettlementStore.ApplyS
 **Current safe boundary:** keep PR #12 as an isolated library/outbox qualification. Do not wire it into customer completion, do not route Commerce-managed admission to Flexprice, and do not change upstream-owned TokenRouter settlement files. A future host slice requires an approved product-owned integration seam and a server-resolved Commerce Merchant/Application + billing-account mapping. The seam must atomically persist the event with the correct durable completion/evidence transaction while preserving legacy settlement and task Reserve/Capture/Release for independent legacy scopes.
 
 The organization repository bootstrap issue for the separate Flexprice build workspace is [agent-teams-ai/.github#557](https://github.com/agent-teams-ai/.github/issues/557). It requests a controlled build repository; it does not itself provision that repository or grant additional organization creation capabilities.
+
+## Paddle one-off checkout capability revalidation — 2026-12-05
+
+Current Flexprice `main` `409ade1266dffecf172dcf47654554fb3b8dadad` was traced through the payment-provider resolver and the existing Paddle integration.
+
+- `internal/ee/service/payment_provider_resolver.go`: `gatewayCapabilities` includes Chargebee, Razorpay, Stripe and Nomod; Paddle is not included. A configured Paddle connection therefore cannot be resolved for `IntegrationCapabilityCheckout`, and it is omitted from the customer-facing provider capability list.
+- `internal/integration/paddle/payment.go`: the Paddle PaymentService is explicitly webhook-only; it accepts an already completed external Paddle transaction, creates a Flexprice payment record and reconciles a Flexprice invoice. It does not initiate a checkout/payment link.
+- `internal/integration/paddle/sync_service.go`: its `CreateTransaction` usage is the zero-value subscription bootstrap transaction only.
+- The generic Customer Portal wallet top-up does create a pay-first invoice and checkout session, but its success path completes a Flexprice wallet credit transaction. It is not an acceptable substitute for a provider-only invoice/payment adapter under ADR-0011.
+
+**Disposition:** Stage 2 (standalone paid top-up) is not implemented by the current native Paddle adapter. Do not advertise Paddle checkout by adding a capability-map entry alone. The controlled Flexprice build must either implement a provider-only one-off invoice → Paddle CreateTransaction flow with durable operation correlation and no Flexprice wallet/subscription/entitlement mutation, or explicitly defer one-off top-ups for the first qualified profile. The exact Paddle sandbox must prove no-subscription payment, exact invoice correlation, payment replay and no wallet mutation. No production charge or sandbox run is claimed here.
