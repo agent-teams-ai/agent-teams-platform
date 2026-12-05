@@ -988,11 +988,11 @@ affect duplicate/unknown charge resolution before production rollout.
 
 ## 17. Source revalidation — 2026-12-05
 
-The public Flexprice `main` branch was re-read after the 2026-12-04 release.
-Its current head is `15cafec67952f6e8ea1eb9f31c77c71cd7705e9c`, a release merge
-whose direct first parent is the previously audited baseline
-`bfd81d7bc373b6b4fb25681df0a2b3b1973662e8`. The five implementation-critical
-files were fetched at both refs and have identical Git blob SHAs:
+The public Flexprice `main` branch was re-read at merge commit
+`409ade1266dffecf172dcf47654554fb3b8dadad`; its first parent is
+`15cafec67952f6e8ea1eb9f31c77c71cd7705e9`. The five implementation-critical
+Paddle/webhook/payment files retain the same Git blob SHAs as the audited
+baseline `bfd81d7bc373b6b4fb25681df0a2b3b1973662e8`:
 
 - `internal/integration/paddle/sync_service.go` — `87a708f452f97a1b34407b74980ee013445bd191`;
 - `internal/integration/paddle/webhook/handler.go` — `322f519ef486fd34679a0155abc7e6e3e3f8a825`;
@@ -1000,23 +1000,42 @@ files were fetched at both refs and have identical Git blob SHAs:
 - `internal/integration/paddle/payment.go` — `58f5b6e1a89ace752462f570153fef5d087700a4`;
 - `internal/temporal/workflows/paddle_invoice_sync_workflow.go` — `6d00caea21b3da5f028d16822d83e5b04c384431`.
 
-The event-ingestion and meter-usage path was also fetched at both refs; these
-six Git blob SHAs are identical:
+The event-ingestion and meter-usage path was also fetched at current
+`main`; the six relevant file blobs are:
 
 - `internal/api/v1/events.go` — `70b84412b51f10ea9f174b0c62555e293d3dbac9`;
 - `internal/ee/service/event.go` — `310b2b57ec849d6e8d21f262d0170cde2dda7a61`;
 - `internal/ee/service/meter_usage_tracking.go` — `26a35e605caa68fadcdf69e3506fd0fbea12fae1`;
-- `internal/config/config.go` — `49f04b1137160f6d428e9c085c25d94678bbb884`;
+- `internal/config/config.go` — `32a6f6a981d3b51d023906ab991620cbf9658da1`;
 - `migrations/clickhouse/000001_create_events_table.up.sql` — `b583cf4fbef771415aa700fd9b481e476cb84385`;
 - `migrations/clickhouse/000007_create_meter_usage.sql` — `5af6e0fd590cbac07bcfaf77f6b79718c6b02478`.
 
-Therefore the previously recorded charge-correlation, webhook-acknowledgement,
-payment-replay, single-event dedup-default and Redis-lock fail-open findings
-remain present in the latest public release. This is a targeted eleven-file
-revalidation, not a full-repository diff audit or a controlled-build
-qualification. The detailed findings below remain pinned to the immutable
-baseline SHA; any controlled build must deliberately select and record one
-immutable base and fully audit its patch allowlist.
+The effective single-event Redis dedup setting is deployment-specific. The Go
+struct default and `internal/config/config.yaml` set
+`MeterUsageTracking.RedisDeduplicationEnabled=false`; bulk meter usage defaults
+it to true. The Helm chart's `values.yaml` sets
+`meterUsageTracking.redisDeduplicationEnabled=true`, while its meter-usage
+consumer is disabled by default. A Helm deployment that enables the consumer
+may therefore inherit true unless overridden. The relevant config artifacts
+are also pinned at current main:
+`internal/config/config.yaml` (`a3e09eda4682e05b7e815a71a3c82b8fa406002a`),
+`internal/ee/infrastructure/helm/flexprice/values.yaml`
+(`c7b86718a697be54b68009ed7831a260ff7de68b`), and the corresponding
+ConfigMap template
+(`1d7157e5ddbd87b552542df8bb6f8e140db2c389`). Qualify the rendered ConfigMap
+and actual service configuration for the exact controlled deployment; neither
+Go defaults nor Helm values alone establish the production setting. Both
+single-event and bulk consumers fail open on Redis lock acquisition errors.
+
+Therefore the documented charge-correlation, webhook-acknowledgement,
+payment-replay and ambiguous local payment-update findings remain present in
+current public main. The Redis dedup enablement finding is a deployment
+qualification requirement, not a universal claim that every Helm deployment
+has it disabled. The 24-hour TTL is not a universal provider idempotency
+guarantee. This is a targeted source revalidation, not a full-repository diff
+audit or controlled-build qualification. The detailed findings below remain
+pinned to the immutable defect baseline; any controlled build must deliberately
+select and record one immutable base and fully audit its patch allowlist.
 
 ### 17.1 Subscription-charge correlation is still unsafe
 
