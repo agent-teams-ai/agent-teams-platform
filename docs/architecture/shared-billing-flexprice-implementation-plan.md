@@ -561,7 +561,7 @@ Add a bounded shadow projection path:
 - the Flexprice event is an operational provider projection for rating/reconciliation only. It is not a commercial debit, customer price, entitlement decision or invoice authority;
 - separately define the canonical Commerce usage/settlement contract. GetTok Commerce alone decides customer price, allowance consumption, reservation and settlement;
 - do not perform synchronous Flexprice HTTP after a provider response;
-- retry the exact immutable event ID/body only within the configured provider deduplication horizon; configure outbox `MaxDeliveryAge` below Flexprice's actual Redis dedup TTL and hold older rows for reconciliation;
+- hold ambiguous provider outcomes by default. Enable retries only after the exact Flexprice single-event endpoint has Redis event-ID deduplication enabled and qualified; then set `AllowAmbiguousRetry=true` and a positive outbox `MaxDeliveryAge` below the actual configured dedup TTL. Hold older rows for reconciliation;
 - store provider delivery/attempt state separately from the immutable event payload.
 
 The initial shadow slice must not change request admission, local customer
@@ -861,7 +861,10 @@ and reuse it on retry.
 Therefore the GetTok outbox worker follows these rules:
 
 - 202 moves the delivery to accepted, not invoice-settled;
-- a timeout or 503 retries only with the same event ID and immutable body;
+- `event_id` is a deduplication identity, but it is not an unconditional runtime guarantee: the audited single-event meter-usage consumer defaults `RedisDeduplicationEnabled=false`, while the bulk consumer has a separate default of `true`;
+- a timeout or 503 may be accepted before the response is lost. For the single-event `/v1/events` path, ambiguous outcomes are held for reconciliation by default;
+- enable ambiguous retry only after Redis deduplication is enabled and proven for the exact provider endpoint/deployment, using `AllowAmbiguousRetry=true` plus a positive `MaxDeliveryAge` below the configured TTL;
+- explicit transient rejections such as 429 may be retried without treating them as accepted outcomes;
 - never mint a new event ID because the response was lost;
 - do not assume accepted means aggregated or entitlement-evaluated;
 - reconciliation checks the accepted/aggregated/invoiced stages separately;
