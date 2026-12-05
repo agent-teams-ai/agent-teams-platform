@@ -1409,6 +1409,7 @@ Minimum metrics:
 - admission allow/deny/stale counts by reason;
 - reservations outstanding/expired/unknown (if selected);
 - usage events produced/accepted/retried/held;
+- `dispatch_started` count and oldest age (separate from pending/retry backlog); alert and reconcile stale post-dispatch rows rather than automatically replaying them;
 - oldest outbox age;
 - Flexprice accepted-to-aggregated lag;
 - invoice reconciliation drift;
