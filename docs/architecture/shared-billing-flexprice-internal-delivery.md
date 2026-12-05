@@ -439,3 +439,9 @@ Current Flexprice `main` `409ade1266dffecf172dcf47654554fb3b8dadad` was traced t
 - The generic Customer Portal wallet top-up does create a pay-first invoice and checkout session, but its success path completes a Flexprice wallet credit transaction. It is not an acceptable substitute for a provider-only invoice/payment adapter under ADR-0011.
 
 **Disposition:** Stage 2 (standalone paid top-up) is not implemented by the current native Paddle adapter. Do not advertise Paddle checkout by adding a capability-map entry alone. The controlled Flexprice build must either implement a provider-only one-off invoice → Paddle CreateTransaction flow with durable operation correlation and no Flexprice wallet/subscription/entitlement mutation, or explicitly defer one-off top-ups for the first qualified profile. The exact Paddle sandbox must prove no-subscription payment, exact invoice correlation, payment replay and no wallet mutation. No production charge or sandbox run is claimed here.
+
+## GetTok provider-quota callback is not a general usage outbox seam
+
+A follow-up inspection of current GetTok `main` confirms that `SettlementStore` exposes a transaction-bound `ProviderQuotaOutbox` callback, but it is narrowly scoped to provider scheduling when provider quota crosses its threshold. Its only invocation occurs inside the positive provider-quota increment branch for eligible provider types. It is not called for every completed customer usage event and does not carry a general usage-event contract.
+
+Do not repurpose this callback as a shared-billing outbox by smuggling customer usage into provider quota semantics. It would omit ordinary usage events and conflate provider scheduling with customer commercial delivery. The existing callback therefore does not change the host seam conclusion: an owner-approved general completion transaction hook is still absent, and the provider outbox must remain semantically separate.
