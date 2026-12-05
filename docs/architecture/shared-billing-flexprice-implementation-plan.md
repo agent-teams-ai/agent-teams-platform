@@ -34,8 +34,8 @@ Detailed procedures live in the phase documents and the owning repository.
 | --- | --- |
 | [Phase 1: host shadow](shared-billing-phase-1-host-shadow.md) | Enrollment, durable completion intake, atomic settlement/outbox, recovery and legacy compatibility |
 | [Phase 2: provider qualification](shared-billing-phase-2-provider-qualification.md) | Controlled build, provider-only payments, cross-repository contract and sandbox acceptance |
-| [Phase 3: rollout and operations](shared-billing-phase-3-rollout-operations.md) | Commerce evidence, reservations, migration, restore and operating limits |
-| [Review and decisions](shared-billing-review-and-decisions.md) | Selected defaults, meaningful alternatives, twelve review dimensions, residual risks and evidence |
+| [Phase 3: rollout and operations](shared-billing-phase-3-rollout-operations.md) | Purchased subscriptions across projects/partners, Commerce evidence, reservations, migration, restore and operating limits |
+| [Review and decisions](shared-billing-review-and-decisions.md) | Selected defaults, meaningful alternatives, concrete review findings, residual risks and evidence |
 | [Internal delivery](shared-billing-flexprice-internal-delivery.md) | Repository ownership, observed source inventory and delivery boundaries |
 | [Critical review](shared-billing-flexprice-critical-review.md) | Pinned source findings and counterexamples; research, not a second active algorithm |
 | [Provider-local plan](https://github.com/agent-teams-ai/flexprice-compat/blob/main/compat/plan.md) | Flexprice files, migrations, operation reducers and reproducible image; follow its working PR until merged |
@@ -66,19 +66,28 @@ subscription or wallet. Provider delivery preserves uncertainty after ambiguous
 outcomes. A later Commerce-managed cutover changes the sole financial writer
 only after its own contract, concurrency and migration gates pass.
 
-### Observed baseline
+### Observed delivery boundary on 2026-12-05
 
 | Surface | Source / state | Evidence boundary |
 | --- | --- | --- |
-| GetTok library | [PR #12](https://github.com/get-tok/get-tok/pull/12), baseline `40f81e685a1bac5c61b4cff3c7a5612f2a20ea08` | Isolated library PR workflows passed; a separate same-head push Go run failed an Airwallex fixture, so this is not a blanket green claim; new host code needs fresh evidence |
-| Platform decisions | [PR #76](https://github.com/agent-teams-ai/agent-teams-platform/pull/76), reviewed baseline `10c76c10ac2db62a05b23525627ebbb15a17b806` | ADR-0011 and scoped supersession represented; prior native documentation checks do not certify this new plan head |
-| Controlled provider | [agent-teams-ai/flexprice-compat](https://github.com/agent-teams-ai/flexprice-compat), owner-created fork initially at `409ade1266dffecf172dcf47654554fb3b8dadad` | Source exists in the controlled repository; creation is no longer a prerequisite |
-| Host completion | Implementation in the existing GetTok PR | Subject to Phase 1 intake, transaction and actual composition tests |
-| Payments / cutover | Source audit and detailed design | No successful Paddle sandbox, live commercial migration or production readiness is asserted here |
+| GetTok module and host shadow | [Merged PR #12](https://github.com/get-tok/get-tok/pull/12), [source `3cf5b613`](https://github.com/get-tok/get-tok/commit/3cf5b613627c5e5ee793dd2871d2bd559d656252) | Durable intake/settlement/outbox/recovery implemented; native CI, PostgreSQL integration and composed identity TEST checks passed; recording/dispatch remain default-off |
+| Platform ownership and plans | [Merged PR #76](https://github.com/agent-teams-ai/agent-teams-platform/pull/76), source `7fcc756aa123cfce86a1396cf69c8027aa8531f8` | ADR-0011 and bounded delivery plans merged; their checks do not implement a Commerce consumer |
+| Controlled provider source | [Merged fork PR #1](https://github.com/agent-teams-ai/flexprice-compat/pull/1), source `01f6124a24987c08b0fbff154a07a229f6258be4` | Real upstream-linked fork and controlled source bootstrap; zero provider behavior patches, no qualified payment image or sandbox |
+| Native GetTok subscriptions | Existing current-user plans, grants, purchases and billing UI | Useful reuse source; not yet an issuer/account-scoped purchased subscription shared across products |
+| Commerce product / partners / cutover | Planned below; provider and product gates still required | No shared-plan customer UX, Agent Teams consumer, partner acceptance or production migration is asserted |
 
 Live check results belong on the PR. Do not create commits only to replace a
 self-referential “current green head.” Historical evidence remains tied to its
 exact source and behavior; changed inputs require appropriate fresh checks.
+
+**Shadow is not a finished subscription product.** It observes existing GetTok
+settlement reliably after durable intake; it does not create commercial plans,
+checkout, a cross-product subscription or a shared spending authority. Existing
+native GetTok subscriptions continue to work in their original scope. The new
+product requirement is one purchased Agent Teams subscription explicitly usable
+across projects and participating partners, with one canonical allowance and
+attributed consumption. Reusing a plan definition for different customers is a
+separate operation. See Phase 3 R0 and Q3 for the minimum contract.
 
 ## 3. Ownership and one-writer model
 
@@ -153,6 +162,16 @@ Local atomicity tests with a controlled
 HTTP double do not need Paddle credentials. Provider mutation and payment sandbox
 qualification need an actual authorized disposable environment.
 
+Phase 3A is a product workstream, not only a small provider adapter. Its delivery
+order is: account/catalog/subscription core and shared allowance contract;
+customer/admin billing portal; first Agent Teams capability and GetTok managed
+request/task integration; then one explicitly accepting partner. Design the
+multi-consumer identity and allowance relationship in the first core slice and
+exercise two independent consumer fixtures before freezing it. Add the actual
+partner only after its own scope/consent and runtime acceptance pass. Provider
+qualification and portal work can proceed in parallel against that owned
+contract; production paid rollout waits for the capabilities it actually uses.
+
 ## 6. Invariants across all phases
 
 1. Authenticate first. Derive key/payer/product identity from trusted state;
@@ -206,33 +225,162 @@ for the current slice rather than waiting for another approval:
   protections/required checks; do not invent a separate human-review prerequisite
   or label an agent critique a GitHub `APPROVED` submission.
 
-Broader payer sharing, product bundles, tax economics and live migration affect
-customer contracts. Their bounded options and stage-specific defaults are in
-[Review and decisions](shared-billing-review-and-decisions.md). They do not block
-an observation-only shadow or controlled source qualification.
+Explicit reuse of one purchased Agent Teams subscription across projects and
+participating partners is now a product requirement. The minimum issuer,
+subscription, coverage, pooled allowance and partner-acceptance relationship is
+defined in [Phase 3](shared-billing-phase-3-rollout-operations.md); Q3 records the
+choice and alternatives. Unrelated customer accounts are never merged by login
+or plan name. General marketplace payouts, arbitrary bundles, tax economics and
+live migration keep their own bounded scope. None is implied by shadow or
+controlled source qualification.
 
 ## 8. Incremental estimates and complexity control
 
-P is handwritten production/integration code and T is tests/fixtures. These are
-judgment ranges after the existing module baseline, not measured diffs, SLAs or
-probabilities. Assume one experienced engineer with listed prerequisites and
-focused review. Exclude upstream source, generated code, documentation and external
-waiting. Overlapping estimates must not be summed as independent promises.
+### 8.1. Estimate basis and exclusions
 
-| Slice | P LOC | T LOC | Engineer-days | Complexity /10 | Expected reliability /10 for declared scope | Confidence /10 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Numeric and dispatch-time fixes | 30–120 | 80–220 | 0.5–1.5 | 4 | 9 | 8 |
-| Enrollment, durable intake and atomic shadow | 350–750 | 450–900 | 3–6 | 7 | 9 | 7 |
-| Dispatcher lifecycle and bounded operator commands | 80–180 | 120–250 | 1–2 | 5 | 8 | 7 |
-| Provider operations and webhook repair | 650–1,300 | 900–1,800 | 6–12 | 8 | 9 | 6 |
-| Provider-only standalone collection | 250–600 | 400–850 | 3–6 | 7 | 9 | 5 |
-| Commerce contract and first scoped consumer | 350–750 | 600–1,100 | 4–8 | 7 | 9 | 6 |
-| Migration, restore and reconciliation tools | 180–400 | 300–650 | 3–6 | 7 | 9 | 6 |
+P is additional handwritten production/integration code, including hand-maintained
+SQL; T is additional tests/fixtures. Count new or substantially changed logic
+once, not all lines in an existing file. These are engineering ranges, not measured
+diffs, line quotas, probabilities or delivery promises. Days assume one experienced
+engineer with the named prerequisites and focused implementation/review; they
+exclude provider access, external review/queue time and unrelated foundation work.
+Generated Ent/Wire/SDK code, vendored upstream source, documentation, unchanged
+code, snapshots and assets are excluded. Physical line count is not a quality
+target.
+
+The estimate reuses the inspected GetTok
+[subscription model](https://github.com/get-tok/get-tok/blob/3cf5b613627c5e5ee793dd2871d2bd559d656252/backend/internal/billing/subscription.go),
+[current-user API](https://github.com/get-tok/get-tok/blob/3cf5b613627c5e5ee793dd2871d2bd559d656252/backend/internal/billing/httpapi/subscription_handler.go),
+[subscription UI](https://github.com/get-tok/get-tok/blob/3cf5b613627c5e5ee793dd2871d2bd559d656252/frontend/src/views/user/SubscriptionsView.vue)
+and existing purchase/order/admin presentation. Their `UserID`/`PlanID`, routing
+groups and fixed-duration native grants are not already Commerce billing accounts,
+Applications or automatic recurring subscriptions. The
+[shared module](https://github.com/get-tok/get-tok/blob/3cf5b613627c5e5ee793dd2871d2bd559d656252/backend/shared-billing/README.md)
+provides provider projections and ingestion; it is not the missing authoritative
+Commerce account/subscription/reservation SDK.
+
+Bound the first product to one issuer, one currency/declared tax profile, a small
+plan family, fixed-term purchase/explicit repeat purchase, immutable offer terms,
+two own consumers and the named first partner. Use existing qualified identity
+and product authorization for those scopes. New generic IAM/membership, shared
+Management/Frontend foundations, full partner portal, marketplace settlement,
+cross-currency pooling and arbitrary proration/discount logic are separate owner
+work, not silently supplied by these LOC. An unavailable authority contract is
+a real readiness dependency; no temporary duplicate is assumed. Production
+operations need real environment evidence in addition to the code estimates.
+
+The earlier 350–750 P / 600–1,100 T estimate described a narrow consumer seam
+with owner contracts already available. It was not an estimate for the entire
+catalog/subscription product, administration or partner experience. The table
+below replaces those overlapping rough slices with explicit remaining work.
+Phases 0 and 1, numeric fidelity and host shadow are already implemented and are
+not charged again. Historical phase estimates remain design history, not measured
+implementation size.
+
+### 8.2. Remaining non-overlapping work
+
+C is complexity (higher costs more), N is achievable reliability for the declared
+scope **after its gates**, U is confidence in architectural fit, and E is
+confidence in this LOC/time estimate, all out of 10. None describes current
+production reliability. The central backend/provider rows are Go/SQL and native
+integration tooling; the portal is existing Vue/TypeScript; the first Platform
+consumer is TypeScript. No stack migration is included.
+
+| Slice and owned result | P LOC | T LOC | Engineer-days | C / N / U / E |
+| --- | ---: | ---: | ---: | --- |
+| 2A. Controlled build + usage ingestion/replay qualification | 350–750 | 700–1,300 | 4–7 | 7 / 8 / 8 / 6 |
+| 2B. Provider-only charge, durable inbox, repair and first collection route | 1,100–2,300 | 1,500–2,800 | 10–18 | 8 / 9 / 8 / 5 |
+| 3A.1. Commerce accounts, versioned catalog and purchased subscription lifecycle | 1,800–3,200 | 2,200–4,000 | 12–20 | 7 / 8 / 8 / 6 |
+| 3A.2. Shared allowance, atomic reservation/capture/release and evidence | 1,200–2,200 | 1,800–3,200 | 9–16 | 8 / 9 / 9 / 6 |
+| 3A.3. Customer/admin billing portal by adapting existing GetTok UI | 2,000–3,500 | 1,500–3,000 | 10–18 | 6 / 8 / 8 / 6 |
+| 3A.4. First Agent Teams consumer, missing Commerce client, capability gate and thin status/portal link | 1,000–2,000 | 1,400–2,800 | 8–14 | 7 / 8 / 8 / 5 |
+| 3A.5. GetTok managed request/task authority cutover and recovery | 1,000–2,000 | 1,500–3,000 | 8–14 | 8 / 9 / 8 / 6 |
+| 3A.6. Partner acceptance, account consent and attribution in Commerce | 450–900 | 750–1,400 | 6–10 | 8 / 8 / 7 / 5 |
+| 3A.7. First partner runtime adapter using the shared contract | 600–1,200 | 900–1,800 | 5–9 | 7 / 8 / 7 / 4 |
+| 3A.8. Partner scope, delegated visibility and revocation UI delta | 800–1,500 | 600–1,300 | 4–8 | 6 / 8 / 8 / 5 |
+| 3B. Cohort migration, restore and reconciliation operator tools | 250–550 | 450–900 | 4–7 | 7 / 9 / 8 / 6 |
+| Later additional own-product adapter after the shared client exists, per product | 400–900 | 700–1,300 | 3–6 | 5 / 8 / 8 / 6 |
+
+Scope accounting prevents double counting:
+
+- 3A.1 owns canonical account/offer/subscription state, provider-observation
+  reduction and commercial coverage. 3A.2 owns period allowances, concurrency,
+  evidence and reserve/capture/release. Own-project/Application sharing is
+  included in those rows; Q3's smaller coverage estimate is a sub-slice.
+- 2B owns provider operations and observations, not canonical Commerce grants.
+  Its first collection route is included; do not add the old standalone
+  collection estimate or every overlapping provider-local subphase again.
+- 3A.3 includes account selection, included Applications, shared quota and
+  per-scope usage, plan version administration, checkout/orders and native
+  loading/error/recovery reuse. 3A.8 contains only partner-specific additions.
+- 3A.4 includes the missing handwritten Commerce client/ACL and first product
+  capability path, not a replacement frontend or new Management module. 3A.5
+  reuses the contract but separately changes GetTok admission, task funds and
+  durable completion to one Commerce writer; shadow itself is not rewritten.
+- 3A.6 is the central cross-Merchant policy delta; 3A.7 is its actual external
+  consumer adapter. The later own-product row is an alternative future increment,
+  not another fee for either already counted consumer or the first partner.
+- 3B owns migration/restore/reconciliation tools and adverse drills. Ordinary
+  core lifecycle/concurrency tests stay in their owning rows. Summed engineer-days
+  represent effort, not elapsed time or an automatic parallel-speedup claim.
+
+For TypeScript-specific planning, the first Platform client/consumer contributes
+approximately 1,000–2,000 handwritten production TS LOC; the base portal about
+1,200–2,200 TS LOC within its 2,000–3,500 mixed Vue/TS P range. The partner portal
+delta adds about 450–900 TS LOC; a reference partner adapter in TypeScript adds
+600–1,200. Backend/provider/migration estimates add no production TypeScript.
+These are subsets, never additional rows. An actual partner in another language
+needs its own estimate; a TypeScript SDK is not a mandatory partner runtime.
+
+Arithmetic envelopes for the named scope, with no extra own-product adapter:
+
+| Delivery scope | P LOC | T LOC | Combined LOC | Engineer-days |
+| --- | ---: | ---: | ---: | ---: |
+| Two own consumers, base portal, qualified provider and scoped migration | 8,700–16,500 | 11,050–21,000 | 19,750–37,500 | 65–114 |
+| First partner increment: 3A.6–3A.8 | 1,850–3,600 | 2,250–4,500 | 4,100–8,100 | 15–27 |
+| Above scope including first partner | 10,550–20,100 | 13,300–25,500 | 23,850–45,600 | 80–141 |
+
+These totals are the sum of bounded ranges, not statistical confidence intervals.
+Overall estimate confidence is 5/10 until the first scoped Commerce vertical
+slice and real provider capability tests constrain the assumptions. Re-estimate
+there, before promising a release date. The first paid scope can omit a new
+provider path only if an already-qualified sole payment owner supplies the exact
+contract; an unverified fallback cannot make the estimate smaller.
+
+### 8.3. Automatic renewal is a separate capability
+
+The base product estimate covers a fixed-term purchase and explicit renewal by
+repeat purchase. Existing native GetTok issuance does not establish off-session
+recurring collection. True automatic renewal additionally needs verified provider
+support, payer consent/payment mandate, cycle identity, cancellation timing,
+failed-payment/dunning policy, reconciliation and exactly one authorized
+next-period grant. Successful one-off checkout does not qualify that profile.
+
+After the provider's recurring contract is qualified, the incremental estimate
+above the base portal and purchased-subscription core is:
+
+| Automatic-renewal addition | P LOC | T LOC | Engineer-days | C / N / U / E |
+| --- | ---: | ---: | ---: | --- |
+| Commerce cycle/mandate, collection orchestration and lifecycle runtime | 1,000–2,200 | 1,500–3,000 | 8–15 | 8 / 8 / 7 / 4 |
+| Consent, next charge, cancel-at-period-end and past-due/retry UI | 600–1,000 | 800–1,400 | 4–6 | 5 / 8 / 8 / 6 |
+| Conditional combined addition | 1,600–3,200 | 2,300–4,400 | 12–21 | Estimate confidence 4/10 |
+
+The UI delta includes authoritative amount/currency/date, effective cancellation,
+mandate state and unknown/processing handling; it does not rebuild the base
+account/catalog/checkout portal. Approximately 350–650 of its P LOC are
+handwritten TypeScript; the runtime row adds no production TypeScript.
+
+This conditional range excludes provider changes needed to make recurring
+collection possible. It is not an unconditional complete automatic-subscription
+quote. Re-estimate that missing provider delta against the actual recurring
+contract. Unknown provider support is a stop condition for that claim, not
+permission for a second payment writer. If automatic renewal is a launch
+requirement, qualify and include this scope before calling that launch complete.
 
 Reduce unsupported feature scope before weakening atomicity, one-writer or
-uncertainty guarantees. The first slice promises recoverable observation after
-durable intake and unchanged existing commercial behavior, not universal Commerce
-or automatic resolution of every financial ambiguity.
+uncertainty guarantees. A complete payment-enabled product claim requires its
+actual lifecycle, UI, authority, provider and migration evidence; a merged shadow
+or small adapter estimate cannot stand in for those parts.
 
 ## 9. Delivery and evidence
 

@@ -29,6 +29,7 @@ controls remain in force.
 | Initial behavior | Enrolled legacy observation | Changing debit during shadow violates unchanged customer behavior |
 | Mapping | Trusted key/payer with Merchant/Application/account and connection snapshot | Email/browser IDs/bare numeric payer do not prove association |
 | Product namespace | Application reference supplies initial provider ProductID | No duplicate speculative product catalog |
+| Purchased subscription reuse | One issuer-owned subscription with explicit project/Application coverage and one allowance authority; partner acceptance is an additional scoped relationship | Copying a plan or balance into each product does not share one purchased subscription |
 | Completion | Durable normalized intake, then settlement/outbox/receipt atomically | Bare callback plus in-memory retry can lose served work after restart |
 | Projection repair | Retained receipt repairs caches/raw usage/rollups, then done/held | Already-applied financial result alone may leave projections missing |
 | Connection | Captured reference must match configured client | Credential/environment change must not reroute old evidence |
@@ -78,16 +79,55 @@ Flexprice spendable grants, one Commerce transition. No new Go payment service.
 
 ### Q3. Cross-Application payer and packaging
 
-| Option | Boundary / tradeoff | P / T LOC | Days | C / N / U |
-| --- | --- | --- | --- | --- |
-| A. Explicit Application scope | Simple isolation, no implied sharing/bundle | 100–230 / 180–350 | 1.5–3 | 4 / 9 / 8 |
-| B. Common payer, scoped allowances | Purchased funds shared only by agreement; allowances remain distinct | 250–550 / 450–800 | 3–6 | 7 / 9 / 6 |
-| C. Bundle of entitlements | Coordinated lifecycles with partial fulfillment recovery | 350–750 / 600–1,000 | 5–8 | 8 / 9 / 5 |
+The owner requirement added on 2026-12-05 includes reusing one Agent Teams
+subscription across projects and participating partners. The previous selection
+of Application-only purchases was a bounded starting assumption, not this
+product contract. Shadow enrollment remains Application-scoped observation;
+the Commerce-managed design now includes explicit subscription coverage from
+its first schema/API. Accepted ADR-0011 already assigns those commercial records
+to Commerce and is unchanged.
 
-**Selection:** A initially. Shared login/email does not select B/C. Expand only
-for a real product contract. Test different scopes with identical email,
-concurrent spend, partial fulfillment, transfer and late revocation. Phase 1
-enrollment transfers no funds and creates no universal account model.
+These options compare only the **coverage/packaging delta** on the common
+Commerce core, not an entire subscription product or its UI. Their P is Go/SQL;
+additional production TypeScript is zero in this central-owner slice. The
+master plan includes the selected own-scope delta in its core/allowance rows;
+do not add these numbers again.
+
+| Option | Boundary / tradeoff | Incremental P / T LOC | Days | C / N / U |
+| --- | --- | --- | --- | --- |
+| A. Separate purchase per Application | Simple isolation; fails the new one-purchase sharing requirement | 100–230 / 180–350 | 1.5–3 | 4 / 9 / 8 |
+| B. One purchased subscription, explicit coverage and shared allowance | One payer/lifecycle; concurrent consumers reserve against the same authority; optional scoped caps | 300–650 / 500–1,000 | 3–6 | 7 / 9 / 8 |
+| C. One subscription with separate product allowances | One purchase can cover products whose units cannot be pooled; more allocation/reset/partial-change cases | 500–1,000 / 800–1,500 | 5–9 | 8 / 8 / 6 |
+
+**Selection:** B for fungible included credits/units, with C's separate-unit
+semantics only where the actual plan needs different meters. A remains valid
+for unrelated purchases and current legacy behavior, but is not the target
+shared-subscription implementation. Reusing a plan definition across customers
+always creates distinct purchased subscriptions and cannot merge their funds.
+
+Foreign-Merchant acceptance adds an estimated 450–900 P / 750–1,400 T LOC,
+6–10 engineer-days, C/N/U 8/8/7 and estimate confidence 5/10. This is the central
+commercial acceptance/consent/attribution delta, excluding partner adapter and
+UI work counted separately in the master plan. It requires both an accepting
+partner relationship and authorized account-side commercial coverage. General
+membership/delegation remains with the existing authority owner; no new grant
+ledger is introduced in Platform.
+
+The strongest counterexample is two consumers concurrently spending the same
+remaining allowance. Test 100 available units with two reservations of 60:
+outstanding holds plus settled consumption must not exceed 100. Also reject a partner with
+only one of the two required relationships, wrong audience, or stale/revoked
+coverage; preserve original-period settlement through renewal and detach.
+Migration and restore cover every writer against the shared pool, not one
+Application in isolation. Concrete flows and R19–R28 are in
+[Phase 3](shared-billing-phase-3-rollout-operations.md). R29 additionally orders
+revocation against new reservation; a clock boundary without authorized renewal
+cannot create the next paid allowance.
+
+Partner entitlement acceptance does not settle partner revenue. Automated
+payouts, FX, reseller economics and marketplace accounting remain separate
+scope. If a paid partner needs reimbursement, its explicit arrangement must
+exist before that paid profile launches; no silent obligation is omitted.
 
 ## 3. Required review dimensions and concrete findings
 
@@ -110,6 +150,10 @@ disposition. Historical design passes do not replace implementation evidence.
 | 10. Delivery evidence | Stale green heads and human-review prerequisite overstated completion | Exact run/source scope, actual agent findings, protected merge |
 | 11. Fork operations | Inherited effectful workflows could run in fork | Source-only checks and explicitly qualified job ownership |
 | 12. Partial ADR supersession | Native validator accepted non-owner approval and an extra unsupported scope | Tighten successor type/approval/exact scope; seven rejecting fixtures pass after reproducing two failures |
+| 13. Product completeness | A narrow Commerce consumer estimate could be mistaken for finished catalog, subscriptions and customer/admin UX | Separate current native subscriptions, implemented shadow and the remaining non-overlapping product slices |
+| 14. Shared purchased subscription | Initial Q3 Application-only assumption did not cover the owner's project/partner requirement | Explicit issuer subscription, coverage, shared pool and partner acceptance; R19–R30 are planned qualification cases |
+| 15. Shared-pool cutover | An Application-only migration cohort could retain a competing writer for the same purchased allowance | R4 migrates/reconciles the whole shared pool and its obligations; no partial writer split |
+| 16. Reservation and renewal races | An external coverage precheck and unconditional calendar rollover could admit revoked spend or unpaid allowance | Serialize coverage revision with reservation; require authorized renewal before the next paid grant; R24/R29 remain planned tests |
 
 Architecture review found conflicting instructions in all four billing documents;
 this work corrects them. Code findings and passing tests belong to their exact
@@ -132,7 +176,9 @@ rejected dispositions honestly.
 | Provider-only payment path unavailable | Usage can progress; standalone payment unqualified | Exact-image mutation inventory and sandbox, or exclude capability |
 | Merchant/account transfer with pending work | Captured identities remain immutable | Explicit transfer/reconciliation; never reinterpret old events |
 | Old backup predates external effect | Stored absence cannot authorize resend | Isolated restore and provider reconciliation drill |
-| Shared account or bundle not yet contracted | Initial explicit Application scope only | Product contract and negative/concurrency tests before expansion |
+| Shared subscription not implemented | Owner requires project/partner reuse; minimum contract and cases are planned | Qualify shared-pool concurrency, audience/consent, rollover, revocation and whole-pool migration before support claims |
+| Common administration and shared frontend not implemented | Architecture/owner directions exist; production SDK/UI reuse cannot be assumed | Qualify the owning common capability; no temporary Platform IAM or duplicate frontend framework |
+| Partner reimbursement not defined for a paid profile | Entitlement acceptance covers access and attribution only | Establish its explicit financial arrangement before paid partner release; no invented payout/marketplace support |
 | Operational administration/audit not implemented | No new admin endpoint is claimed | Existing-authority provisioning procedure, CAS/audit and numerical limits before enablement |
 | Required test lane or fixture fails | Narrow successful runs do not make whole head green | Resolve failure or document exact unchanged unrelated failure under real repository policy |
 
