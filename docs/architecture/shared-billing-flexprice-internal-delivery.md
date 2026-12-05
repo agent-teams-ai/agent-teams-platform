@@ -406,3 +406,21 @@ Add tests in the controlled `flexprice-compat` workspace for:
 - tax preview total versus final Paddle collection total.
 
 These gates are additive to the existing outbox, Redis-lock-failure, ClickHouse `FINAL`, usage-meter contribution and product/account-isolation tests. No production credentials, live charges, upstream Flexprice changes, or production cutover are part of this qualification.
+
+## GetTok host seam revalidation — 2026-12-05
+
+The product-owned GetTok `main` at the time of this audit does not expose a transaction-bound customer-completion projection hook suitable for the shared-billing outbox:
+
+- `backend/internal/gateway/completion/record_types.go`: `completion.Store.Apply(context.Context, *billing.UsageBillingCommand)` returns only the settlement result. It has no transaction callback or transaction handle.
+- `backend/internal/billing/postgres/settlement.go`: `SettlementStore.Apply` owns the financial transaction and delegates to its own `applyOnce` attempt. The caller cannot insert an outbox row in that same transaction through the public interface.
+- `backend/internal/gateway/completion/record.go`: the completion recorder calls `Apply` and then writes the usage analysis row through `WriteUsage`; this is not one atomic transaction.
+- `backend/internal/app/assembly_billing_wire.go`: Wire binds `completion.Store` directly to the existing `*billingpostgres.SettlementStore`.
+- `backend/internal/app/gateway_completion_billing.go`: the current application composition constructs the existing completion recorders; no Commerce billing-account resolver or transaction-scoped outbox seam is present.
+
+A decorator that calls `Apply` and then inserts the outbox in a second transaction would create a crash window and does not satisfy the atomic completion/evidence requirement. A polling worker or post-commit callback has the same limitation. Do not describe any of these as an atomic host integration.
+
+The repository's existing `billing.SystemUsageCommand` / `SettlementStore.ApplySystemUsage` path is a valid example of a transaction-bound projection callback, but its identity and invariant are provider-attempt-only; it explicitly does not own customer balances, subscriptions, team counters or API-key billing. Reusing it for customer billing by attaching a customer ID would conflate provider cost attempts with customer-rated executions.
+
+**Current safe boundary:** keep PR #12 as an isolated library/outbox qualification. Do not wire it into customer completion, do not route Commerce-managed admission to Flexprice, and do not change upstream-owned TokenRouter settlement files. A future host slice requires an approved product-owned integration seam and a server-resolved Commerce Merchant/Application + billing-account mapping. The seam must atomically persist the event with the correct durable completion/evidence transaction while preserving legacy settlement and task Reserve/Capture/Release for independent legacy scopes.
+
+The organization repository bootstrap issue for the separate Flexprice build workspace is [agent-teams-ai/.github#557](https://github.com/agent-teams-ai/.github/issues/557). It requests a controlled build repository; it does not itself provision that repository or grant additional organization creation capabilities.
