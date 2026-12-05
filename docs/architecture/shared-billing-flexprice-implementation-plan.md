@@ -1844,3 +1844,17 @@ The current GitHub delivery state is:
 - [GetTok host seam and mapping prerequisite #558](https://github.com/agent-teams-ai/.github/issues/558): the authoritative Commerce mapping source and transaction-bound host seam are not yet identified or implemented.
 
 The isolated module is not a completed customer billing integration. No live customer debit, admission switch, provider production cutover or shadow delivery is enabled. Continue independent source review and hosted checks; do not call queued/running checks PASS, and do not weaken branch protection to close round 10.
+
+### Stage 2 source revalidation — standalone top-up is not yet supported by native Paddle
+
+The current Flexprice `main` resolver does not declare Paddle as a checkout-capable provider. Its Paddle PaymentService is webhook-only, and the only current Paddle `CreateTransaction` use is the zero-value subscription bootstrap. Flexprice's generic pay-first wallet top-up would credit a Flexprice-owned wallet and therefore cannot be used as a substitute for GetTok Commerce-owned purchased credits.
+
+Stage 2 must consequently remain NOT QUALIFIED until the controlled compatibility build either:
+1. adds a provider-only one-off invoice → Paddle transaction path with durable operation/correlation and no Flexprice wallet/subscription/entitlement/credit mutation, proven against Paddle sandbox; or
+2. explicitly defers standalone top-ups from the first supported provider profile and narrows the accepted product scope accordingly.
+
+Adding Paddle to the generic checkout capability map without the provider operation and end-to-end webhook recovery is prohibited. The source finding is detailed in the critical review §17.2 and internal delivery revalidation.
+
+### Latest Platform documentation-head qualification
+
+After the prior execution snapshot, the critical review and internal delivery documents were updated with the Stage 2 source finding. The current plan commit will trigger fresh Architecture, Node 26 and Documentation Protocol workflows. Previous green results on `d1e24ee5518f0ea81208fc7745f886923d856daa` do not qualify the new documentation head.
