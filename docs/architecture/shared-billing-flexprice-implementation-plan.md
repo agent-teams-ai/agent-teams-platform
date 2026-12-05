@@ -1837,8 +1837,8 @@ This status is tied to the exact repository heads and is not a claim that the co
 
 The current GitHub delivery state is:
 
-- [GetTok PR #12](https://github.com/get-tok/get-tok/pull/12): isolated SDK/outbox implementation. Code qualification passed on 3392fee8d91f732f2186d116e0c838b66f407a3f; the latest documentation-only head is f177cb014a36e03f3f1ad71e87c4470d9df35709 and its fresh CI/Shared Identity E2E are still running. Security and fork-boundary workflows have completed successfully on that head.
-- [Platform PR #76](https://github.com/agent-teams-ai/agent-teams-platform/pull/76): architecture, implementation plan and source audit. Latest head 87fefb77beca45e1c3dafb048e3492717d861ca3; Node 26 and Documentation Protocol passed, Architecture is still running. The main-maintainer review request remains outstanding.
+- [GetTok PR #12](https://github.com/get-tok/get-tok/pull/12): isolated SDK/outbox implementation. Code qualification passed on 3392fee8d91f732f2186d116e0c838b66f407a3f; the current documentation-only head is 41c471af3b8099d958f6887b1b778214034e7d44. Full code CI, Shared Identity E2E, Security and fork-boundary all passed on the unchanged code head f177cb014a36e03f3f1ad71e87c4470d9df35709; the latest README-only commit has not produced a new workflow run.
+- [Platform PR #76](https://github.com/agent-teams-ai/agent-teams-platform/pull/76): architecture, implementation plan and source audit. Latest pre-fix documentation head 141ffc116d8ff3040dac14eb19dd4d42e1fc32ea; Node 26 passed, Architecture failed on Markdown lint (MD032) and Documentation Protocol was still running. This plan update fixes that list formatting; all three workflows must pass on the resulting exact head. The main-maintainer review request remains outstanding.
 - [Platform PR #70](https://github.com/agent-teams-ai/agent-teams-platform/pull/70): dependent boundary-document update. It must not merge before #76 promotes ADR-0011; its branch also needs current-main reconciliation and fresh qualification afterwards.
 - [Controlled Flexprice workspace #557](https://github.com/agent-teams-ai/.github/issues/557): the dedicated repository does not yet exist. No upstream source or patch is being placed in GetTok, Platform or the unrelated provider-session workspace.
 - [GetTok host seam and mapping prerequisite #558](https://github.com/agent-teams-ai/.github/issues/558): the authoritative Commerce mapping source and transaction-bound host seam are not yet identified or implemented.
@@ -1850,6 +1850,7 @@ The isolated module is not a completed customer billing integration. No live cus
 The current Flexprice `main` resolver does not declare Paddle as a checkout-capable provider. Its Paddle PaymentService is webhook-only, and the only current Paddle `CreateTransaction` use is the zero-value subscription bootstrap. Flexprice's generic pay-first wallet top-up would credit a Flexprice-owned wallet and therefore cannot be used as a substitute for GetTok Commerce-owned purchased credits.
 
 Stage 2 must consequently remain NOT QUALIFIED until the controlled compatibility build either:
+
 1. adds a provider-only one-off invoice → Paddle transaction path with durable operation/correlation and no Flexprice wallet/subscription/entitlement/credit mutation, proven against Paddle sandbox; or
 2. explicitly defers standalone top-ups from the first supported provider profile and narrows the accepted product scope accordingly.
 
