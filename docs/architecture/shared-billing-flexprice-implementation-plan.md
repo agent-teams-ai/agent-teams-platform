@@ -1002,7 +1002,7 @@ provider acceptance can therefore leave an unmapped charge and a Temporal retry
 can charge again. The workflow currently permits three activity attempts.
 
 The required PR A sequence and exact evidence are documented in
-[Critical Review §17](shared-billing-flexprice-critical-review.md#17-source-revalidation--2026-12-04).
+[Critical Review §17](shared-billing-flexprice-critical-review.md#17-source-revalidation--2026-12-05).
 Do not implement a timestamp-only "fix". Add operation metadata and prove its
 round-trip against Paddle sandbox; persist unknown outcomes and reconcile them
 before another mutation.
