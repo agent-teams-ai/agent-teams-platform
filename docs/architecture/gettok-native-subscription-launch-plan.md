@@ -36,6 +36,14 @@ Go-to-TypeScript payment boundary. Owner-side Paddle account configuration may
 be completed later: continue independent code, fixtures and local integration;
 reserve real-provider qualification and paid activation for their actual inputs.
 
+The subsequent UX/SDK clarification selects a simple native connection flow,
+automatic usage observation and applicable Universal SDK reuse. The concrete
+proposal uses Settings → Providers, the existing recipient/model editor and
+Usage; no new navigation or persistent funding-default hierarchy is needed.
+Existing source registration, launch attribution, ledger and refresh lifecycle
+are reused. Service-profile adoption now covers Desktop-to-GetTok as well as
+GetTok-to-payment-host; the embedded Payments SDK retains its own owner.
+
 ## 1. Outcome and reading order
 
 The customer selects GetTok in the existing Agent Teams Desktop, signs in through
@@ -55,7 +63,7 @@ their existing acceptance boundaries.
 | --- | --- |
 | This launch plan | First-release scope, ownership, dependency order, deliverables and completion criteria |
 | [Payments and quota](gettok-native-subscription-payments.md) | Payments SDK reuse, GetTok evidence integration, paid-period identity, grants, quota policy, financial recovery and source-file inventory |
-| [Desktop integration](gettok-native-subscription-desktop-integration.md) | Native application authorization, automatic agent credentials, runtime connection and customer presentation |
+| [Desktop integration](gettok-native-subscription-desktop-integration.md) | Native authorization, concrete screen placement/copy, automatic credentials and Usage observation, service client and runtime connection |
 | [Validation and operations](gettok-native-subscription-validation-and-operations.md) | Focused acceptance scenarios, sandbox evidence, pilot, upstream maintenance, restore and future migration |
 | [Decisions and estimates](gettok-native-subscription-decisions-and-estimates.md) | Ranked alternatives, unresolved commercial choices, non-overlapping LOC estimates and review evidence |
 
@@ -80,6 +88,8 @@ external dispatch is not required to buy or consume a native GetTok subscription
 | Mixed connections within one team | Each selected teammate can use GetTok while others retain an existing supported connection; lead is explicit | Mixed launch, model selection, source attribution and no automatic paid fallback |
 | Models supplied through GetTok | Show the permitted GetTok catalog; DeepInfra is the first internal upstream | Actual model/protocol, streaming, tools, usage and pricing path; a catalog entry alone is insufficient |
 | Reuse usage statistics | Native GetTok reports plus the existing Desktop Usage importer and projections | Days/models/teams/agents without double-counting; exact task/project charging is not inferred |
+| Automatic, understandable Usage | Existing binding registers the source; existing refresh observes it without manual setup | First refresh, bind during refresh, restart/offline, partial data and late correction; subscription balance and attributed history have explicit scope |
+| Use our Universal SDK route | Service profile for both TS/Go network boundaries; embedded profile for the reused Payments library | Owned contract, actual artifact, native generation/check/pack where applicable and real client calls; no copied shared checker or parallel API |
 | Monthly allowance | One allowance for the actual paid subscription period | 28/29/30/31-day periods, late completions and renewal boundaries |
 | Paddle is required | Native GetTok payment integration with automatic recurring collection | Sandbox purchase, renewal, failure, cancellation and recovery |
 | Reuse the existing billing portal | Existing GetTok purchase/subscription/order UI with necessary Paddle additions | Purchase, next renewal, payment management and cancellation |
@@ -344,6 +354,27 @@ the actual first model/runtime combinations, including tools and streaming.
 The [Desktop plan](gettok-native-subscription-desktop-integration.md) records
 the hidden-selector/project-copy gap and the exact existing analytics boundaries.
 
+### 5.6. Minimal placement and automatic Usage
+
+Settings → Providers owns the GetTok account card and subscription management
+link. The existing lead/member model editor owns a compact Connection choice
+and shows the selected source even when collapsed. One explicit bulk action can
+apply GetTok to selected recipients in the current draft; it does not create
+global/team/member payment defaults or alter existing teams after login.
+
+The customer can sign in directly from that editor and return to the same
+draft. The application prepares owned credentials and calls the existing binding
+path, which already creates the usage source. No key, endpoint, source-selection
+or statistics setup screen is required.
+
+The existing Usage page shows a current subscription summary and attributed
+history. It uses the same account view as Settings and the existing analytics
+refresh/ledger. Repeated complete daily/model observations replace their prior
+bucket; local CLI observations of that gateway run are not charged again.
+Offline or unavailable history retains saved values with their age. Other
+clients may also consume the same subscription, so Desktop history is not used
+to reconstruct the server's remaining allowance.
+
 ## 6. Delivery phases and parallel work
 
 Independent lanes may proceed after their shared contract is agreed. Financial
@@ -369,6 +400,9 @@ owner selects another delivery shape. This assignment publishes the plan only.
    Keep real Paddle account setup in the deferred external-input track from the
    payments document. Its absence does not stop source work or disposable
    contract/database/desktop checks; it does limit a real-provider claim.
+6. Record Universal SDK adoption for both actual API owners: contract, applicable
+   generator, public TS/Go facade, exact tool graph and real-client checks.
+   Reconcile the SDK's existing embedded-adoption PR instead of duplicating it.
 
 **Exit:** reviewable contracts with explicit remaining commercial decisions.
 Dependent effects stay disabled until their relevant decision and test pass;
@@ -387,6 +421,8 @@ independently authorized engineering work.
    ownership. Admit the native per-member connection choice without exposing
    key setup, resolve logical-team/project-copy bindings, and explicitly compose
    the selected lead connection. Preserve other participants' supported routes.
+   Reuse bindMember's source registration and preserve the draft during in-row
+   browser sign-in. Keep any bulk selection an explicit draft operation.
 5. Qualify a disposable existing subscriber using actual gateway/CLI paths before
    making the test depend on external payment collection.
 
@@ -459,6 +495,14 @@ and measured for the declared request envelope.
 6. Register native GetTok sources in the existing Usage refresh/import path;
    reuse its daily/model/team/member projections and keep unsupported exact
    task/project attribution explicit. Leave richer native reports in GetTok.
+7. Wire initial binding, foreground/completion observation and the existing main
+   tick to coalesced refresh, including a trailing pass for a changed source.
+   Qualify retained history, partial coverage and bounded repair within available
+   retention coverage;
+   one failed source must not zero or hide healthy sources.
+8. Verify actual placement in Settings, create/launch/edit recipient rows and
+   Usage, using the same controller/read model and existing accessibility
+   patterns. Changing a model or using model sync must not change funding.
 
 **Exit:** a customer completes login, purchase, use, exhaustion, renewal and
 cancellation with truthful status and no manual key manipulation.

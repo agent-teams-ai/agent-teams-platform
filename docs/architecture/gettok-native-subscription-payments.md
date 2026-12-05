@@ -209,7 +209,7 @@ SDK-public evidence and the selected wire format must preserve digest/identity
 meaning; an ad hoc Go JSON serialization is not a new canonical evidence rule.
 
 Sources: [Foundation Universal SDK guide](https://github.com/agent-teams-ai/engineering-foundation/blob/f901cfdf82031e351935da040e023197ceb8b862/docs/reference/universal-sdk.md)
-and the [reviewed organization SDK standard](https://github.com/agent-teams-ai/.github/blob/835d6226f9e6437826e36dfbc067cadf0325d170/docs/universal-sdk-standard.md).
+and the [delivered organization SDK standard](https://github.com/agent-teams-ai/.github/blob/d0a65c6c702e1783dd5ab606371b6ce3797f850b/docs/universal-sdk-standard.md).
 This refines the already counted E3 host/client work; it does not add a public
 multi-language SDK product or a Foundation upgrade to this documentation PR.
 
@@ -246,6 +246,78 @@ No particular agent count or transactions-per-second figure follows from this
 source review. Large inference traffic does not pass through the payment host;
 capacity changes should follow observed payment backlog and latency, not create
 a new scaling platform in anticipation of hypothetical load.
+
+### 2.4 Shared SDK mechanisms and owner adoption
+
+The 2026-12-06 owner follow-up selects maximum applicable reuse of the Universal
+SDK engineering route. Apply it to both actual service-client boundaries and
+retain the embedded Payments library's existing responsibilities:
+
+| Boundary | Profile and owner | Concrete artifact/work |
+| --- | --- | --- |
+| Desktop TypeScript to GetTok Go | Service; GetTok owns its native-application/REST API | Narrow TS facade and owned wire contract, as detailed in the Desktop plan |
+| GetTok Go to the private payment host | Service; payment host owns the admitted transport profile over the SDK public roles | Typed Go facade for the selected operations and native error/unknown behavior |
+| Payment evidence delivered to GetTok | Same joined Service integration, with the existing evidence owner and GetTok receiver | Versioned callback/ACK binding preserving message identity and digest; no new financial envelope model |
+| Payments SDK inside its Node host | Embedded library; Payments SDK | Existing public package/role entrypoints and packed-consumer evidence; host composition does not turn the library into a mandatory service |
+
+Use the current [Universal SDK standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md)
+as owner guidance and the immutable sources in §2.2 as inspection evidence.
+The central standard was delivered by
+[organization PR #555](https://github.com/agent-teams-ai/.github/pull/555).
+[Payments PR #33](https://github.com/agent-teams-ai/payments-sdk/pull/33), inspected
+open at 894c1db02c78c1f9ba656cd4dee592fd434735d2, already proposes its embedded
+adoption record and legacy Foundation/FMS/Stack tooling gap. Reconcile with that
+owner record during implementation; do not create another embedded-adoption
+plan or treat the open PR as merged Service qualification.
+
+The host maps only the relevant
+[public SDK roles](https://github.com/agent-teams-ai/payments-sdk/blob/83d8a68fb6b65d4f745368021a374b38e9c311e0/packages/payments-core/src/features/payment-evidence/application/payments-api.ts):
+PaymentsCheckout, PaymentsRead, PaymentsManagement and the owned delivery
+boundary. For example, the buyer read requires both operation and buyer
+identity; privileged processing/inspection remains a worker/operator capability.
+Do not serialize the combined runtime object into a buyer API, duplicate the
+SDK's business types as a new billing domain or create another mutation retry
+owner.
+
+The SDK adoption work is concrete and ordered:
+
+1. Inventory the actual REST/native contract, public SDK roles and relevant
+   adoption record in each API owner. Select exact compatible tool artifacts
+   through that owner's existing dependency/adoption process.
+2. Define the smallest needed owned contract and behavioral vectors. Reuse the
+   accepted REST representation; Foundation's Connect example is not a reason
+   to add a parallel IDL or change the product's transport.
+3. Generate only the selected contract's generated leaves where applicable and
+   write small TS/Go facades. Use injected owner capabilities for credentials,
+   cancellation and transport; keep UI, database transactions and retry policy
+   outside generated DTOs.
+4. Reuse Foundation's public
+   [generation comparison API](https://github.com/agent-teams-ai/engineering-foundation/blob/f901cfdf82031e351935da040e023197ceb8b862/docs/reference/sdk-generation.md)
+   for complete generated-file drift; keep semantic compatibility as its
+   separate existing owner check. Do not create a local replacement comparator.
+5. Wire real generation/check/pack commands into the existing native gate.
+   Install the actual artifacts outside source aliases, then call disposable
+   Go and TS servers from the intended client languages. No compiler-only pass
+   or toy Identity fixture substitutes for these calls.
+6. Execute the developer journey written in the owner guide. Record exact
+   artifacts, useful success, typed refusal, supported targets and unresolved
+   evidence. Keep Foundation/Stack and qualification fixtures outside the
+   runtime dependency closure.
+
+No missing Foundation runtime capability was demonstrated by this review.
+Its guide permits REST, while the maintained cross-language Service example
+uses Connect. If both actual adoptions expose the same reproducible REST
+authoring/checking friction, improve the smallest shared example or mechanism
+in Foundation with those consumer cases. A bounded REST installed-consumer
+example is a credible conditional improvement; a new generator, network runtime,
+schema registry or language framework is not justified by this plan.
+
+That conditional Foundation improvement is not an entry prerequisite for
+independent native integration. Do not hide a Foundation/FMS/Stack upgrade
+inside SDK-wrapper work or initialize a disallowed compiler to pass a check.
+The assigned owner records that exact tooling gap and completes the applicable
+adoption before claiming its dependent SDK gate. This documentation PR changes
+no SDK source, toolchain or release.
 
 ## 3. First supported commercial profile
 

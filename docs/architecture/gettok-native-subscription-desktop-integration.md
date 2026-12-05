@@ -57,6 +57,15 @@ E2E uses a disposable sub2api stand; it does not establish GetTok compatibility.
 The existing frontend and Management repository checkpoints likewise do not
 provide a qualified replacement client SDK for this native slice.
 
+The 2026-12-06 UX follow-up inspected the existing settings, roster and Usage
+composition again. Desktop main still uses the source pin above. Active
+[Desktop PR #982](https://github.com/777genius/agent-teams-ai/pull/982), inspected
+at head [6b28ab09a783db36e0cb11bc9152e4e3e037b08f](https://github.com/777genius/agent-teams-ai/blob/6b28ab09a783db36e0cb11bc9152e4e3e037b08f/src/renderer/components/settings/SettingsContent.tsx),
+adds a generic gateway settings section but does not deliver native GetTok UX;
+its member selector remains hidden. Refresh that composition before implementing
+this slice. Neither waiting for that PR nor exposing its manual gateway form is
+a prerequisite for planning the native account experience.
+
 ## Ownership and identity boundaries
 
 | Responsibility | Owner | Desktop responsibility |
@@ -88,9 +97,106 @@ ownership is not automatic admission of organization sharing in this launch.
 
 ## User journey and visible states
 
+### Placement in the existing interface
+
+Owner direction on 2026-12-06: make the connection understandable without
+technical setup or extra screens. Use three existing surfaces and one shared
+account view; this is a product proposal within E1, not a frontend migration.
+
+| Surface and existing component | Proposed placement and visible content | Interaction |
+| --- | --- | --- |
+| Settings → Providers, SettingsContent | GetTok account card before the existing provider cards | Sign in; after connection show account, plan, available allowance, paid period and renewal state; primary action Manage subscription, secondary Usage; disconnect in the card menu |
+| CreateTeamDialog and LaunchTeamDialog through TeamRosterEditorSection | Compact connection choice immediately before the model choice in the lead/member editor; collapsed row shows connection and model | Choose GetTok or the actual named existing connection; the same row starts sign-in if necessary |
+| EditTeamMemberDialog through its existing single-member editor | Reuse that connection/model control | Preserve the existing Save, Restart and Relaunch behavior and state when a change will apply |
+| TokenUsageDashboard | One compact GetTok subscription summary above the existing analytics, with account/period and the same status as Settings | Read remaining allowance, use the existing date/team controls, open subscription management or refresh |
+
+The exact reuse seams are
+[SettingsContent](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/renderer/components/settings/SettingsContent.tsx),
+[TeamRosterEditorSection](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/renderer/components/team/members/TeamRosterEditorSection.tsx),
+[LeadModelRow](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/renderer/components/team/members/LeadModelRow.tsx)
+and [EditTeamMemberDialog](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/features/team-provisioning/renderer/ui/EditTeamMemberDialog.tsx).
+The existing Settings Providers container keeps active forms mounted across
+section changes. Preserve that behavior and the main-owned login attempt.
+Usage already has its navigation entry; do not add a GetTok sidebar section or
+a second billing dashboard.
+
+Use one main-owned connection controller and sanitized read model for these
+views. Each view renders it instead of keeping its own remaining-balance cache,
+login attempt, refresh timer or separate selection state. Existing feature
+controllers, IPC, localization and accessible controls remain the composition
+mechanisms; no new global UI framework is required.
+
+### Minimal visible copy and progressive disclosure
+
+The first card has a short explanation, **Use your GetTok subscription in Agent
+Teams**, and **Sign in to GetTok**. After login it shows the account and plan,
+**Available … until …**, and **Manage subscription**. Use the actual allowance
+unit and period, including any additional applicable daily/weekly constraint;
+do not invent token counts or hide a stricter limit.
+
+In the recipient editor, use **Connection** and **Model**. Display **GetTok** or
+the actual existing connection name, rather than an unexplained Default or
+Gateway value. The runtime remains the existing agent/runtime selection.
+Collapse detailed connection controls into the current model editor, but keep
+the selected connection visible in the collapsed row and mixed-team summary.
+
+Do not show API keys, endpoints, gateway profiles, source IDs, SDK versions or
+DeepInfra configuration in the native flow. A generic manual-provider surface
+may retain its existing owner and audience; choosing GetTok must not route the
+customer through that surface. Payment instructions, invoices and account-wide
+management remain in the existing authorized GetTok portal.
+
+Signing in from a recipient row starts the same account operation and preserves
+the draft, focus and selected recipient. Return to that row after browser
+completion; do not send the user through Settings and then require them to
+recreate the team. Cancellation leaves the prior connection unchanged. No
+toast stream is needed for ordinary refreshes; use inline progress and one
+appropriate next action when the connection cannot be used.
+
+| Situation | Plain visible state | Action |
+| --- | --- | --- |
+| First connection | Sign in to GetTok | Sign in |
+| Browser is open | Finish signing in in your browser | Cancel |
+| Recipient setup is pending | Preparing GetTok for this participant | Automatic recovery; Retry only on a recoverable failure |
+| No eligible subscription | No active subscription for this connection | View plans in GetTok |
+| Payment is being applied | Payment is being confirmed; allowance will update automatically | Wait or open the existing subscription page |
+| Usage is refreshing | Updating usage; retain the previous values | No action required |
+| A statistics read fails | Could not update usage; show the last successful update time | Existing Refresh action |
+| Saved model is unavailable | Choose another available model | Model selector; no silent replacement |
+| Allowance is exhausted | Limit reached; show the server-reported period/state | Manage subscription or wait for the reported renewal |
+
+These labels are copy proposals to localize using the existing product system.
+They are not new protocol states. Unknown, stale and empty remain distinct in
+the read model even where the view uses short text.
+
+### One-time application to a draft, without a defaults hierarchy
+
+For convenience, add a small **Use GetTok for selected participants…** action
+to the existing roster toolbar. It lists the concrete recipients and applies
+ordinary per-recipient selections in the current draft. Lead is included only
+when explicitly selected and supported by its qualified path. The user can then
+change one member back to another connection.
+
+This is one editing operation, not a persistent global/team/member funding
+policy. Signing in does not modify existing teams. Later added recipients do
+not inherit spend authority from a past bulk action. Templates, project copies
+and previously saved teams retain their existing explicit selections.
+
+Show unsupported recipients and model changes before applying them; do not
+partially convert a recipient into an unusable combination. Preserve a model
+only if it is valid for the selected connection and runtime. Otherwise request
+an explicit supported model choice in that same row. The existing model-sync
+control must not copy the lead's payment source or subscription; qualify model
+compatibility for each affected recipient and preserve explicit mixed choices.
+
+Save through the existing logical-team and draft ownership route. Cancelling
+the draft retains the former saved choices and follows existing cleanup for
+unpublished prepared credentials. Editing a running member uses the existing
+restart/relaunch action; historical runs retain their captured source.
+
 ### Connect and use
 
-1. Open the existing provider/connection settings and select GetTok.
+1. Select GetTok in Settings → Providers or in a recipient's existing model editor.
 2. Show the configured service identity and a **Sign in to GetTok** action.
 3. Open the system browser. GetTok uses its existing login, including Identity
    where configured, then asks the user to approve this native client.
@@ -98,8 +204,9 @@ ownership is not automatic admission of organization sharing in this launch.
 5. Read permitted subscription and model choices. If several eligible plans
    exist, ask for an explicit selection; do not choose the most recent payment.
 6. Automatically prepare the selected recipients through the existing gateway
-   feature. This internal work creates/binds their distinct owned credentials;
-   the customer sees only connection progress, never a key setup wizard.
+   feature, including its existing usage-source registration. This internal work
+   creates/binds their distinct owned credentials; the customer sees only
+   connection progress, never a key or statistics setup wizard.
 7. Display the subscription state, allowance unit, applicable periods and
    observation time. Provide **Manage subscription** to open GetTok's portal.
 8. Launch only the recipients whose credentials and runtime mappings are ready.
@@ -338,6 +445,62 @@ consumed refresh token is not a generic recovery strategy. A late refresh result
 cannot revive an explicitly disconnected generation.
 
 ## Main, preload, renderer and runtime custody
+
+### Universal SDK adoption for Desktop to GetTok
+
+Owner direction on 2026-12-06 is to use the shared Universal SDK mechanisms
+where they apply. Apply the **Service profile to this boundary as well as the
+payment host boundary**. A convenient private payment client alone does not
+remove duplicated account/status/usage HTTP code in Desktop.
+
+| Adoption item | Bounded first-launch result |
+| --- | --- |
+| API and contract owner | GetTok owns one REST/native-application contract and its behavior; Desktop does not define a competing server schema |
+| Consumer artifact | Narrow TypeScript client/facade consumed by Desktop main; ordinary public contract entries remain independent of Vue, Electron, Node payment infrastructure and Foundation runtime |
+| Needed operations | Native authorization exchange/refresh under the chosen protocol, connection/status, permitted models, owned-source usage and idempotent recipient operations; exact route/export names are finalized with their owning implementation |
+| Native behavior owners | The main connection controller retains login attempts, credential custody and UI publication; GetTok retains account permission, key ownership and billing; the client maps the wire contract |
+| Generation | Inventory the existing REST contract and selected generator; use that owner route with exact tools where generation applies, without a second Buf/Connect IDL |
+| Checking and packaging | Existing native build/package commands, generation drift where applicable, compatibility checks and a real installed TypeScript client calling a disposable Go server |
+
+Follow the [current Universal SDK standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md)
+and [Foundation authoring guide](https://github.com/agent-teams-ai/engineering-foundation/blob/main/docs/reference/universal-sdk.md).
+The source review uses the
+[delivered standard at d0a65c6c](https://github.com/agent-teams-ai/.github/blob/d0a65c6c702e1783dd5ab606371b6ce3797f850b/docs/universal-sdk-standard.md)
+and [Foundation at f901cfdf](https://github.com/agent-teams-ai/engineering-foundation/blob/f901cfdf82031e351935da040e023197ceb8b862/docs/reference/universal-sdk.md).
+These are an engineering route and reusable checking tools, not an already
+published GetTok client. The inspected Vue API files and its package scripts
+do not establish a generated, packed, native-client SDK.
+
+Implement the facade with injected main-owned transport/credential capability.
+It returns typed results such as unavailable subscription, expired permission,
+incomplete analytics and pending mutation; views do not parse provider payloads.
+Do not transplant the Vue browser-cookie client into Electron or move token
+custody to the renderer. Headless connection logic and reusable wire mapping
+remain separate from the existing React presentation.
+
+Use Foundation's public generation-directory comparator for generated-only
+leaves where appropriate; do not copy that algorithm into GetTok or Desktop.
+Keep authored facade and package/module manifests outside generated output.
+Map sdk:generate, sdk:check and sdk:pack to actual owner commands; no empty
+generator, second task runner or whole-GetTok API rewrite is required. Any new
+independently consumed contract/client package is materialized with this first
+real client, following the owner's package rule, rather than as an empty SDK
+repository. Existing Vue clients are not migrated as a prerequisite.
+
+The minimal installed-consumer proof calls the real Go endpoint for one useful
+status/usage operation and a rejecting authorization/scope case, then exercises
+the relevant exact IDs/amounts, absence, unlimited/unavailable, revision and
+stale-response rules. Include recipient unknown-outcome recovery at its owning
+integration boundary. Foundation's example service does not qualify GetTok
+authorization, and successful compilation alone does not qualify this client.
+
+The [payment SDK adoption](gettok-native-subscription-payments.md#24-shared-sdk-mechanisms-and-owner-adoption)
+owns reuse on the other network boundary and any demonstrated shared-tooling
+gap. This client replaces the already planned wire-facing GetTokAccountClient
+work; the Desktop adapter keeps product orchestration. Count each implementation
+once inside E1/E2, and keep Foundation development-only.
+
+### Existing process boundaries
 
 | Boundary | Allowed data and work | Excluded data and work |
 | --- | --- | --- |
@@ -580,6 +743,12 @@ Launch records must carry that source so CLI-log estimates for the same
 gateway-paid run are not imported again. Merely logging in or receiving a key
 does not connect the two analytics systems by itself.
 
+The source review makes that step concrete:
+[GatewayProviderService.bindMember](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/features/gateway-provider/main/application/GatewayProviderService.ts)
+already creates/restores the source when it saves the binding. Native setup must
+call this existing path; do not add another source registry, registration API or
+customer-facing Connect statistics step.
+
 After this integration, normal Usage refresh imports the declared gateway
 statistics without another scheduler or a new analytics service. The account's
 remaining allowance and Desktop-attributed history may cover different clients
@@ -587,6 +756,136 @@ and therefore need not have identical totals. A displayed gateway cost or quota
 consumption is not automatically an additional card charge under the fixed-price
 subscription. Keep upstream cost, customer-rated usage and collected payments
 separate in both data and labels.
+
+### Automatic observation through the existing lifecycle
+
+The existing [Usage hook](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/features/token-usage/renderer/hooks/useTokenUsageSnapshot.ts)
+refreshes initially and every ten seconds while the document is visible.
+The [main feature](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/features/token-usage/main/composition/createTokenUsageFeature.ts)
+already ticks every sixty seconds, but its current service imports for budget
+activity or rollover rather than unconditionally for managed sources.
+The [binding callback](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/main/services/gateway/composeGatewayProviderRuntime.ts)
+currently retires stopped artifacts without requesting an initial usage refresh.
+These are existing cadences and missing wiring, not a promised freshness SLA.
+
+Implement this sequence inside the current connection and analytics owners:
+
+1. Reconcile the server-owned recipient operation and retain its native
+   account/key/binding references under the current connection generation.
+2. Save the existing gateway binding/source through bindMember. Source identity
+   and launch attribution must be durable before the recipient becomes ready.
+   Failure to fetch optional analytics does not invalidate an otherwise usable
+   inference connection.
+3. Request initial refresh through the existing analytics service. During first
+   load show Updating usage; successful known-empty data can then show no usage.
+   A missing/error response is not evidence of zero.
+4. Persist the source in the existing launch metadata before spawning. Reuse
+   that immutable fact when native sessions are discovered; do not infer the
+   old run's connection from today's roster settings.
+5. Route initial setup, startup/reconnect, foreground return and completed-run
+   observation through the same coalesced refresh entry. A completion signal
+   starts observation; settlement may become visible on a later pass.
+6. Extend the existing main tick's applicability to connected managed sources
+   and authorized pending reconciliation. Preserve visible Usage refresh and
+   its current owner; no per-card/per-member timers or additional scheduler.
+7. Resume from saved source/import state after restart or offline periods.
+   Re-read authoritative status on portal return/renewal observation through
+   the same account controller; no manual source reconnection is required.
+
+GetTok records the authoritative request/settlement facts independently of
+whether Usage is open. Desktop observes them and updates its local projections;
+it never uploads a locally calculated balance to overwrite GetTok. The current
+app process can refresh while Usage is closed. When the app itself is closed,
+local refresh resumes on the next startup within the qualified history coverage;
+this proposal adds no always-running Desktop agent or cloud-sync service.
+
+Keep requests bounded and respect throttling/backoff. Foreground and periodic
+triggers must not fetch the same connection separately for each rendered card.
+Use the existing serialized refresh, plus one coalesced trailing pass when a
+binding/source or connection generation changes during an in-flight pass. The
+current promise-joining behavior alone can miss a newly registered source if
+the earlier pass already read its source list. A burst of member preparation
+sets one dirty generation rather than launching one concurrent scan per member.
+Ordinary polling while a scan is slow must not create an endless trailing loop.
+
+Serialize reads/publication within the owning account generation. A response
+from before account switch, explicit disconnect or source reconfiguration
+cannot overwrite the new account card. Existing immutable historical sources
+may receive their own authorized corrections; they never become the new payer.
+Stop network activity on teardown/revocation while retaining allowed local
+history and visible reconciliation state.
+
+### Updating aggregates once and retaining meaningful history
+
+The existing importer identifies a daily model bucket by source, UTC day and
+model. Its stable event ID is derived from that tuple, not the response payload.
+The [existing ledger](https://github.com/777genius/agent-teams-ai/blob/ece8522d7768e25fcc68de63dbb96ccba68c28f6/src/features/token-usage/main/infrastructure/JsonTokenUsageLedgerRepository.ts)
+replaces values by event ID and commits events/source states together through
+its atomic write. Preserve those mechanisms and the existing exclusion of
+gateway-marked runs from CLI monetary import.
+
+| Observation | Required update |
+| --- | --- |
+| Same complete bucket changes from 3 to 5 units | Replace 3 with 5; do not add them to produce 8 |
+| A confirmed complete available day no longer contains a previously recorded model | Replace that model's bucket with zero using the existing identity |
+| Request failed, fields are missing, or the interval is outside available retention | Retain prior values; report unavailable/partial coverage instead of replacing them with zero |
+| Another key/source reports its own usage | Add that distinct source's buckets, without adding an account-wide total again |
+| The same run also has a local CLI cost estimate | Keep the captured gateway source as its monetary source; do not import a second charge |
+| Key rotates | Register the new fingerprint/source through the existing path; retain old source/bucket identities and authorized repair |
+| A paid month advances without a key change | Keep the source identity and history; renewal does not create an empty replacement history |
+
+The local watermark and a newly written snapshot timestamp are not producer
+revision or proof that old usage is financially final. The current API does not
+supply a per-bucket revision/digest contract; do not invent one. Keep hot-day
+observation frequent and perform older available-day repair in a bounded portion
+of the same refresh lifecycle with a retained local cursor. Do not rescan full
+history on each ten-second UI poll. Freeze the small work budget in the native
+implementation and qualify progress, fairness and cancellation.
+
+Repair may replace old values only inside a confirmed available and complete
+history interval. After raw/aggregate retention removes an interval, an empty
+query result cannot erase previously observed history. Preserve that interval
+as retained/provisional or awaiting reconciliation. A qualified available-range
+contract or the selected narrow deployment retention profile is sufficient;
+this scope does not require a universal event/revision API.
+
+For revoked keys, reuse native account-authorized queries after checking their
+scope. The existing [GetTok usage API](https://github.com/get-tok/get-tok/blob/3cf5b613627c5e5ee793dd2871d2bd559d656252/frontend/src/api/usage.ts)
+already calls dashboard/models with key, date and timezone filters. That query
+is a reuse candidate, not proof that a native-client grant may read every key.
+Qualify access only to the approved application's owned historical sources and
+preserve expired/revoked-grant refusal. Never reactivate a spend credential
+solely to retrieve history.
+
+### One understandable Usage presentation
+
+Show **GetTok subscription — available … until …** as current account-level
+state. Show **Usage in Agent Teams** for this Desktop's attributed history, with
+the existing date/team/model/member views. Its requested date range does not
+change the current-period subscription card. Usage from other supported
+connections retains its existing sources and labels.
+
+Do not reconstruct allowance by subtracting Desktop totals. One subscription's
+balance repeated in several key responses is one balance; account totals and
+their key breakdown are not independent costs to sum. If other clients also use
+the subscription, a short explanation beside the summary is enough: **The
+subscription balance includes usage outside this app**. Avoid new configuration
+or a separate reconciliation screen for that expected difference.
+
+Use source-level last successful observations already stored in the ledger to
+show freshness/partial coverage for the current connection. A global timestamp
+missing because one retained source failed must not hide healthy sources or
+turn all their numbers into zero. Keep saved values during refresh/offline
+periods, and show Last updated with a short delayed-data message where needed.
+Routine recovery is automatic; the existing Refresh action remains optional.
+
+Historical consumption keeps its original account/funding meaning on logout
+or account switch. The current subscription card is scoped to the new selected
+account; retained history is not relabeled as that account's spending. Apply the
+existing local-history/access policy and distinguish the source when displaying
+mixed retained history. Display subscription consumption as allowance usage,
+not a second Paddle charge; keep direct API estimates and collected payments
+separate in the existing billing presentation.
 
 ### Status contract and rendering
 
@@ -644,6 +943,11 @@ interprets dates through its configured calendar and an optional timezone.
 Send an explicit supported UTC request or qualify an equivalent deployment
 contract; test non-UTC server settings and a DST boundary rather than assuming
 the host's timezone matches Desktop.
+
+The current importer consumes model statistics. GetTok's start/end date inputs
+bound that section, while its daily section uses a separate day-count/calendar
+input. A shared response envelope does not establish identical coverage; do not
+sum or reconcile the two sections as if they were the same interval.
 
 Desktop currently stabilizes old usage after 24 hours. GetTok durable settlement
 recovery may appear after that horizon. Qualify a correction/re-read strategy

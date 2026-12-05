@@ -30,6 +30,8 @@ A merged plan does not qualify the described behavior or authorize real charges.
 | Different teammate connections in one team | Requested in the 2026-12-06 follow-up | Admit the currently hidden native connection choice, preserve other routes and qualify project-copy binding |
 | DeepInfra initially behind GetTok | Owner-specified initial upstream | Display the GetTok catalog and qualify each initial model/protocol path; do not promise all vendor models |
 | Existing GetTok reports and Desktop Usage | Requested reuse | Connect managed sources to existing projections; exact task/project cost remains outside daily-aggregate guarantees |
+| Simple placement and automatic statistics | Owner-selected UX goal on 2026-12-06 | Three existing surfaces, no manual key/source setup, one-time draft application and existing refresh/ledger; Q11 records the proposed layout |
+| Maximum applicable Universal SDK reuse | Owner-selected engineering direction on 2026-12-06 | Apply Service to both TS/Go API boundaries and retain Payments embedded ownership; Q12 records the adoption sequence and bounded shared-improvement condition |
 | Paddle account configuration can be deferred | Owner-selected sequencing on 2026-12-06 | Finish independent source/local work; external setup gates only its dependent real-provider and paid-activation claims |
 | Partners and broader Commerce expansion | Future work | Preserve useful references; implement no partner framework in this slice |
 | No separate Agent Teams commercial backend, ledger or frontend rewrite | Current scope boundary | Compose existing GetTok/Desktop; proposed SDK reuse explicitly adds a small private payment runtime, assessed in Q10 |
@@ -174,9 +176,27 @@ source registration before treating 800–1,500 P as confirmed; a wider required
 change revises E1 rather than silently adding a team-management rewrite. This
 lowers E1 estimate confidence to 5/10 without inventing an unsupported new range.
 
+The subsequent UX/source review identified approximately **80–200 production
+TypeScript LOC** for the automatic-refresh wiring: initial binding notification,
+existing main tick/foreground/completion applicability, a coalesced trailing
+pass and source-aware initial/stale/partial presentation. Estimate confidence
+for that narrow wiring is 6/10. It is a named subset of E1's already requested
+automatic source/status integration, not a new analytics feature or an amount
+to add to the total.
+
+Source registration itself already exists in bindMember. Do not estimate or
+implement a second registry. Authorized old-key history and bounded repair
+still need their E1/E2 compatibility check; existing endpoint presence does not
+prove the native-client scope or retention contract. If that check requires
+wider work than the current ranges, revise the owning row with the demonstrated
+gap. Q11's UI work and Q12's SDK work are overlapping explanatory subsets;
+their option-table totals must not be added to E1–E4.
+
 Daily/model/team/member usage import already has native mechanisms, and the
 Foundation Service client/contract work belongs to E3-A. Neither gets a second
 standalone LOC allowance simply because it is now described more clearly.
+The native GetTok Service-client adoption replaces the planned E1 wire facade
+and its E2 owner-contract work; it does not count another client implementation.
 Exact task/project gateway cost, a new analytics system, arbitrary upstream
 protocol translation and a general multi-language SDK remain excluded. The
 overall range assumes that the selected DeepInfra routes fit existing GetTok
@@ -482,6 +502,63 @@ Buf/Connect. Replica support is a source-backed correctness mechanism; measured
 throughput and DB failover remain deployment qualification, as detailed in the
 payment document.
 
+### Q11. Native UX placement and recipient convenience
+
+**Owner-selected outcome:** understandable native login, connection/model
+selection and automatic statistics without technical fields. The exact
+placement is an engineering proposal; it does not require another approval of
+ordinary component wiring.
+
+**Recommendation: Q11-A.** Use existing Settings → Providers, the current
+recipient/model editor and Usage. An explicit one-time draft action handles
+bulk selection; no persistent global/team/member funding defaults are introduced.
+
+| Ranked option | Scope and tradeoff | UI P / T LOC; production TS subset | Days | C / N / U / E | Falsifying check |
+| --- | --- | --- | ---: | --- | --- |
+| A. Three existing surfaces with shared state and in-row sign-in | Account management in Providers, selection beside the model, summary in Usage; retain the draft and other connections | 250–500 / 80–160; 250–500 TS, subset of E1 | 2–4 | 4 / 8 / 9 / 5 | Starting sign-in loses the draft, or different cards show different account/allowance state |
+| B. Configure connections only in Settings; recipient rows show the result | Fewer entry points but requires a settings round trip when assembling a mixed team | 180–350 / 60–120; 180–350 TS, alternative UI subset | 2–3 | 3 / 8 / 6 / 5 | A user cannot tell which recipient will consume the selected subscription or must recreate the draft |
+| C. Dedicated GetTok section and onboarding wizard | More space for explanation, but duplicates navigation/account state and exceeds this first-launch UI need | 700–1,200 / 250–450; 700–1,200 TS, replaces the UI subset and requires re-estimating E1 | 5–8 | 7 / 8 / 4 / 4 | The wizard becomes mandatory for routine model/recipient changes or diverges from the existing portal |
+
+The recommended design uses current controls and localization. Its E2E covers
+Settings and in-row login, a mixed team, explicit bulk edit/cancel, model sync
+without a funding change, and compact/keyboard presentation. No proposed
+wireframe or source inspection is user-testing or visual qualification.
+
+### Q12. Universal SDK adoption on both service boundaries
+
+**Owner-selected direction:** reuse the universal SDK mechanism wherever useful.
+The deployed Payments implementation still follows Q10. This refinement selects
+the owner contract/client workflow, not a new payment deployment or Foundation
+runtime.
+
+**Recommendation: Q12-A.** GetTok owns its native REST contract/TS client;
+the payment host owns its transport/Go client and existing evidence delivery.
+Both follow Foundation Service authoring and actual installed-consumer checks.
+Payments remains an embedded library inside the host. Reconcile its open
+[embedded-adoption PR #33](https://github.com/agent-teams-ai/payments-sdk/pull/33).
+
+| Ranked option | Scope and tradeoff | SDK-specific P / T LOC; production TS subset | Days | C / N / U / E | Falsifying check |
+| --- | --- | --- | ---: | --- | --- |
+| A. Apply existing Service mechanisms in parallel at both owners | Owned contracts, narrow facades, native generation where applicable, shared drift/compatibility/pack checks and real TS/Go calls | 400–800 / 300–650; 250–500 TS, subsets of E1/E2/E3 | 4–7 | 5 / 8 / 9 / 4 | A consumer still has a second wire schema, copied checker, hidden workspace dependency or different error/amount semantics |
+| B. A plus a bounded Foundation REST qualification example | Useful only if both adopters reproduce the same gap in the current Connect-focused example; no new generator/runtime | Same 400–800 P; 500–1,100 T including 200–450 shared qualification LOC; 250–500 production TS | 6–11 | 6 / 8 / 7 / 4 | The shared example adds a second transport framework or does not reproduce actual consumer friction |
+| C. Adopt the same owner SDKs sequentially after the first native-auth vertical slice | Same eventual artifacts; reduces early schema churn but delays independent consumer integration | 400–800 / 300–650; 250–500 TS | 4–8 | 5 / 8 / 7 / 4 | Temporary caller-local contract logic persists after the owner artifact becomes available |
+
+The reviewed Foundation already has the needed public generation comparator and
+Service/packed-consumer route. No missing reusable runtime capability was
+demonstrated. Only B's additional **200–450 qualification LOC / 2–4 days**
+is conditional owner-side work outside the core envelope; the shared
+**400–800 P / 300–650 T** stays inside E1/E2/E3. That extra work is not a
+prerequisite or an automatic additional Foundation PR. Independent source work
+continues while exact owner toolchain
+adoption is reconciled. No undocumented legacy dependency upgrade or second
+task runner is included in the SDK-specific estimates.
+
+Generation, compilation, executed service calls, compatibility, release and
+consumer adoption remain separate claims. For the account SDK, main owns
+credentials and GetTok owns authorization. For the payment SDK, the public role
+ports and existing unknown-outcome/consumer ACK semantics remain authoritative.
+The universal mechanism does not choose financial policy or own retries.
+
 ## 6. Focused verification budget
 
 The slice needs representative integration/E2E evidence, not new unit tests for
@@ -490,8 +567,9 @@ every DTO, forwarding method, getter or UI element. Keep existing mandatory gate
 | Boundary | Smallest useful evidence | Budget owner |
 | --- | --- | --- |
 | Login and automatic key | Native auth/challenge, wrong-account rejection, lost-response recovery, logout/reconnect and revocation | E1/E2 |
-| Desktop gateway | Visible native selector, mixed connections, logical-team/project-copy binding, model route, lead, cancellation and portal return | E1 |
-| Status/import | Managed source registration, no duplicate CLI import, response variants, empty versus failed statistics, UTC/finality, stale state and unlimited allowance | E1 and native seam |
+| Desktop gateway | Three existing surfaces, preserved in-row login draft, explicit bulk edit, mixed connections, logical-team/project-copy binding, model route, lead and portal return | E1 |
+| Status/import | Existing source registration, coalesced/trailing refresh, closed Usage, no duplicate CLI import, complete-empty versus failed/retained data, UTC/late repair and account-aware freshness | E1 and native seam |
+| Owner SDK clients | Actual installed TS client to Go and Go client to TS, exact values/errors, owned role scope, generation/compatibility where applicable and runtime closure | Existing E1/E2/E3 owner checks |
 | Initial collection | Exact sandbox amount/currency/price, confirmed completion, durable order/grant and replay | E3 |
 | SDK-to-Go custody | Authenticated supported evidence, native receipt plus effect/held obligation, lost ACK and host restart | E3-A, not a duplicate provider test suite |
 | Monthly renewal | February/day-31, cycle deduplication, failed renewal, key succession and no early activation | E4 |
@@ -664,7 +742,10 @@ they do not retroactively turn earlier conditional decisions into acceptance.
 | 18 | Independent Desktop source reviewer plus root, 2026-12-06 | Found the hidden member selector and logical-team/project-copy gap; recorded native mixed connections, launch-source ownership, model qualification and existing Usage projection limits | Incorporated and independently cross-reviewed; E1 remains provisional |
 | 19 | Independent GetTok source reviewer plus root, 2026-12-06 | Distinguished plans, queued packs and recurring chains; verified existing reports and key-level analytics; prevented pooled quotas, duplicate usage and a blanket DeepInfra compatibility claim | Source-backed clarifications cross-reviewed; no runtime claim |
 | 20 | Independent Foundation/SDK reviewer plus root, 2026-12-06 | Verified Service authoring, typed Go boundary, stable-namespace replicas and per-process limits; added deferred Paddle setup and separate browser-artifact qualification | Reviewed without adding a runtime framework or treating external setup as a coding blocker |
+| 21 | Independent Desktop UX source reviewer plus root, 2026-12-06 | Mapped Settings/recipient/Usage placement, preserved in-row sign-in draft, explicit bulk edits, lead/edit paths and model-sync separation; inspected active runtime composition separately from main | Cross-review passed; no visual or runtime qualification claimed |
+| 22 | Independent Usage source reviewer plus root, 2026-12-06 | Reused bindMember registration, existing refresh/tick and atomic bucket replacement; added trailing refresh, partial freshness, old-key reads and retention-aware repair | Cross-review passed; clarified repair within available coverage, never recovery of deleted source data |
+| 23 | Independent Foundation/SDK reviewer plus root, 2026-12-06 | Applied Service to both API owners, retained embedded Payments roles, reconciled the delivered central standard and open adoption PR, checked subset arithmetic and conditional REST example | Cross-review passed; no new shared runtime or hidden tooling upgrade |
 
-The independent reviewer implemented none of these options, executed no provider
+The independent reviewers implemented none of these options, executed no provider
 mutation and submitted no GitHub approval. Documentation checks do not change
 runtime behavior to IMPLEMENTED or QUALIFIED.

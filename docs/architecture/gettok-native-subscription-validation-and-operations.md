@@ -105,6 +105,7 @@ mutations are authorized by this documentation PR.
 | A15 | Inference grant expired or exhausted | Authorized account-status read and portal navigation still work |
 | A16 | Generic renderer secret-reveal path | New credentials remain protected through all applicable existing paths |
 | A17 | Restore a backup from before a completed application/key revoke | Restored grant, refresh and key state cannot restore revoked spending authority; reconcile native authority or invalidate and require fresh authorization |
+| A18 | Installed TypeScript GetTok client calls the disposable Go native-app API | Owned Service contract preserves exact IDs/amounts, absent/unlimited/unavailable, scope and typed refusal; main retains credentials and Foundation remains development-only |
 
 These are bounded contract tests in owned disposable systems. They do not
 authorize unrelated intrusion testing or relaxation of a credential policy.
@@ -147,6 +148,7 @@ checkout screen, HTTP success or a webhook fixture alone cannot prove it.
 | P29 | Actual Go client calls the disposable TypeScript host | One owned wire contract preserves exact money, supported revisions, absence, scope and typed failure/unknown states; Foundation and source aliases are not production runtime dependencies |
 | P30 | More host instances or overlapping rollout workers are admitted | Recorded total provider-call and database budgets cover the actual count; a per-process mutation limit is not represented as a fleet limit |
 | P31 | Paddle account setup is deferred | Independent auth/UI/native-grant/contract/database work remains runnable; real checkout is inactive and fixture success is not reported as real-provider qualification |
+| P32 | New service facade maps the existing Payments public roles | Buyer-scoped reads/commands and worker capabilities remain distinct; existing evidence identity/digest and mutation-retry ownership survive TS/Go transport |
 
 The first profile must define which adjustments it supports automatically. An
 unexpected price change, partial refund or dispute is not dropped merely because
@@ -227,6 +229,13 @@ claim that focused tests establish an unimplemented hard cap.
 | D18 | A logical team launches in two project copies | Restored native selector resolves the intended binding through the existing team resolver without changing immutable source/credential ownership |
 | D19 | GetTok catalog exposes the first DeepInfra model set | Actual runtime/protocol, streaming, tool call, cancellation, usage and pricing pass for the declared combinations; unknown/unavailable models are not invented or silently replaced |
 | D20 | Existing Usage refresh sees native CLI work and managed GetTok sources | Sources register automatically; daily/model/team/member projections update once, without adding the same gateway run's CLI estimate again or claiming exact task/project cost |
+| D21 | Sign in from Settings and from a recipient model editor | Same account flow and view; draft/focus survive browser return, cancellation and section switch; no native key/URL/source fields |
+| D22 | Apply GetTok to selected draft recipients, change one back, use model sync, then cancel/save | Explicit selections and models match the intended recipients; lead is explicit; no funding inheritance, changed unrelated team or leaked unpublished binding |
+| D23 | Bind a new source during an existing refresh; keep Usage closed with no active budget rules | Existing main lifecycle observes the new source through one trailing pass and bounded ticks; reopening/restart needs no manual statistics setup |
+| D24 | Complete bucket changes 3 to 5; a later response is empty, failed or outside retention | One bucket becomes 5, never 8; only complete available success may zero absent models; failed/unavailable history retains old values and coverage state |
+| D25 | Switch account during refresh or let one retained source fail | Old responses cannot update the new subscription card; history retains its owner and healthy sources remain visible with correct freshness |
+| D26 | Rotate/revoke a key, renew without rotation and receive late usage for an old source | Source identity changes only when required; authorized history repair preserves old buckets and never re-enables a spend key |
+| D27 | Inspect Settings, create/launch/edit recipient rows and Usage on compact widths and keyboard navigation | One coherent connection/model control, visible funding choice, usable focus/labels, long-name handling and the same account summary across views |
 
 The combined launch journey uses the relevant A, P, Q and D cases together:
 sign in, select an eligible native plan in the existing portal, complete payment,
@@ -296,6 +305,28 @@ While CI runs, continue independent documentation, review and bounded local
 verification. Repeat expensive suites only for a concrete uncovered risk, an
 implementation change affecting their boundary, or an existing required gate.
 Do not disable assertions or checks to obtain a green run.
+
+### 8.3 Universal SDK adoption and developer journey
+
+Use the existing Foundation Service authoring route for the GetTok-owned TS
+client and payment-host Go client. Preserve the Payments library's embedded
+profile and reconcile its existing adoption PR. Map each actual SDK's native
+generate/check/pack commands without introducing a task runner or empty
+generation phase. Generated-file equality, wire compatibility, executed client
+behavior and released/adopted artifacts are separate evidence.
+
+Run A18 and P29/P32 with actual packaged/native clients outside source aliases
+and real disposable Go/TS hosts. Exercise the success/refusal path documented
+for the developer, applicable exact values and absence, cancellation and
+unknown-outcome behavior. Preserve the existing SDK consumer's commit-before-ACK
+tests; copying them into every facade is unnecessary. Foundation must not appear
+in the runtime dependency closure.
+
+If the same REST authoring gap is reproduced by both clients, route only that
+shared mechanism/example to Foundation. Ordinary owner contract, facade,
+authentication and financial policy remain in their SDK owners. An optional
+shared REST example, unrelated toolchain migration or deferred Paddle account
+setup must not suspend independent product integration.
 
 The focused test estimates assume this harness reuse. If the required native
 authorization, provider simulator or paid-period fixtures cannot be reused,
