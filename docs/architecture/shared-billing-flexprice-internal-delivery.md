@@ -64,7 +64,7 @@ The build manifest must contain:
 - Docker build definition version;
 - final image digest and SBOM/provenance.
 
-The currently audited source revision is `bfd81d7bc373b6b4fb25681df0a2b3b1973662e8`. This is an audit baseline, not an instruction to build it without rechecking the current release. Before implementation, re-read the exact pinned source and compare the target files with this baseline.
+The audited defect baseline is `bfd81d7bc373b6b4fb25681df0a2b3b1973662e8`. On 2026-12-05, the public Flexprice `main` head was revalidated at `15cafec67952f6e8ea1eb9f31c77c71cd7705e9c` (2026-12-04 release; direct parent is the audited baseline). The five implementation-critical files below have identical Git blob SHAs at current `main` and the baseline: `internal/integration/paddle/sync_service.go` (`87a708f452f97a1b34407b74980ee013445bd191`), `internal/integration/paddle/webhook/handler.go` (`322f519ef486fd34679a0155abc7e6e3e3f8a825`), `internal/api/v1/webhook.go` (`1459ffbc8115d3e1834877c1f4469f7c2dac28bf`), `internal/integration/paddle/payment.go` (`58f5b6e1a89ace752462f570153fef5d087700a4`), and `internal/temporal/workflows/paddle_invoice_sync_workflow.go` (`6d00caea21b3da5f028d16822d83e5b04c384431`). Thus the documented charge-correlation, webhook-custody and payment-replay findings remain present in the latest release. This is targeted source revalidation, not a full-repository diff audit or build qualification. Before creating a controlled image, select one immutable base SHA deliberately and record the complete allowlisted patch diff, patch hashes, toolchain and image provenance; never build from a moving `main` ref.
 
 ### 3.2 Patch boundaries
 
@@ -317,9 +317,9 @@ CI queue time is not a blocker. A missing source repository or missing write-cap
 
 ## 10. Current access and implementation evidence
 
-As of 2026-12-04:
+As of 2026-12-05:
 
-- Flexprice source: `flexprice/flexprice`, audited main SHA `bfd81d7bc373b6b4fb25681df0a2b3b1973662e8`. The connected GitHub installation reports `pull: true`, `push: false`; the owner has explicitly instructed not to create upstream PRs.
+- Flexprice source: `flexprice/flexprice`, latest public `main` revalidated at `15cafec67952f6e8ea1eb9f31c77c71cd7705e9c`, whose direct parent is the audited defect baseline `bfd81d7bc373b6b4fb25681df0a2b3b1973662e8`. The five implementation-critical Paddle/webhook/payment files are byte-identical to that baseline; this targeted comparison does not replace a full source/build qualification. The connected GitHub installation reports `pull: true`, `push: false`; the owner has explicitly instructed not to create upstream PRs.
 - GetTok upstream parent: `TokenFlux/TokenRouter`, current main SHA `5661dcff282013f87c482563d755dee67a0c5532`; read-only here and not a write target.
 - GetTok product-owned fork: `get-tok/get-tok`, main SHA `fc6e7776331dfb071958668456aaf3aa6aebf3ff`; write access is available. Draft [PR #12](https://github.com/get-tok/get-tok/pull/12) contains the nested, separately versioned `backend/shared-billing` module and its API contract tests.
 - The connected organization does not yet expose a dedicated `get-tok/shared-billing-integration` repository or a separate Flexprice compatibility-build repository.

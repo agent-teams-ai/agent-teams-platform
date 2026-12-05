@@ -342,7 +342,7 @@ Define correction events rather than mutating a previously delivered event. Late
 
 ### 6.1 Flexprice acceptance and deduplication are separate boundaries
 
-The pinned Flexprice source (bfd81d7bc373b6b4fb25681df0a2b3b1973662e8) narrows the delivery guarantee:
+The audited Flexprice source baseline (bfd81d7bc373b6b4fb25681df0a2b3b1973662e8), whose five Paddle/webhook/payment files were revalidated byte-for-byte at current `main` `15cafec67952f6e8ea1eb9f31c77c71cd7705e9c`, narrows the delivery guarantee:
 
 - POST /v1/events calls EventService.CreateEvent, which publishes the event and then returns HTTP 202 with the event ID. This proves publisher acceptance only; it does not prove that the meter-usage consumer inserted, rated, or invoiced the event.
 - The public ingestion path does not itself persist an idempotency receipt keyed by event_id. The event ID is carried into the event pipeline, but the API's 202 is not a durable processing receipt.
@@ -984,12 +984,26 @@ hardened existing Go adapter. This is not implementation authorization. The
 owner should approve the bounded change scope and any policy choices that
 affect duplicate/unknown charge resolution before production rollout.
 
-## 17. Source revalidation — 2026-12-04
+## 17. Source revalidation — 2026-12-05
 
-The current public Flexprice `main` branch was re-read during implementation planning.
-Its branch head is `bfd81d7bc373b6b4fb25681df0a2b3b1973662e8`, matching the source
-revision cited above. The conclusions below therefore apply to that exact
-current upstream head, not just an older snapshot.
+The public Flexprice `main` branch was re-read after the 2026-12-04 release.
+Its current head is `15cafec67952f6e8ea1eb9f31c77c71cd7705e9c`, a release merge
+whose direct first parent is the previously audited baseline
+`bfd81d7bc373b6b4fb25681df0a2b3b1973662e8`. The five implementation-critical
+files were fetched at both refs and have identical Git blob SHAs:
+
+- `internal/integration/paddle/sync_service.go` — `87a708f452f97a1b34407b74980ee013445bd191`;
+- `internal/integration/paddle/webhook/handler.go` — `322f519ef486fd34679a0155abc7e6e3e3f8a825`;
+- `internal/api/v1/webhook.go` — `1459ffbc8115d3e1834877c1f4469f7c2dac28bf`;
+- `internal/integration/paddle/payment.go` — `58f5b6e1a89ace752462f570153fef5d087700a4`;
+- `internal/temporal/workflows/paddle_invoice_sync_workflow.go` — `6d00caea21b3da5f028d16822d83e5b04c384431`.
+
+Therefore the previously recorded charge-correlation, webhook-acknowledgement
+and payment-replay defects remain present in the latest public release. This is
+a targeted five-file revalidation, not a full-repository diff audit or a
+controlled-build qualification. The detailed findings below remain pinned to
+the immutable baseline SHA; any controlled build must deliberately select and
+record one immutable base and fully audit its patch allowlist.
 
 ### 17.1 Subscription-charge correlation is still unsafe
 
