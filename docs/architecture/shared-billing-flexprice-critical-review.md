@@ -998,12 +998,23 @@ files were fetched at both refs and have identical Git blob SHAs:
 - `internal/integration/paddle/payment.go` — `58f5b6e1a89ace752462f570153fef5d087700a4`;
 - `internal/temporal/workflows/paddle_invoice_sync_workflow.go` — `6d00caea21b3da5f028d16822d83e5b04c384431`.
 
-Therefore the previously recorded charge-correlation, webhook-acknowledgement
-and payment-replay defects remain present in the latest public release. This is
-a targeted five-file revalidation, not a full-repository diff audit or a
-controlled-build qualification. The detailed findings below remain pinned to
-the immutable baseline SHA; any controlled build must deliberately select and
-record one immutable base and fully audit its patch allowlist.
+The event-ingestion and meter-usage path was also fetched at both refs; these
+six Git blob SHAs are identical:
+
+- `internal/api/v1/events.go` — `70b84412b51f10ea9f174b0c62555e293d3dbac9`;
+- `internal/ee/service/event.go` — `310b2b57ec849d6e8d21f262d0170cde2dda7a61`;
+- `internal/ee/service/meter_usage_tracking.go` — `26a35e605caa68fadcdf69e3506fd0fbea12fae1`;
+- `internal/config/config.go` — `49f04b1137160f6d428e9c085c25d94678bbb884`;
+- `migrations/clickhouse/000001_create_events_table.up.sql` — `b583cf4fbef771415aa700fd9b481e476cb84385`;
+- `migrations/clickhouse/000007_create_meter_usage.sql` — `5af6e0fd590cbac07bcfaf77f6b79718c6b02478`.
+
+Therefore the previously recorded charge-correlation, webhook-acknowledgement,
+payment-replay, single-event dedup-default and Redis-lock fail-open findings
+remain present in the latest public release. This is a targeted eleven-file
+revalidation, not a full-repository diff audit or a controlled-build
+qualification. The detailed findings below remain pinned to the immutable
+baseline SHA; any controlled build must deliberately select and record one
+immutable base and fully audit its patch allowlist.
 
 ### 17.1 Subscription-charge correlation is still unsafe
 
