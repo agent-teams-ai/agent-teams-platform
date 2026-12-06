@@ -117,3 +117,19 @@ Apply it with this repository's instructions, accepted decisions and local
 adoption profiles. This reference does not change pinned architecture contracts
 or certify existing code as conformant.
 <!-- agent-teams:quality-standard:end -->
+
+## Required persistence stack
+
+Follow the organization [MikroORM-first rule](https://github.com/agent-teams-ai/.github/blob/main/docs/backend-stack.md#orm-first-persistence-and-direct-driver-exceptions)
+and its [stable family and qualification evidence](https://github.com/agent-teams-ai/.github/blob/main/docs/backend-stack-versions.md#mikroorm--selected-stable-orm).
+**All new TypeScript/PostgreSQL application persistence uses MikroORM**, not
+Drizzle, Prisma, TypeORM, a standalone query builder or direct pg CRUD.
+Qualify and pin the newest compatible stable package family. Keep ORM types
+and explicit metadata inside the owning persistence adapter, with an
+operation-scoped EntityManager and Host-owned connections. Existing legacy
+adapters remain for essential maintenance only until their qualified
+replacement; do not expand them or broaden source-policy permissions for new
+features. Direct driver operations require a narrow owner-approved exception
+with evidence and an exit condition. Follow [adoption issue #79](https://github.com/agent-teams-ai/agent-teams-platform/issues/79).
+Preserve migrations, ports, behavior and required tests. No unrelated implementation
+or toolchain upgrades are authorized by this instruction.
