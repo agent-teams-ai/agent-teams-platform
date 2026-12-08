@@ -6,6 +6,7 @@ owner: architecture/integration
 summary: Define evidence consumers, migration, operations and E2E acceptance before managed commercial cutover.
 related:
   - ADR-0011
+  - architecture.gettok-native-subscription-launch-plan
   - architecture.shared-billing-flexprice-implementation-plan
   - architecture.shared-billing-phase-1-host-shadow
   - architecture.shared-billing-phase-2-provider-qualification
@@ -14,6 +15,14 @@ related:
 ---
 
 # Shared Billing Phase 3 Rollout Operations
+
+**Sequencing update (2026-12-05):** this is the later Commerce-managed rollout,
+not a prerequisite for the [native GetTok subscription launch](gettok-native-subscription-launch-plan.md).
+The first launch keeps native GetTok as the sole financial authority and defers
+partner federation, generalized cross-Application allowances and this cutover.
+Its [validation and operations plan](gettok-native-subscription-validation-and-operations.md#12-later-migration-to-broader-commerce)
+preserves a later migration route, including moving an entire shared payer pool
+and its outstanding obligations under exactly one writer.
 
 Part of the [implementation plan](shared-billing-flexprice-implementation-plan.md).
 This is the dependency-gated path from observation to Commerce-managed billing.

@@ -10,7 +10,20 @@ summary: Navigation for current and proposed Platform architecture.
 
 - [Shared Research Integration Plan](shared-research-integration-plan.md)
 - [Accepted review source maintenance plan](accepted-review-source-maintenance-plan.md)
-- [Shared Billing / Flexprice provider qualification](shared-billing-platform-flexprice-adoption-proposal.md) and its [implementation plan](shared-billing-flexprice-implementation-plan.md) record the accepted GetTok Commerce authority boundary, provider qualification gates, and bounded E2E plan; they do not authorize production cutover.
+- [GetTok Native Subscription Launch Plan](gettok-native-subscription-launch-plan.md)
+  is the current proposed first-launch route: existing Agent Teams Desktop,
+  native GetTok subscriptions and portal, and direct Paddle monthly recurring.
+- [GetTok Native Subscription Payments](gettok-native-subscription-payments.md)
+  specifies payment operations, durable events, exact paid periods and native grants.
+- [GetTok Native Subscription Desktop Integration](gettok-native-subscription-desktop-integration.md)
+  specifies browser sign-in, app-owned keys, lead coverage, status and portal UX.
+- [GetTok Native Subscription Validation and Operations](gettok-native-subscription-validation-and-operations.md)
+  specifies focused acceptance, ten implementation review rounds, rollout,
+  upstream maintenance and later migration.
+- [GetTok Native Subscription Decisions and Estimates](gettok-native-subscription-decisions-and-estimates.md)
+  separates selected scope from open policy, compares alternatives and owns the
+  incremental production/test estimates and actual plan-review record.
+- [Shared Billing / Flexprice provider qualification](shared-billing-platform-flexprice-adoption-proposal.md) and its [implementation plan](shared-billing-flexprice-implementation-plan.md) retain the broader provider/Commerce workstream and historical shadow evidence; they are not prerequisites for the native-first launch and do not authorize production cutover.
 - [Shared Billing Platform — Flexprice adoption proposal](shared-billing-platform-flexprice-adoption-proposal.md)
   records the proposed multi-product commercial billing boundary, Flexprice
   qualification, Paddle ownership alternatives, strict GetTok financial
@@ -24,8 +37,8 @@ summary: Navigation for current and proposed Platform architecture.
   supersedes the earlier upstream-PR delivery route and defines our controlled
   Flexprice build patches, source pinning, integration module and GetTok work.
 - [Shared Billing Platform implementation plan](shared-billing-flexprice-implementation-plan.md)
-  is the delivery entry point for source ownership, bounded phases, dependencies,
-  estimates and exact evidence requirements.
+  is the broader provider/Commerce workstream entry point for source ownership,
+  bounded phases, dependencies, estimates and exact evidence requirements.
 - [Shared Billing Phase 1 Host Shadow](shared-billing-phase-1-host-shadow.md)
   specifies explicit enrollment, durable completion recovery and atomic observation.
 - [Shared Billing Phase 2 Provider Qualification](shared-billing-phase-2-provider-qualification.md)
