@@ -76,6 +76,28 @@ AR technical permission and Work completion retain separate owners. The exact
 Platform authority and delegation mapping remains subject to the cross-repository
 review below.
 
+## Owner-selected strategic boundary (2026-11-30)
+
+The owner selected **independent products, narrow contracts, and a replaceable
+Authority Provider**. Platform owns customer/product policy and managed delivery
+intent; Orchestrator owns collaboration, operational consumption and budgets.
+Accepted [ADR-0011](../decisions/0011-gettok-commerce-commercial-authority.md)
+assigns canonical commercial records to GetTok Commerce. Standalone and Fully
+Local compositions do not require Platform or GetTok Commerce.
+
+A compatible replacement implementation preserves the selected authority
+contract. Changing the authority that owns a scope requires an explicit binding
+and continuity decision. Shared login, compatible APIs and installed adapters
+do not transfer grants; outage never authorizes a fallback authority. Preserve
+one grant owner, consumer-owned ports and independent releases. The Management
+reuse direction below still requires owning successor decisions before any
+transfer of accepted Platform responsibilities.
+
+Exact provider SPI, wire schemas, freshness, retention and migration remain
+open at the owners in the [decision closure order](platform-orchestrator-review/README.md#decision-closure-order-2026-11-30).
+The [dated boundary research](https://github.com/agent-teams-ai/engineering-research/blob/45887cc6476955e8a1ca9990be4f4d214eaf3c5b/docs/studies/decade-scale-architecture-follow-through-2026-11-28.md#owner-selected-product-split-and-first-contract-design--2026-11-30)
+is advisory model evidence, not an accepted protocol or product qualification.
+
 ## Integration and reuse
 
 Platform must consume Orchestrator-owned API and SDK contracts as they are
