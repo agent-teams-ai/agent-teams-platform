@@ -1,5 +1,7 @@
 # Agent Navigation
 
+**Live-update-first:** before applicable module design, implementation or review, read the [organization rule and maintained executable examples](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md#live-update-first-start-here). Check the current example sources and qualification status before copying them; use LMU only for qualified target profiles and keep any temporary fallback explicit in the owning plan/ADR.
+
 This file is a navigation layer, not a second architecture source of truth.
 
 <!-- agent-teams-docs:route/v1 begin -->
@@ -103,6 +105,13 @@ gates. Typed production checks reject unadmitted assertion chains through unknow
 The deployment profile validator is blocking and scans future `domain/` and
 `application/` source for forbidden profile coupling.
 
+Ordinary Docs CI uses the qualified `docs-protocol-authoring.yml` source through
+`.github/workflows/docs-protocol.yml`; local Platform semantic checks remain
+mandatory. The stable31 records in `scripts/docs/fixtures/managed-stable31/`
+are historical fixtures, not current installation or recovery authority.
+See [ordinary documentation checks](docs/architecture/engineering-foundation-adoption.md#ordinary-documentation-checks)
+for the current route and retained managed boundary.
+
 <!-- agent-teams:quality-standard:start -->
 Before planning, implementing, or reviewing changes, read and follow the
 [organization Engineering Quality Standard](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md).
@@ -110,3 +119,19 @@ Apply it with this repository's instructions, accepted decisions and local
 adoption profiles. This reference does not change pinned architecture contracts
 or certify existing code as conformant.
 <!-- agent-teams:quality-standard:end -->
+
+## Required persistence stack
+
+Follow the organization [MikroORM-first rule](https://github.com/agent-teams-ai/.github/blob/main/docs/backend-stack.md#orm-first-persistence-and-direct-driver-exceptions)
+and its [stable family and qualification evidence](https://github.com/agent-teams-ai/.github/blob/main/docs/backend-stack-versions.md#mikroorm--selected-stable-orm).
+**All new TypeScript/PostgreSQL application persistence uses MikroORM**, not
+Drizzle, Prisma, TypeORM, a standalone query builder or direct pg CRUD.
+Qualify and pin the newest compatible stable package family. Keep ORM types
+and explicit metadata inside the owning persistence adapter, with an
+operation-scoped EntityManager and Host-owned connections. Existing legacy
+adapters remain for essential maintenance only until their qualified
+replacement; do not expand them or broaden source-policy permissions for new
+features. Direct driver operations require a narrow owner-approved exception
+with evidence and an exit condition. Follow [adoption issue #79](https://github.com/agent-teams-ai/agent-teams-platform/issues/79).
+Preserve migrations, ports, behavior and required tests. No unrelated implementation
+or toolchain upgrades are authorized by this instruction.

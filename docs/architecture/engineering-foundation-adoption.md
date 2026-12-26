@@ -31,7 +31,35 @@ parallel Foundation-owned replacement schema requires a new accepted Foundation
 ADR proving a real non-atomic migration boundary. External formats retain their
 upstream versions.
 
+## Ordinary documentation checks
+
+The current `.github/workflows/docs-protocol.yml` calls the qualified ordinary
+`docs-protocol-authoring.yml` source and retains the
+`docs-protocol / docs-protocol-check` result. Its native job runs the complete
+`pnpm docs:protocol:check`: released Docs validation, Markdown checks, Platform
+architecture and domain-materialization validators, and the existing
+qualification scenarios and owner/reference/blocker/code-anchor refusals.
+The full and fast repository gates retain this same native chain.
+
+The exact stable31 integration and managed-state records from
+[the prior main](https://github.com/agent-teams-ai/agent-teams-platform/tree/3fcfb91afdf6a66967f1130887fe2279af601576)
+are retained under `scripts/docs/fixtures/managed-stable31/`. Their embedded
+paths, workflow pin, digests and package coordinates describe that historical
+installation. They are not current managed qualification or recovery authority;
+their former active paths are absent. Current portable package selection and
+profile checks are independent of those archived coordinates. Compatible Docs
+updates use their producer qualification and normal native checks without a new
+managed Cohort rollout. Foundation upgrades keep their separate adoption owner.
+
+The compatibility record's `managedDocsRuntime` describes the retained opt-in
+managed contract. Its Node 24 limit and refusal to infer a Cohort upgrade from
+package engines remain; it does not select the ordinary Docs CI runtime.
+Any future managed installation or recovery needs its own explicit authority.
+
 ## Foundation 1.7.2 migration
+
+The following observations belong to the earlier managed installation. They
+retain their original scope and do not qualify the ordinary caller above.
 
 The exact root development pin and regenerated frozen registry lock select
 Foundation 1.7.2 after official stable31 migration. Installed Docs qualification
@@ -70,7 +98,8 @@ The public Docs adapter 0.3.2 migrated the authentic stable25 origin to
 and the regenerated lock passes frozen install. The current exact development
 pins are Foundation 1.7.2, Docs 0.6.2 and adapter 0.3.2. Historical receipts retain
 their original Foundation 1.4.0 authority; they do not qualify this migration.
-The `DOCS_CONSUMER_LOCKFILE_COHORT_MISMATCH` rejecting gate remains active.
+The `DOCS_CONSUMER_LOCKFILE_COHORT_MISMATCH` refusal remains part of managed
+installation qualification; it is not the ordinary documentation gate.
 Installed Docs, critical execution, changed/fast and the full local repository
 gate passed. Final GitHub CI and ordinary observed binding remain pending.
 The clean-checkout specification gate snapshots current tracked and intended new
@@ -92,10 +121,11 @@ of 2026-10-11, which supersedes the former official-LTS prerequisite. Node
 24.21.0 remains an explicit full-gate compatibility lane. Node 25 stays excluded;
 strict engine and peer checks remain mandatory.
 Package engine support is install readiness, not managed runtime qualification.
-The managed Docs runtime retains its cohort-owned Node 24 range; Node 26 remains
-`NOT_QUALIFIED` for that runtime.
+The retained managed contract keeps its cohort-owned Node 24 range; Node 26
+remains `NOT_QUALIFIED` for that contract. Ordinary authoring uses the separately
+qualified portable workflow and the repository's native checks.
 
-This slice consumes current Main's stable31 generation 2 adoption, Foundation
+The earlier compatibility slice consumed stable31 generation 2, Foundation
 1.7.2, portable Docs 0.6.2 and adapter 0.3.2. Supplied Central revision
 `60de441b1420179f574604fbc7c47f9b5bf9637a` binds qualified Docs admission and a
 successful genuine Docs CI check to Main

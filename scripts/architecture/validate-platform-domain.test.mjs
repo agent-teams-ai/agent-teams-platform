@@ -785,3 +785,56 @@ test("does not accept product-decision sections nested inside a blockquote", asy
     assert.match(await validationText(root), /DOMAIN-PO-005 PO-PLAT-001 lacks Consequences/u);
   });
 });
+
+const commercialSuccessorPath = "docs/decisions/0011-gettok-commerce-commercial-authority.md";
+
+async function changeCommercialSuccessor(root, before, after) {
+  const file = path.join(root, commercialSuccessorPath);
+  const source = await readFile(file, "utf8");
+  assert.ok(source.includes(before), "fixture must change the intended successor metadata");
+  await writeFile(file, source.replace(before, after));
+  await cp(path.join(repositoryRoot, projectDossierPath), path.join(root, projectDossierPath));
+}
+
+for (const [name, before, after] of [
+  ["proposed successor", "status: accepted", "status: proposed"],
+  ["unapproved successor", "approved_by: product-owner", "approved_by: implementation-agent"],
+  ["missing predecessor link", "supersedes:\n  - ADR-0007", "supersedes: []"],
+  ["missing bounded scope", "supersedes_scopes:\n  - commercial-record-ownership", "supersedes_scopes: []"],
+  [
+    "additional unsupported scope",
+    "supersedes_scopes:\n  - commercial-record-ownership",
+    "supersedes_scopes:\n  - commercial-record-ownership\n  - project-materialization",
+  ],
+]) {
+  test(`rejects partial commercial supersession with ${name}`, async () => {
+    await withFixture(async (root) => {
+      await changeCommercialSuccessor(root, before, after);
+      const errors = await validationText(root);
+      assert.match(errors, /DOMAIN-DECISION-003 ADR-0007/u);
+      assert.match(errors, /DOMAIN-PO-006/u);
+    });
+  });
+}
+
+test("rejects retaining an explicitly superseded package target", async () => {
+  await withFixture(async (root) => {
+    await changeCommercialSuccessor(
+      root,
+      "supersedes_package_targets: []",
+      "supersedes_package_targets:\n  - context.project-management",
+    );
+    assert.match(await validationText(root), /DOMAIN-DECISION-003 ADR-0007/u);
+  });
+});
+
+test("rejects retaining an explicitly superseded product decision", async () => {
+  await withFixture(async (root) => {
+    await changeCommercialSuccessor(
+      root,
+      "supersedes_product_decisions: []",
+      "supersedes_product_decisions:\n  - PO-PLAT-004",
+    );
+    assert.match(await validationText(root), /DOMAIN-PO-006/u);
+  });
+});

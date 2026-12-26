@@ -15,6 +15,7 @@ decisions:
   PO-PLAT-007: accepted
 related:
   - ADR-0007
+  - ADR-0011
   - domain.context-map
   - ADR-0002
   - ADR-0003
@@ -211,9 +212,15 @@ or accounting aggregates before their independent language is designed.
 
 ### Consequences
 
-Commercial Access remains a narrow supporting context. Future accounting may
-be one or several bounded contexts and can consume immutable usage facts without
-changing subscription or entitlement ownership.
+Commercial Access remains a narrow supporting Platform product-policy context.
+Accepted ADR-0011 supersedes only ADR-0007's earlier commercial-record
+ownership assignment: GetTok Commerce owns agreements, subscriptions,
+entitlement issuance/lifecycle, and commercial balances/ledger; Platform
+consumes versioned evidence and owns product capability decisions and
+CommercialRestriction outcomes. ADR-0007 remains in force for all other strategic
+Platform decisions. Future accounting may be one or several capabilities and
+can consume immutable usage facts without creating a second subscription or
+entitlement owner.
 
 ### Product-Owner Confirmation
 

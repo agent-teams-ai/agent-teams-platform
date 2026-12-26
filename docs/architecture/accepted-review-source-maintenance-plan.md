@@ -94,6 +94,11 @@ actual-main results still need their actual delivery receipts in the owning PR.
 
 ## Delivery prerequisite: qualified Foundation and managed Docs adoption
 
+These dated managed adoption prerequisites describe the earlier migration route.
+For current [ordinary documentation checks](engineering-foundation-adoption.md#ordinary-documentation-checks),
+use the existing owner guide; Foundation qualification remains a separate concern.
+A future opt-in managed installation still needs its own explicit authority.
+
 This section records the separate consumer prerequisite discovered while
 qualifying the correction. It does not execute an upgrade or enlarge this PR's
 implementation: the delivered validator delta remains one source line and 33

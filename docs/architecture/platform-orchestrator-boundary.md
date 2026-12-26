@@ -11,15 +11,17 @@ related:
   - ADR-0004
   - ADR-0005
   - ADR-0007
+  - ADR-0011
 ---
 
 # Platform-Orchestrator Product Relationship and Boundary
 
 This document remains `proposed` for exact Platform-Orchestrator contracts and
 compatibility surfaces. ADR-0007 accepts Platform-side strategic ownership and
-the seven product decisions, but it does not accept provider protocols, ACL
-topology, wire schemas, or Orchestrator-owned models. Those rows still require
-joint review and an owning cross-repository boundary decision.
+the seven product decisions; ADR-0011 accepts the GetTok Commerce/Platform
+commercial ownership split. Neither ADR accepts provider protocols, ACL topology,
+wire schemas, or Orchestrator-owned models. Those rows still require joint
+review and an owning cross-repository boundary decision.
 
 ## Product relationship and growth direction
 
@@ -28,9 +30,11 @@ It can be self-hosted without the commercial Platform. It owns collaboration and
 orchestration capabilities for standalone and managed customers. Platform is
 the commercial hosted control plane around those capabilities: customer
 administration, commercial access, managed delivery intent, and coordination of
-managed Orchestrator deployments through explicit contracts. The broader
-commercial product includes billing, but ADR-0007 leaves accounting, invoicing,
-payments, and their future context boundaries unreserved.
+managed Orchestrator deployments through explicit contracts. The broader commercial product includes billing. Accepted ADR-0011 assigns
+canonical commercial agreements, subscriptions, entitlements, credits, balances,
+reservations, and settlement to GetTok Commerce; Platform retains product policy.
+Exact provider and payment protocols remain subject to qualification and are
+not accepted by this boundary document.
 
 The managed hosted product is intended to run agents on the service operator's
 servers. This does not prescribe one dedicated Orchestrator instance per
@@ -74,35 +78,25 @@ review below.
 
 ## Owner-selected strategic boundary (2026-11-30)
 
-The product owner confirms: **independent products, narrow contracts, and a
-replaceable Authority Provider**. Keep Platform and Orchestrator independently
-usable in their intended roles and independently released. Platform owns customer/product policy, product capability decisions, and managed
-delivery intent. Under the later proposed ADR-0011, GetTok Commerce would own
-canonical commercial agreements, subscriptions, entitlements, credits, balances,
-and settlement; until that proposal is promoted into the immutable ADR baseline,
-ADR-0007 remains the accepted commercial ownership baseline. Orchestrator owns
-collaboration and business execution coordination; AR owns technical execution.
-The standalone and Fully Local compositions do not require the commercial
-Platform or cloud Identity.
+The owner selected **independent products, narrow contracts, and a replaceable
+Authority Provider**. Platform owns customer/product policy and managed delivery
+intent; Orchestrator owns collaboration, operational consumption and budgets.
+Accepted [ADR-0011](../decisions/0011-gettok-commerce-commercial-authority.md)
+assigns canonical commercial records to GetTok Commerce. Standalone and Fully
+Local compositions do not require Platform or GetTok Commerce.
 
-Orchestrator consumes feature-owned authority decisions through narrow ports.
-Managed and standalone implementations are composed against the selected
-provider-neutral contracts. A replacement implementation must preserve the
-applicable contract; changing the authority that owns a scope is a distinct
-owner-approved binding and continuity decision, never a fallback on failure.
-A shared login, compatible API or installed adapter does not transfer grants.
-Do not introduce a shared business database, duplicated grant ledger, or
-mandatory Platform proxy for every Orchestrator operation.
+A compatible replacement implementation preserves the selected authority
+contract. Changing the authority that owns a scope requires an explicit binding
+and continuity decision. Shared login, compatible APIs and installed adapters
+do not transfer grants; outage never authorizes a fallback authority. Preserve
+one grant owner, consumer-owned ports and independent releases. The Management
+reuse direction below still requires owning successor decisions before any
+transfer of accepted Platform responsibilities.
 
-This selection confirms the strategic direction already recorded by
-ADR-0007 and ADR-0008; it does not resolve the proposed provider SPI,
-exact wire schemas, provider migration, freshness, retention or deployment
-qualification. Use the existing
-[boundary review](platform-orchestrator-review/README.md) to settle the first
-dependent contracts. The
-[dated contract research](https://github.com/agent-teams-ai/engineering-research/blob/45887cc6476955e8a1ca9990be4f4d214eaf3c5b/docs/studies/decade-scale-architecture-follow-through-2026-11-28.md#owner-selected-product-split-and-first-contract-design--2026-11-30)
-records alternatives and abstract counterexamples; it is not an adopted
-protocol or implementation.
+Exact provider SPI, wire schemas, freshness, retention and migration remain
+open at the owners in the [decision closure order](platform-orchestrator-review/README.md#decision-closure-order-2026-11-30).
+The [dated boundary research](https://github.com/agent-teams-ai/engineering-research/blob/45887cc6476955e8a1ca9990be4f4d214eaf3c5b/docs/studies/decade-scale-architecture-follow-through-2026-11-28.md#owner-selected-product-split-and-first-contract-design--2026-11-30)
+is advisory model evidence, not an accepted protocol or product qualification.
 
 ## Integration and reuse
 
@@ -183,25 +177,21 @@ compatible backend artifacts under its proposed assembly owner.
 The [Management authority proposal](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/architecture/authority-and-product-boundary.md)
 refines the candidate shared principal/membership/grant boundary with Identity
 authentication and owner-local authorization. It does not transfer an
-accepted Platform context or change ADR-0007/0008. Commercial entitlement,
+accepted Platform context or change ADR-0007/0008/0011. Commercial entitlement,
 managed placement and product access remain distinct. Exact transfers,
 contracts, renderer and deployment composition require their existing
 owner decisions and qualification.
 
-### Commercial authority refinement — 2026-12-04
+### Commercial authority (ADR-0011)
 
-The 2026-11-30 strategic boundary is refined by the owner-selected proposal
-[ADR-0011 — GetTok Commerce as the Canonical Commercial Authority](https://github.com/agent-teams-ai/agent-teams-platform/blob/docs/propose-shared-billing-flexprice-adoption/docs/decisions/0011-gettok-commerce-commercial-authority.md).
-The proposed target is GetTok Commerce as canonical commercial authority;
-Platform Commercial Access would consume versioned evidence and own
-product-specific capability decisions and CommercialRestriction outcomes.
-Until ADR-0011 is promoted into the immutable ADR baseline, ADR-0007 remains the
-accepted ownership baseline. Orchestrator retains operational usage and budgets.
-Standalone and Fully Local compositions remain independent of GetTok Commerce.
-
-This PR branch depends on PR #76 for the proposed follow-up ADR and updated
-Context Map. Do not merge this branch before the ownership decision is formally
-promoted to main.
+Accepted ADR-0011 assigns GetTok Commerce as the canonical commercial authority
+for Merchant/Application catalog, agreements, subscriptions, entitlement
+lifecycle, credits, and commercial settlement. Platform consumes versioned
+evidence and owns product-specific capability decisions and CommercialRestriction
+outcomes. ADR-0011 supersedes only the commercial-record ownership assignment in
+ADR-0007; all other ADR-0007 decisions remain in force. Flexprice is a replaceable
+provider candidate; provider compatibility, API schemas, freshness windows, and
+reservation semantics remain qualification gates.
 
 ## Open mappings and future cooperation
 
@@ -263,11 +253,10 @@ composition, browser/native credential custody, protected query disclosure, and
 the minimum feature-owned dangerous-effect approval boundary. Existing ownership
 remains intact: durable identity, membership, and grant facts belong to the
 configured product authority; the Orchestrator ACL must not become a second
-grant ledger. Under proposed ADR-0011, GetTok Commerce would own canonical
-commercial records; Platform would apply product policy through a narrow
-evidence contract. Until formal baseline promotion, ADR-0007 remains the
-accepted ownership baseline. Commercial access does not become a dependency of
-standalone Orchestrator.
+grant ledger. Under accepted ADR-0011, GetTok Commerce owns canonical commercial records and
+Platform applies product policy through a narrow evidence contract. ADR-0007
+remains accepted for all other strategic Platform decisions. Commercial access
+does not become a dependency of standalone Orchestrator.
 
 Keycloak plus OpenFGA remains provisional. SpiceDB is a bounded consistency
 comparator, not an accepted provider change. Personal single-owner local access,

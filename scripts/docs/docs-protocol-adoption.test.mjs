@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, lstat, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,87 +15,36 @@ const protocolPackage = fileURLToPath(
 const protocolCli = join(dirname(protocolPackage), "dist/cli.js");
 const protocolProfile = "architecture/foundation/docs-protocol.yaml";
 
-// Local consistency only: the trusted Central gate owns cohort selection and admission.
-function assertManagedCohort(integration, managed, manifest) {
-  const { cohort } = integration;
-  assert.deepEqual(integration.repository, {
-    provider: "github",
-    id: "1319378484",
-    nameWithOwner: "agent-teams-ai/agent-teams-platform",
-  });
-  assert.deepEqual(managed.repository, integration.repository);
-  assert.equal(managed.cohortId, cohort.cohortId);
-  assert.equal(cohort.channel, "stable");
-  if (integration.schemaVersion === 3) {
-    assert.equal(cohort.schemaVersion, 2);
-    assert.equal(managed.schemaVersion, 2);
-    assert.match(cohort.cohortId, /^docs-\d{4}-\d{2}-\d{2}-stable\d+$/u);
-    assert.equal(cohort.packages.docsProtocol.version, "0.6.2");
-  } else if (integration.schemaVersion === 4) {
-    assert.equal(cohort.schemaVersion, 3);
-    assert.equal(managed.schemaVersion, 3);
-    assert.equal(cohort.cohortId, "docs-2026-11-30-platform-v1");
-    assert.equal(cohort.packages.docsProtocol.version, "0.7.0");
-    assert.equal(cohort.packages.docsProtocolAgentTeams.version, "0.9.0");
-    assert.equal(cohort.packages.engineeringFoundation.version, "4.2.1");
-    assert.equal(cohort.packages.documentAuthoring.version, "0.3.9");
-    assert.equal(cohort.packages.repositoryMutation.version, "0.5.2");
-    assert.equal(cohort.schemas.qualificationReceipt, 1);
-    assert.equal(cohort.runtime.selectedLane, "node-26-managed-qualified");
-    assert.equal(cohort.runtime.node, ">=26.12.1 <27");
-    assert.equal(cohort.runtime.pnpm, ">=11.17.0 <12");
-    assert.deepEqual(cohort.runtime.qualificationRuntime, {
-      nodeVersion: "26.12.1", pnpmVersion: "11.20.0", platform: "linux", architecture: "x64",
+test("ordinary Docs caller retains the inputless required gate and retires active managed paths", async () => {
+  const caller = await readFile(join(repositoryRoot, ".github/workflows/docs-protocol.yml"), "utf8");
+  const revision = caller.match(/docs-protocol-authoring\.yml@([a-f0-9]{40})\n$/u)?.[1];
+  assert.ok(
+    revision && revision !== "0".repeat(40),
+    "The caller must pin an immutable ordinary source.",
+  );
+  assert.equal(
+    caller,
+    `name: Documentation Protocol\n\non:\n  pull_request:\n  merge_group:\n  push:\n\npermissions:\n  contents: read\n  id-token: write\n\njobs:\n  docs-protocol:\n    uses: agent-teams-ai/.github/.github/workflows/docs-protocol-authoring.yml@${revision}\n`,
+  );
+  for (const path of ["docs-consumer-integration.json", "docs-protocol-managed-state.json"]) {
+    await assert.rejects(lstat(join(repositoryRoot, "architecture/foundation", path)), {
+      code: "ENOENT",
     });
-    assert.equal(manifest.packageManager, "pnpm@11.20.0");
-    assert.equal(manifest.engines.pnpm, "11.20.0");
-    assert.match(cohort.candidateDigest, /^sha256:(?!0{64}$)[0-9a-f]{64}$/u);
-    assert.equal(managed.cohortAuthority.candidateDigest, cohort.candidateDigest);
-    assert.deepEqual(managed.workflow, cohort.workflow);
-  } else {
-    assert.fail("Unknown managed integration generation.");
   }
-  assert.equal(cohort.schemas.consumerIntegration, integration.schemaVersion);
-  assert.equal(cohort.schemas.managedState, managed.schemaVersion);
-  assert.equal(cohort.schemas.docsProtocol, 1);
-  assert.deepEqual(managed.schemas, cohort.schemas);
-  assert.deepEqual(managed.packages, cohort.packages);
-  assert.deepEqual(managed.runtime, cohort.runtime);
-  for (const key of ["recordDigest", "qualificationEventDigest"]) {
-    assert.match(cohort[key], /^sha256:(?!0{64}$)[0-9a-f]{64}$/u);
-  }
-  const { channel, recordDigest, qualificationEventDigest, eligibleAfter, upgradeFrom, rollbackTo } =
-    cohort;
-  assert.deepEqual(managed.cohortAuthority, {
-    channel,
-    recordDigest,
-    qualificationEventDigest,
-    eligibleAfter,
-    upgradeFrom,
-    rollbackTo,
-    ...(integration.schemaVersion === 4 ? { candidateDigest: cohort.candidateDigest } : {}),
-  });
-  for (const [name, coordinate] of [
-    ["@agent-teams/docs-protocol", "docsProtocol"],
-    ["@agent-teams/engineering-foundation", "engineeringFoundation"],
-    ["@agent-teams/docs-protocol-agent-teams", "docsProtocolAgentTeams"],
-  ]) {
-    assert.equal(manifest.devDependencies[name], cohort.packages[coordinate].version);
-  }
-}
+});
 
-test("qualification authority is active in the selected managed integration", async () => {
-  const [qualification, integration, managed, protocol, authoring, manifest] = await Promise.all([
+test("historical stable31 integration retains its qualification contract and profile", async () => {
+  const [qualification, integration, managedState, protocol, authoring] = await Promise.all([
     readFile(
       join(repositoryRoot, "architecture/foundation/docs-protocol-qualification.json"),
       "utf8",
     ).then(JSON.parse),
     readFile(
-      join(repositoryRoot, "architecture/foundation/docs-consumer-integration.json"),
+      join(repositoryRoot, "scripts/docs/fixtures/managed-stable31/docs-consumer-integration.json"),
       "utf8",
     ).then(JSON.parse),
     readFile(
-      join(repositoryRoot, "architecture/foundation/docs-protocol-managed-state.json"),
+      join(repositoryRoot, "scripts/docs/fixtures/managed-stable31/docs-protocol-managed-state.json"),
       "utf8",
     ).then(JSON.parse),
     readFile(join(repositoryRoot, "architecture/foundation/docs-protocol.yaml"), "utf8").then(
@@ -104,9 +53,21 @@ test("qualification authority is active in the selected managed integration", as
     readFile(join(repositoryRoot, "architecture/foundation/document-authoring.yaml"), "utf8").then(
       parseYaml,
     ),
-    readFile(join(repositoryRoot, "package.json"), "utf8").then(JSON.parse),
   ]);
-  assertManagedCohort(integration, managed, manifest);
+  assert.equal(integration.schemaVersion, 3);
+  assert.equal(managedState.schemaVersion, 2);
+  assert.equal(managedState.cohortId, integration.cohort.cohortId);
+  assert.deepEqual(managedState.repository, integration.repository);
+  assert.match(integration.cohort.cohortId, /^docs-\d{4}-\d{2}-\d{2}-stable\d+$/u);
+  assert.equal(integration.cohort.packages.docsProtocol.version, "0.6.2");
+  assert.equal(
+    integration.cohort.packages.engineeringFoundation.version,
+    "1.7.2",
+  );
+  assert.equal(
+    integration.cohort.packages.docsProtocolAgentTeams.version,
+    "0.3.2",
+  );
   assert.deepEqual(integration.qualification, {
     contractPath: "architecture/foundation/docs-protocol-qualification.json",
     gateCommand: "pnpm docs:protocol:check",
@@ -118,109 +79,6 @@ test("qualification authority is active in the selected managed integration", as
   assert.equal(authoring.schemaVersion, 3);
   assert.equal(qualification.schemaVersion, 2);
   assert.deepEqual(Object.keys(qualification).toSorted(), ["scenarios", "schemaVersion"]);
-});
-
-// This fixture exercises local assertions only. It is not a managed selection,
-// a generated state receipt, a controller run, or a qualified consumer.
-function prospectiveManagedCohortFixture() {
-  const repository = {
-    provider: "github",
-    id: "1319378484",
-    nameWithOwner: "agent-teams-ai/agent-teams-platform",
-  };
-  const authority = {
-    channel: "stable",
-    recordDigest: "sha256:" + "1".repeat(64),
-    qualificationEventDigest: "sha256:" + "2".repeat(64),
-    candidateDigest: "sha256:" + "3".repeat(64),
-    eligibleAfter: "2026-11-29T21:06:14Z",
-    upgradeFrom: ["docs-2026-10-03-stable31"],
-    rollbackTo: ["docs-2026-10-03-stable31"],
-  };
-  const packages = {
-    docsProtocol: { version: "0.7.0" },
-    docsProtocolAgentTeams: { version: "0.9.0" },
-    engineeringFoundation: { version: "4.2.1" },
-    documentAuthoring: { version: "0.3.9" },
-    repositoryMutation: { version: "0.5.2" },
-  };
-  const schemas = {
-    consumerIntegration: 4, managedState: 3, docsProtocol: 1, qualificationReceipt: 1,
-  };
-  const runtime = {
-    selectedLane: "node-26-managed-qualified",
-    node: ">=26.12.1 <27",
-    pnpm: ">=11.17.0 <12",
-    qualificationRuntime: {
-      nodeVersion: "26.12.1", pnpmVersion: "11.20.0", platform: "linux", architecture: "x64",
-    },
-  };
-  const workflow = { revision: "a".repeat(40) };
-  const cohortId = "docs-2026-11-30-platform-v1";
-  return {
-    integration: {
-      schemaVersion: 4,
-      repository,
-      cohort: { schemaVersion: 3, cohortId, ...authority, packages, schemas, runtime, workflow },
-    },
-    managed: structuredClone({
-      schemaVersion: 3,
-      repository,
-      cohortId,
-      cohortAuthority: authority,
-      packages,
-      schemas,
-      runtime,
-      workflow,
-    }),
-    manifest: {
-      packageManager: "pnpm@11.20.0",
-      engines: { pnpm: "11.20.0" },
-      devDependencies: {
-        "@agent-teams/docs-protocol": "0.7.0",
-        "@agent-teams/docs-protocol-agent-teams": "0.9.0",
-        "@agent-teams/engineering-foundation": "4.2.1",
-      },
-    },
-  };
-}
-
-test("local adoption assertions accept coherent prospective generation-3 images", () => {
-  const { integration, managed, manifest } = prospectiveManagedCohortFixture();
-  assertManagedCohort(integration, managed, manifest);
-});
-
-test("local adoption assertions reject inconsistent prospective images", async (t) => {
-  for (const [name, mutate] of [
-    ["unknown integration", (x) => { x.integration.schemaVersion = 9; }],
-    ["mixed cohort generation", (x) => { x.integration.cohort.schemaVersion = 2; }],
-    ["wrong managed generation", (x) => { x.managed.schemaVersion = 2; }],
-    ["foreign repository", (x) => { x.managed.repository.id = "1"; }],
-    ["foreign cohort", (x) => { x.integration.cohort.cohortId = "foreign"; }],
-    ["changed direct package", (x) => { x.integration.cohort.packages.docsProtocol.version = "0.6.2"; }],
-    ["manifest mismatch", (x) => { x.manifest.devDependencies["@agent-teams/docs-protocol"] = "0.6.2"; }],
-    ["record mismatch", (x) => { x.managed.cohortAuthority.recordDigest = "sha256:" + "4".repeat(64); }],
-    ["qualification mismatch", (x) => { x.managed.cohortAuthority.qualificationEventDigest = "sha256:" + "4".repeat(64); }],
-    ["candidate mismatch", (x) => { x.managed.cohortAuthority.candidateDigest = "sha256:" + "4".repeat(64); }],
-    ["runtime mismatch", (x) => { x.managed.runtime.selectedLane = "node-24-production-default"; }],
-    ["workflow mismatch", (x) => { x.managed.workflow.revision = "b".repeat(40); }],
-    ["schema mismatch", (x) => { x.managed.schemas.qualificationReceipt = 2; }],
-    ["rollback mismatch", (x) => { x.managed.cohortAuthority.rollbackTo = ["foreign"]; }],
-    ["matching stale authoring", (x) => { x.integration.cohort.packages.documentAuthoring.version = x.managed.packages.documentAuthoring.version = "0.3.2"; }],
-    ["matching stale mutation", (x) => { x.integration.cohort.packages.repositoryMutation.version = x.managed.packages.repositoryMutation.version = "0.2.2"; }],
-    ["matching stale Node range", (x) => { x.integration.cohort.runtime.node = x.managed.runtime.node = ">=26.11.1 <27"; }],
-    ["matching stale runtime", (x) => { x.integration.cohort.runtime.qualificationRuntime.nodeVersion = x.managed.runtime.qualificationRuntime.nodeVersion = "26.11.1"; }],
-    ["stale package manager", (x) => { x.manifest.packageManager = "pnpm@11.18.0"; }],
-    ["stale pnpm engine", (x) => { x.manifest.engines.pnpm = ">=11.18.0 <12"; }],
-  ]) {
-    await t.test(name, () => {
-      const fixture = prospectiveManagedCohortFixture();
-      mutate(fixture);
-      assert.throws(() => assertManagedCohort(fixture.integration, fixture.managed, fixture.manifest), {
-        name: "AssertionError",
-      });
-    });
-  }
 });
 
 async function disposableRepository(run) {
@@ -261,6 +119,8 @@ test("keeps protocol and Platform semantics in every repository gate", async () 
     readFile(join(repositoryRoot, "package.json"), "utf8").then(JSON.parse),
     readFile(join(repositoryRoot, protocolProfile), "utf8").then(parseYaml),
   ]);
+  assert.equal(manifest.devDependencies["@agent-teams/engineering-foundation"], "1.7.2");
+  assert.equal(manifest.devDependencies["@agent-teams/docs-protocol-agent-teams"], "0.3.2");
   assert.equal(
     manifest.scripts["docs:protocol:check"],
     "pnpm docs:check && pnpm docs:semantic && pnpm docs:validators && pnpm docs:qualification",
@@ -391,5 +251,22 @@ test("fails closed for a stale code anchor", async () => {
     assert.notEqual(result.status, 0);
     assert.equal(result.envelope.outcome, "violation");
     assert.ok(result.envelope.diagnostics.some(({ ruleId }) => ruleId.includes("anchor")));
+  });
+});
+
+test("catalogs superseded ADRs and resolves historical references", async () => {
+  await disposableRepository(async (root) => {
+    const result = docs(root, "check");
+    const historicalDiagnostics = result.envelope.diagnostics.filter(
+      (diagnostic) =>
+        ["document.catalog.metadata-invalid", "docs.metadata.common-semantics"].includes(
+          diagnostic.ruleId,
+        ) && JSON.stringify(diagnostic).includes("ADR-0007"),
+    );
+    assert.deepEqual(
+      historicalDiagnostics,
+      [],
+      "A superseded ADR remains a valid, reachable historical decision.",
+    );
   });
 });
