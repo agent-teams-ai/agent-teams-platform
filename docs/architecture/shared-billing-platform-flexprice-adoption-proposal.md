@@ -7,6 +7,7 @@ summary: Flexprice provider rationale behind GetTok Commerce, with selected engi
 related:
 
   - architecture.platform-orchestrator-boundary
+  - architecture.gettok-native-subscription-launch-plan
   - domain.context-map
 
 ---
@@ -15,8 +16,8 @@ related:
 
 **Status: proposed research and adoption rationale.** The owner has selected the
 controlled provider direction and authorized engineering work. This document
-retains alternatives and evidence requirements; current execution is governed by
-the phased implementation plan. It does not itself certify runtime behavior or
+retains alternatives and evidence requirements; this provider workstream is
+governed by its phased implementation plan. It does not itself certify runtime behavior or
 materialize a new Platform bounded context.
 
 **Ownership decision update (2026-12-05):** [ADR-0011](../decisions/0011-gettok-commerce-commercial-authority.md)
@@ -27,7 +28,14 @@ that makes Flexprice the canonical commercial system of record is superseded;
 the remaining Flexprice analysis is provider capability research, not an
 alternative authority decision. No upstream Flexprice PRs are to be created.
 
-The current delivery sequence is the [implementation plan](shared-billing-flexprice-implementation-plan.md)
+**Native-first launch update (2026-12-05):** the proposed first customer release is
+the [GetTok Native Subscription Launch Plan](gettok-native-subscription-launch-plan.md):
+existing Agent Teams Desktop, native GetTok subscriptions/portal and direct
+Paddle recurring. Flexprice qualification and generalized Commerce remain a
+separate later workstream, not prerequisites for that release. Native and
+Flexprice adapters must never own the same Paddle objects concurrently.
+
+The broader provider/Commerce delivery sequence is the [implementation plan](shared-billing-flexprice-implementation-plan.md)
 and its three phase documents. The owner-created Flexprice fork resolves the
 earlier workspace prerequisite. Keep this proposal as rationale and alternatives;
 use the phase plans for current host recovery, provider qualification and rollout
@@ -36,7 +44,7 @@ qualification does not block local usage/Commerce contract work.
 
 ## 1. Executive direction
 
-The current candidate is **self-hosted Flexprice Community Edition as a replaceable provider**, subject to exact license/build and capability qualification. It is not the commercial engine or customer-facing system of record.
+This broader workstream's candidate is **self-hosted Flexprice Community Edition as a replaceable provider**, subject to exact license/build and capability qualification. It is not the commercial engine or customer-facing system of record.
 
 GetTok Commerce owns canonical plans, pricing, subscriptions, entitlements, credit grants, spendable balances, reservations and settlement. Flexprice is considered only for provider-side invoice/rating projections and delegated Paddle execution where those operations can consume GetTok-owned terms without creating a second writable commercial state.
 
