@@ -65,3 +65,13 @@ Read documentation by responsibility instead of scanning the whole repository.
 
 The manifest is operational truth. A roadmap target in an ADR never upgrades a
 profile's current status.
+
+## Research direction for reusable Ansible deployment templates
+
+[Qaspa's Ansible setup](https://github.com/qaspa-org/infra/tree/59865967340b22e2a68f4000e8e4f2e7489a9bbb/ansible) is a reference for organizing repeatable Ubuntu deployments. It separates inventory and host variables from reusable roles, and uses separate playbooks for nodes and monitoring. The transferable idea is that an operator can review the configuration and reproduce an installation from source.
+
+If a supported server profile needs repeated setup, try a small open-source template on one disposable Linux TEST host. Give community users a sample inventory, documented inputs, a pinned release reference, and commands to install, verify, update and recover the service. The same template could give our team a clean environment for integration tests and recovery drills. Keep credentials, host addresses and organization-specific policies in operator-owned configuration. Use the supported release and existing service configuration as inputs.
+
+Platform owns deployment profile status and the links to qualification evidence. Ansible would execute the selected procedure and could collect evidence for that record. Keep application lifecycle and migration semantics with their service owners. Keep monitoring and host hardening optional until a supported deployment needs them.
+
+Start with one supported stack and one playbook, roughly 100–200 lines of YAML and documentation. Confirm installation on a clean host, a second run with no unexpected changes, a user-facing smoke test, and a rehearsed update and recovery with state preserved. Before making a separate public template, confirm demand from a second independently configured installation and assign maintenance ownership. This is a research option. No tool adoption or supported profile is declared here.
